@@ -20,6 +20,13 @@ After you win you can continue in endless mode, where random pairs of bosses app
 
 Enemies drop coins, and every cleared wave pays a coin bonus. Gems are rarer: bosses drop a few, and normal waves sometimes give one. Your coins and gems are kept between runs, saved in your browser.
 
-Spend them in the **Armory**, which you can open from the main menu or the game-over screen:
-- **Gear slots:** Bow, Armor, Ring and Boots, with one piece equipped in each. Basic gear costs coins. The best gear costs gems, for example Stormcaller, Warden Plate and Phoenix Feather (which brings you back once per run).
-- **Forge:** spend coins to raise the gear you have equipped up to level 10. Each level adds damage, max HP, crit chance or move speed, depending on the slot.
+Spend them in the **Armory**, which you can open from the main menu or the game-over screen. You can't buy gear directly. Every item comes from a crate:
+
+| Crate | Cost | Common | Rare | Epic | Legendary | Pity |
+|---|---|---|---|---|---|---|
+| Iron Crate | 250 coins | 70% | 25% | 4.5% | 0.5% | Epic or better guaranteed by the 20th open |
+| Royal Crate | 15 gems | – | 55% | 35% | 10% | Legendary guaranteed by the 10th open |
+
+The pity counter resets whenever you get that rarity or better, including by luck. A duplicate adds forge levels to the item you already own: +1 for Common, +2 for Rare, +3 for Epic and +5 for Legendary. If that would go past level 10, the extra levels are paid out as coins.
+
+There are 34 pieces of gear across the Bow, Armor, Ring and Boots slots, from starter gear to Legendaries such as Eclipse Longbow, Worldtree Bow, Dragonscale Armor, Phoenix Feather, Starfall Ring and Windwalkers. You equip one piece per slot. You can also spend coins to **forge** the equipped piece up to level 10.

@@ -59,7 +59,22 @@ button.alt{background:linear-gradient(#5a4632,#3d2f22);color:var(--ink);box-shad
 .gi b{display:block;font-size:16px}.gi small{color:#b9a68a;font-size:14px}
 .gi button{margin:0;font-size:14px;padding:8px 12px;min-height:44px;white-space:nowrap}
 button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform:none}
-@media (prefers-reduced-motion:reduce){.card:hover{transform:none}}
+#crates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.crate{background:#120d09;border:2px solid #6a5236;border-radius:14px;padding:12px 10px;display:grid;justify-items:center;gap:4px}
+.crate.royal{border-color:#c477ff;background:linear-gradient(#21122e,#120d09)}
+.crate b{font-size:17px}.crate button{margin:6px 0 0;font-size:15px;padding:8px 10px;width:100%}
+.odds{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;font-size:13px;font-weight:800}
+.pity{width:100%;font-size:13px;color:#d9c9ad}.pity .lvbar{margin-top:4px}
+.tab small{color:#a8977c;font-size:12px}
+.gi.lock{opacity:.6}.gi.lock b{color:#a8977c}
+#reveal{z-index:7}#revCrate{display:grid;place-items:center;min-height:0}
+.shake{animation:shake .95s ease-in}
+@keyframes shake{0%,100%{transform:none}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg) scale(1.05)}60%{transform:rotate(-9deg) scale(1.1)}80%{transform:rotate(9deg) scale(1.18)}}
+.glow{width:120px;height:120px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 45%,transparent),transparent 70%);animation:pop .4s ease-out}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.rr{font-weight:800;margin:4px 0 0}
+@media (max-width:420px){#crates{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.card:hover{transform:none}.shake,.glow{animation:none}}
 </style>
 </head>
 <body>
@@ -103,11 +118,18 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 <div class="ov" id="armory"><div class="panel wide">
   <h2>Armory</h2>
   <p class="wal" id="armWallet"></p>
-  <p class="small">Earn coins and a few gems each round. Buy gear, equip one piece per slot, and forge it stronger.</p>
+  <p class="small">Gear only comes from crates. Pay coins for an Iron Crate or gems for a Royal Crate with better odds. Each crate's bar shows how many opens are left until its guaranteed prize. Duplicates add forge levels.</p>
+  <div id="crates"></div>
   <div id="tabs" role="tablist"></div>
   <div id="forge"></div>
   <div id="gear"></div>
   <button id="armBack">Back</button>
+</div></div>
+
+<div class="ov" id="reveal"><div class="panel">
+  <div id="revCrate"></div>
+  <div id="revItem"></div>
+  <div id="revBtns"></div>
 </div></div>
 
 <script>
@@ -134,47 +156,97 @@ const GEM='<svg width="20" height="20" viewBox="0 0 20 20" aria-label="gems"><pa
 function walletHTML(){return `<span>${COIN}${S.coins.toLocaleString()}</span><span>${GEM}${S.gems}</span>`}
 const SLOTS=[['bow','Bow'],['armor','Armor'],['ring','Ring'],['boots','Boots']];
 const FORGE={bow:['damage',.06],armor:['max HP',.08],ring:['crit chance',.015],boots:['move speed',.03]};
+const RAR=['Common','Rare','Epic','Legendary'],RCOL=['#c9bba3','#5ab0ff','#c477ff','#ffbf3a'];
+function give(id){const u=UP.find(u=>u.id===id);u.a();P.lv[id]=(P.lv[id]||0)+1}
 const GEAR=[
- {id:'oak',s:'bow',n:'Oak Bow',d:'A trusty starter bow.',f:P=>{}},
- {id:'hunter',s:'bow',n:"Hunter's Longbow",d:'+20% damage.',c:300,f:P=>{P.dmg*=1.2}},
- {id:'swift',s:'bow',n:'Swiftstring',d:'+25% attack speed.',c:650,f:P=>{P.rate*=1.25}},
- {id:'twin',s:'bow',n:'Twinfang Bow',d:'Every run starts with Front Arrow +1.',g:25,f:P=>{P.front++}},
- {id:'storm',s:'bow',n:'Stormcaller',d:'+15% damage. Every run starts with Chain Lightning.',g:60,f:P=>{P.dmg*=1.15;P.bolt++}},
- {id:'tunic',s:'armor',n:'Cloth Tunic',d:'Better than nothing.',f:P=>{}},
- {id:'leather',s:'armor',n:'Leather Vest',d:'+20% max HP.',c:250,f:P=>{P.maxHp*=1.2}},
- {id:'chain',s:'armor',n:'Chain Mail',d:'+40% max HP.',c:700,f:P=>{P.maxHp*=1.4}},
- {id:'warden',s:'armor',n:'Warden Plate',d:'+50% max HP and 12% less damage taken.',g:30,f:P=>{P.maxHp*=1.5;P.armor=.12}},
- {id:'band',s:'ring',n:'Copper Band',d:'A plain ring. Forging still helps.',f:P=>{}},
- {id:'ruby',s:'ring',n:'Ruby Ring',d:'+8% crit chance.',c:400,f:P=>{P.crit+=.08}},
- {id:'wolf',s:'ring',n:'Wolf Fang Ring',d:'Heal 1% of max HP on every kill.',c:550,f:P=>{P.vamp+=.5}},
- {id:'serpent',s:'ring',n:'Serpent Coil',d:'Every run starts with Venom Arrows.',g:20,f:P=>{P.poison++}},
- {id:'phoenix',s:'ring',n:'Phoenix Feather',d:'Once per run, rise again at 50% HP.',g:45,f:P=>{P.revive=1}},
- {id:'worn',s:'boots',n:'Worn Boots',d:'They have seen many roads.',f:P=>{}},
- {id:'sprint',s:'boots',n:'Sprint Boots',d:'+12% move speed.',c:300,f:P=>{P.speed*=1.12}},
- {id:'wing',s:'boots',n:'Winged Sandals',d:'+8% move speed and +5% dodge.',c:500,f:P=>{P.speed*=1.08;P.dodge+=.05}},
- {id:'phantom',s:'boots',n:'Phantom Steps',d:'+12% dodge chance.',g:25,f:P=>{P.dodge+=.12}},
+ {id:'oak',s:'bow',r:0,st:1,n:'Oak Bow',d:'A trusty starter bow.',f:P=>{}},
+ {id:'hunter',s:'bow',r:0,n:"Hunter's Longbow",d:'+15% damage.',f:P=>{P.dmg*=1.15}},
+ {id:'recurve',s:'bow',r:0,n:'Recurve Bow',d:'+12% attack speed.',f:P=>{P.rate*=1.12}},
+ {id:'swift',s:'bow',r:1,n:'Swiftstring',d:'+25% attack speed.',f:P=>{P.rate*=1.25}},
+ {id:'twin',s:'bow',r:1,n:'Twinfang Bow',d:'Start each run with Front Arrow +1.',f:P=>give('front')},
+ {id:'ember',s:'bow',r:1,n:'Emberwood Bow',d:'+10% damage. Start with Blaze Arrows.',f:P=>{P.dmg*=1.1;give('fire')}},
+ {id:'frostbite',s:'bow',r:2,n:'Frostbite Bow',d:'Start with Frost Arrows and Piercing.',f:P=>{give('frost');give('pierce')}},
+ {id:'storm',s:'bow',r:2,n:'Stormcaller',d:'+15% damage. Start with Chain Lightning.',f:P=>{P.dmg*=1.15;give('bolt')}},
+ {id:'eclipse',s:'bow',r:3,n:'Eclipse Longbow',d:'+30% damage. Start with Multishot.',f:P=>{P.dmg*=1.3;give('multi')}},
+ {id:'worldtree',s:'bow',r:3,n:'Worldtree Bow',d:'+20% attack speed. Start with Diagonal Arrows and Ricochet.',f:P=>{P.rate*=1.2;give('diag');give('ric')}},
+ {id:'tunic',s:'armor',r:0,st:1,n:'Cloth Tunic',d:'Better than nothing.',f:P=>{}},
+ {id:'padded',s:'armor',r:0,n:'Padded Jerkin',d:'+12% max HP.',f:P=>{P.maxHp*=1.12}},
+ {id:'leather',s:'armor',r:0,n:'Leather Vest',d:'+20% max HP.',f:P=>{P.maxHp*=1.2}},
+ {id:'chain',s:'armor',r:1,n:'Chain Mail',d:'+40% max HP.',f:P=>{P.maxHp*=1.4}},
+ {id:'bramble',s:'armor',r:1,n:'Bramble Coat',d:'+25% max HP and 6% less damage taken.',f:P=>{P.maxHp*=1.25;P.armor+=.06}},
+ {id:'warden',s:'armor',r:2,n:'Warden Plate',d:'+50% max HP and 12% less damage taken.',f:P=>{P.maxHp*=1.5;P.armor+=.12}},
+ {id:'spirit',s:'armor',r:2,n:'Spirit Robe',d:'+20% max HP. Start with Guardian Ward.',f:P=>{P.maxHp*=1.2;give('shield')}},
+ {id:'dragon',s:'armor',r:3,n:'Dragonscale Armor',d:'+70% max HP and 20% less damage taken.',f:P=>{P.maxHp*=1.7;P.armor+=.2}},
+ {id:'band',s:'ring',r:0,st:1,n:'Copper Band',d:'A plain ring. Forging still helps.',f:P=>{}},
+ {id:'silver',s:'ring',r:0,n:'Silver Ring',d:'+4% crit chance.',f:P=>{P.crit+=.04}},
+ {id:'ruby',s:'ring',r:1,n:'Ruby Ring',d:'+8% crit chance and +30% crit damage.',f:P=>{P.crit+=.08;P.critMul+=.3}},
+ {id:'wolf',s:'ring',r:1,n:'Wolf Fang Ring',d:'Heal 1% of max HP on every kill.',f:P=>{P.vamp+=.5}},
+ {id:'serpent',s:'ring',r:1,n:'Serpent Coil',d:'Start each run with Venom Arrows.',f:P=>give('poison')},
+ {id:'nova',s:'ring',r:2,n:'Nova Signet',d:'Start with Death Nova.',f:P=>give('nova')},
+ {id:'blood',s:'ring',r:2,n:'Bloodstone',d:'+10% damage. Heal 2% of max HP on every kill.',f:P=>{P.dmg*=1.1;P.vamp+=1}},
+ {id:'phoenix',s:'ring',r:3,n:'Phoenix Feather',d:'Once per run, rise again at 50% HP.',f:P=>{P.revive=1}},
+ {id:'starfall',s:'ring',r:3,n:'Starfall Ring',d:'+15% crit, +60% crit damage. Start with Spinning Blades.',f:P=>{P.crit+=.15;P.critMul+=.6;give('blade')}},
+ {id:'worn',s:'boots',r:0,st:1,n:'Worn Boots',d:'They have seen many roads.',f:P=>{}},
+ {id:'sandals',s:'boots',r:0,n:'Traveler Sandals',d:'+6% move speed.',f:P=>{P.speed*=1.06}},
+ {id:'sprint',s:'boots',r:0,n:'Sprint Boots',d:'+12% move speed.',f:P=>{P.speed*=1.12}},
+ {id:'wing',s:'boots',r:1,n:'Winged Sandals',d:'+8% move speed and +5% dodge.',f:P=>{P.speed*=1.08;P.dodge+=.05}},
+ {id:'phantom',s:'boots',r:2,n:'Phantom Steps',d:'+12% dodge chance.',f:P=>{P.dodge+=.12}},
+ {id:'shadow',s:'boots',r:2,n:'Shadow Treads',d:'+15% move speed and +8% dodge.',f:P=>{P.speed*=1.15;P.dodge+=.08}},
+ {id:'wind',s:'boots',r:3,n:'Windwalkers',d:'+20% move speed and +15% dodge.',f:P=>{P.speed*=1.2;P.dodge+=.15}},
 ];
 const G={};GEAR.forEach(g=>G[g.id]=g);
+const CR={
+ iron:{n:'Iron Crate',cost:250,gem:false,odds:[70,25,4.5,.5],pity:20,pr:2,pt:'Epic or better'},
+ royal:{n:'Royal Crate',cost:15,gem:true,odds:[0,55,35,10],pity:10,pr:3,pt:'Legendary'},
+};
+const DUP=[1,2,3,5];
+S.pity=S.pity||{iron:0,royal:0};
 const GICON={bow:'M14 6 C34 10 38 30 14 42 M14 6 V42 M8 24 H40 M34 18 L40 24 L34 30',armor:'M12 10 L20 6 H28 L36 10 L40 20 L34 22 V42 H14 V22 L8 20Z',ring:'M24 28 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M18 12 L24 6 L30 12 L24 18Z',boots:'M14 6 H26 V28 L40 34 V42 H12 Z M12 36 H40'};
-function gIcon(g){const col=g.g?'#5fe0ff':g.c?(g.c>=500?'#dcaaff':'#8fcaff'):'#b9a68a';return `<svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${GICON[g.s]}"/></svg>`}
+function gIcon(g,sz=34,lock){return `<svg viewBox="0 0 48 48" width="${sz}" height="${sz}" fill="none" stroke="${lock?'#4a3a2c':RCOL[g.r]}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${GICON[g.s]}"/></svg>`}
+function crateSVG(k,sz=70){const royal=k==='royal',b=royal?'#5a2a8a':'#7a5230',t=royal?'#ffcf5a':'#9aa3ad';
+ return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}"><rect x="6" y="20" width="52" height="38" rx="4" fill="${b}"/><rect x="4" y="12" width="56" height="14" rx="4" fill="${royal?'#6e36a8':'#8a6038'}"/><rect x="6" y="20" width="52" height="38" rx="4" fill="none" stroke="${t}" stroke-width="3"/><rect x="4" y="12" width="56" height="14" rx="4" fill="none" stroke="${t}" stroke-width="3"/><path d="M20 12V58M44 12V58" stroke="${t}" stroke-width="4"/><rect x="27" y="22" width="10" height="12" rx="2" fill="${t}"/>${royal?'<path d="M32 2 35 8 32 11 29 8Z" fill="#5fe0ff"/>':''}</svg>`}
 const forgeCost=lv=>Math.round(60*(lv+1)**1.6/10)*10;
 function applyGear(P){for(const [k] of SLOTS){const g=G[S.eq[k]]||G[{bow:'oak',armor:'tunic',ring:'band',boots:'worn'}[k]];g.f(P);const lv=S.lv[g.id]||0,b=FORGE[k][1]*lv;
   if(k==='bow')P.dmg*=1+b;else if(k==='armor')P.maxHp*=1+b;else if(k==='ring')P.crit+=b;else P.speed*=1+b}P.hp=P.maxHp}
+function rollCrate(k){const c=CR[k];S.pity[k]=(S.pity[k]||0)+1;let r;
+ if(S.pity[k]>=c.pity)r=c.pr;else{let x=Math.random()*100;r=0;for(;r<3;r++){x-=c.odds[r];if(x<0)break}}
+ if(r>=c.pr)S.pity[k]=0;
+ const pool=GEAR.filter(g=>g.r===r&&!g.st),g=pool[Math.random()*pool.length|0];
+ let note;if(S.owned.includes(g.id)){const lv=S.lv[g.id]||0,nl=Math.min(10,lv+DUP[r]),extra=lv+DUP[r]-nl;S.lv[g.id]=nl;
+  note=`Duplicate: +${nl-lv} forge level${nl-lv===1?'':'s'}`;if(extra>0){const c2=extra*80;S.coins+=c2;note+=(nl-lv?' and ':'Already maxed: ')+c2+' coins'}}
+ else{S.owned.push(g.id);note='New gear!'}
+ return{g,note}}
+function openCrate(k){const c=CR[k];if((c.gem?S.gems:S.coins)<c.cost)return;if(c.gem)S.gems-=c.cost;else S.coins-=c.cost;
+ const res=rollCrate(k);save();renderArmory();showReveal(k,res)}
+function showReveal(k,{g,note}){const box=$('reveal');box.dataset.k=k;box.dataset.g=g.id;
+ $('revCrate').innerHTML=crateSVG(k,120);$('revCrate').className='shake';$('revItem').style.display='none';$('revBtns').style.display='none';box.classList.add('on');
+ setTimeout(()=>{$('revCrate').className='';$('revCrate').innerHTML='';
+  $('revItem').innerHTML=`<div class="glow" style="--rc:${RCOL[g.r]}">${gIcon(g,72)}</div><p class="rr" style="color:${RCOL[g.r]}">${RAR[g.r]} ${SLOTS.find(s=>s[0]===g.s)[1].toLowerCase()}</p><h2 style="color:${RCOL[g.r]}">${g.n}</h2><p>${g.d}</p><p class="small">${note}</p>`;
+  $('revItem').style.display='';const c=CR[k],can=(c.gem?S.gems:S.coins)>=c.cost;
+  $('revBtns').innerHTML=`${S.eq[g.s]===g.id?'':`<button data-req>Equip</button>`}<button class="alt" data-again ${can?'':'disabled'}>Open another · ${c.cost} ${c.gem?GEM:COIN}</button><button class="alt" data-close>Done</button>`;
+  $('revBtns').style.display=''},matchMedia('(prefers-reduced-motion: reduce)').matches?150:950)}
+$('reveal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const box=$('reveal');
+ if('req' in b.dataset){const g=G[box.dataset.g];S.eq[g.s]=g.id;armTab=g.s;save();renderArmory();b.remove()}
+ else if('again' in b.dataset){openCrate(box.dataset.k)}
+ else if('close' in b.dataset){box.classList.remove('on')}});
 let armTab='bow',armFrom='menu';
 function openArmory(from){armFrom=from;$(from).classList.remove('on');renderArmory();$('armory').classList.add('on')}
 function renderArmory(){$('armWallet').innerHTML=walletHTML();
- $('tabs').innerHTML=SLOTS.map(([k,n])=>`<button class="tab${k===armTab?' on':''}" role="tab" aria-selected="${k===armTab}" data-tab="${k}">${n}</button>`).join('');
- const eq=G[S.eq[armTab]],lv=S.lv[eq.id]||0,[stat,per]=FORGE[armTab],cost=forgeCost(lv),max=lv>=10;
- $('forge').innerHTML=`<div><b>${eq.n}</b> · forge level ${lv}/10<br><span class="small">Forge bonus: +${(per*lv*100).toFixed(1).replace('.0','')}% ${stat}${max?'':` (next: +${(per*(lv+1)*100).toFixed(1).replace('.0','')}%)`}</span><div class="lvbar"><i style="width:${lv*10}%"></i></div></div>
+ $('crates').innerHTML=Object.entries(CR).map(([k,c])=>{const can=(c.gem?S.gems:S.coins)>=c.cost,left=c.pity-(S.pity[k]||0);
+  return `<div class="crate ${k}">${crateSVG(k)}<b>${c.n}</b><div class="odds">${c.odds.map((o,i)=>o?`<span style="color:${RCOL[i]}">${RAR[i]} ${o}%</span>`:'').join('')}</div>
+   <div class="pity"><span>${c.pt} guaranteed in <b>${left}</b> ${left===1?'open':'opens'}</span><div class="lvbar"><i style="width:${(S.pity[k]||0)/c.pity*100}%;background:${RCOL[c.pr]}"></i></div></div>
+   <button data-open="${k}" ${can?'':'disabled'}>Open · ${c.cost} ${c.gem?GEM:COIN}</button></div>`}).join('');
+ $('tabs').innerHTML=SLOTS.map(([k,n])=>{const all=GEAR.filter(g=>g.s===k),own=all.filter(g=>S.owned.includes(g.id)).length;return `<button class="tab${k===armTab?' on':''}" role="tab" aria-selected="${k===armTab}" data-tab="${k}">${n} <small>${own}/${all.length}</small></button>`}).join('');
+ const eq=G[S.eq[armTab]],lv=S.lv[eq.id]||0,[stat,per]=FORGE[armTab],cost=forgeCost(lv),max=lv>=10,pc=v=>+(v*100).toFixed(1);
+ $('forge').innerHTML=`<div><b style="color:${RCOL[eq.r]}">${eq.n}</b> · forge level ${lv}/10<br><span class="small">Forge bonus: +${pc(per*lv)}% ${stat}${max?'':` (next: +${pc(per*(lv+1))}%)`}</span><div class="lvbar"><i style="width:${lv*10}%"></i></div></div>
   <button data-forge ${max||S.coins<cost?'disabled':''}>${max?'Maxed':`Forge · ${cost} ${COIN}`}</button>`;
  $('gear').innerHTML=GEAR.filter(g=>g.s===armTab).map(g=>{const own=S.owned.includes(g.id),on=S.eq[armTab]===g.id,lv=S.lv[g.id]||0;
-  let btn=on?'<button disabled>Equipped</button>':own?`<button class="alt" data-eq="${g.id}">Equip</button>`:
-   g.g?`<button data-buy="${g.id}" ${S.gems<g.g?'disabled':''}>${g.g} ${GEM}</button>`:`<button data-buy="${g.id}" ${S.coins<g.c?'disabled':''}>${g.c} ${COIN}</button>`;
-  return `<div class="gi${on?' eq':''}"><span class="ic">${gIcon(g)}</span><span><b>${g.n}${lv?` <small>+${lv}</small>`:''}</b><small>${g.d}</small></span>${btn}</div>`}).join('')}
+  const btn=on?'<button disabled>Equipped</button>':own?`<button class="alt" data-eq="${g.id}">Equip</button>`:'<span class="small">From crates</span>';
+  return `<div class="gi${on?' eq':''}${own?'':' lock'}" style="--rc:${RCOL[g.r]}"><span class="ic">${gIcon(g,34,!own)}</span><span><b>${g.n}${lv?` <small>+${lv}</small>`:''}</b><small><span style="color:${RCOL[g.r]}">${RAR[g.r]}</span> · ${g.d}</small></span>${btn}</div>`}).join('')}
 $('armory').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.open){openCrate(b.dataset.open);return}
  if(b.dataset.tab)armTab=b.dataset.tab;
  else if(b.dataset.eq)S.eq[armTab]=b.dataset.eq;
- else if(b.dataset.buy){const g=G[b.dataset.buy];if(g.g){if(S.gems<g.g)return;S.gems-=g.g}else{if(S.coins<g.c)return;S.coins-=g.c}S.owned.push(g.id);S.eq[armTab]=g.id}
  else if('forge' in b.dataset){const id=S.eq[armTab],lv=S.lv[id]||0,c=forgeCost(lv);if(lv>=10||S.coins<c)return;S.coins-=c;S.lv[id]=lv+1}
  else if(b.id==='armBack'){$('armory').classList.remove('on');$(armFrom).classList.add('on');showBest();return}
  save();renderArmory()});
