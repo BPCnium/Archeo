@@ -19,7 +19,7 @@ html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 40%,#2a1
 canvas{display:block;border-radius:10px;box-shadow:0 0 0 3px #3a2c20,0 20px 60px #000c}
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0b0806cc;backdrop-filter:blur(3px);z-index:5;padding:16px}
 .ov.on{display:flex}
-.panel{width:min(480px,100%);text-align:center;background:linear-gradient(#2b2119,#1a1410);border:2px solid #5a4430;border-radius:16px;padding:24px 20px;box-shadow:0 20px 60px #000a}
+.panel{position:relative;width:min(480px,100%);text-align:center;background:linear-gradient(#2b2119,#1a1410);border:2px solid #5a4430;border-radius:16px;padding:24px 20px;box-shadow:0 20px 60px #000a}
 h1{font:900 clamp(40px,10vw,56px)/1.05 Cinzel,serif;margin:0 0 4px;color:var(--gold);text-shadow:0 3px 0 #7a4b12,0 0 30px #f4c64a55}
 h2{font:700 30px/1.1 Cinzel,serif;margin:0 0 10px;color:var(--gold)}
 p{margin:6px 0;color:#d9c9ad}
@@ -78,7 +78,11 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 .pity{width:100%;font-size:13px;color:#d9c9ad}.pity .lvbar{margin-top:4px}
 .tab small{color:#a8977c;font-size:12px}
 .gi.lock{opacity:.6}.gi.lock b{color:#a8977c}
-#reveal{z-index:7}#revCrate{display:grid;place-items:center;min-height:0}
+#reveal{z-index:7}#guide,#confirmAb{z-index:8}
+#gtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+#gbody{text-align:left}#gbody h3{font:700 19px Cinzel,serif;color:#f4c64a;margin:16px 0 6px}#gbody ul{margin:6px 0;padding-left:20px;color:#d9c9ad}#gbody li{margin:4px 0}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}.sgrid div{background:#120d09;border-radius:8px;padding:6px 10px;font-size:14px;color:#b9a68a}.sgrid b{display:block;color:#f3e9d6;font-size:16px}
+.gi .have{color:#7dff9a;font-weight:800}#revCrate{display:grid;place-items:center;min-height:0}
 .shake{animation:shake .95s ease-in}
 @keyframes shake{0%,100%{transform:none}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg) scale(1.05)}60%{transform:rotate(-9deg) scale(1.1)}80%{transform:rotate(9deg) scale(1.18)}}
 .glow{width:120px;height:120px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 45%,transparent),transparent 70%);animation:pop .4s ease-out}
@@ -102,7 +106,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
   <p class="small">After every wave, choose an upgrade. A boss every 5 waves, twin fights at 20 and 30, and a final boss at 35.</p>
   <p class="wal" id="wallet"></p>
   <p class="small" id="best"></p>
-  <button id="startBtn">Start run</button><button class="alt" id="armBtn">Armory</button>
+  <button id="resumeRunBtn" style="display:none">Resume run</button><button id="startBtn">Start run</button><br><button class="alt" id="armBtn">Armory</button><button class="alt" id="guideBtn">Guide</button>
 </div></div>
 
 <div class="ov" id="upg"><div class="panel">
@@ -114,7 +118,8 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 <div class="ov" id="pause"><div class="panel">
   <h2>Paused</h2>
   <div id="owned"></div>
-  <button id="resumeBtn">Resume</button><button class="alt" id="quitBtn">Quit run</button>
+  <button id="resumeBtn">Resume</button><button class="alt" id="guideBtn2">Guide</button><br><button class="alt" id="quitBtn">Save &amp; quit</button><button class="alt" id="abandonBtn">Abandon run</button>
+  <p class="small" id="quitNote">Save &amp; quit keeps your run. You continue from the start of this wave with the HP you had when it began.</p>
 </div></div>
 
 <div class="ov" id="over"><div class="panel">
@@ -136,6 +141,19 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
   <div id="forge"></div>
   <div id="gear"></div>
   <button id="armBack">Back</button>
+</div></div>
+
+<div class="ov" id="guide"><div class="panel wide">
+  <h2>Guide</h2>
+  <div id="gtabs"></div>
+  <div id="gbody"></div>
+  <button id="guideBack">Back</button>
+</div></div>
+
+<div class="ov" id="confirmAb"><div class="panel">
+  <h2>Abandon this run?</h2>
+  <p>Your upgrades and wave progress are lost. Coins and gems you collected stay in your wallet.</p>
+  <button id="abYes">Abandon run</button><button class="alt" id="abNo">Keep playing</button>
 </div></div>
 
 <div class="ov" id="reveal"><div class="panel">
@@ -422,7 +440,7 @@ function mkBoss(id,x,y,scale){const b=BOSS[id];const e={type:id,boss:true,name:b
 
 const FINAL=35,BW={5:['gore'],10:['hex'],15:['titan'],20:['sol','luna'],25:['venom'],30:['roc','warden'],35:['hollow']};
 function nextWave(){wave++;spawnQ=[];spawnT=.8;clearT=-1;
- if(wave>FINAL)endless=true;
+ if(wave>FINAL)endless=true;saveRun();
  if(wave%5===0){const s=wave<=FINAL?1:1+.55*((wave-FINAL)/5);
   let ids=wave<=FINAL?BW[wave]:null;
   if(!ids){const all=Object.keys(BOSS);ids=[];while(ids.length<2){const k=all[Math.random()*all.length|0];if(!ids.includes(k))ids.push(k)}}
@@ -797,20 +815,68 @@ function drawHUD(){ctx.textAlign='left';
   if(banner.sub){ctx.font='800 18px Nunito';ctx.lineWidth=4;ctx.strokeText(banner.sub,W/2,H*.42+34);ctx.fillStyle='#f3e9d6';ctx.fillText(banner.sub,W/2,H*.42+34)}ctx.globalAlpha=1}
  if(wave===1&&time<7&&state==='play'){ctx.textAlign='center';ctx.font='700 14px Nunito';ctx.fillStyle='#f3e9d6cc';ctx.fillText('You shoot automatically · keep moving to dodge',W/2,AY1-20)}}
 
+/* ---------- guide ---------- */
+const EDESC={slime:'Hops toward you.',bat:'Fast, weaving flyer.',archer:'Keeps its distance and fires aimed arrows. Its eyes glow red just before it shoots.',splitter:'Splits into two small slimes when it dies.',brute:'Tanky. Winds up, then charges in a straight line.',mage:'Teleports, then casts a 5-way spread of bolts.',mini:'Small slime left behind by a splitter.',spider:'Spiderling hatched by the Venom Matriarch.',shade:'Shadow clone of the Hollow King. Fires bullet rings.'};
+const ENAME={slime:'Slime',bat:'Bat',archer:'Skeleton Archer',splitter:'Splitter Slime',brute:'Brute',mage:'Hex Mage',mini:'Mini Slime',spider:'Spiderling',shade:'Shade'};
+const BDESC={gore:[5,'Dashes at you after a red warning line, then bursts into a bullet ring. Below half health it dashes twice.'],hex:[10,'Spiral bullet streams, aimed bursts, bat summons and teleports.'],titan:[15,'Ground slams send out shockwave rings: stand in a gap. Throws boulders that shatter into shards.'],
+ sol:[20,'Fire twin. Flower-shaped bullet bursts, meteor showers and dashes.'],luna:[20,'Frost twin. Warning beams, snowstorms and ice shards. When one twin dies, the other is enraged.'],
+ venom:[25,'Acid that leaves poison pools, webs that slow you, spiderling swarms and a leap attack.'],roc:[30,'Swoops across the arena dropping feathers, calls lightning and blasts you back with wind.'],
+ warden:[30,'Rotating bone streams, homing skulls, bone walls with a gap, and raises archers.'],hollow:[35,'Final boss, 3 phases. Orbiting blades, beams, teleports, shadow clones and a bullet storm.']};
+let gTab='rules',gFrom='menu';
+function openGuide(from){gFrom=from;$(from).classList.remove('on');gTab=P&&from==='pause'?'run':'rules';renderGuide();$('guide').classList.add('on');$('guide').firstElementChild.scrollTop=0}
+function renderGuide(){const inRun=!!P&&gFrom==='pause',tabs=[['run','Your run'],['upg','Upgrades'],['foes','Foes'],['rules','Rules']];
+ $('gtabs').innerHTML=tabs.map(([k,n])=>`<button class="tab${k===gTab?' on':''}" data-g="${k}" ${k==='run'&&!inRun?'disabled':''}>${n}</button>`).join('');
+ const RN=['Common','Rare','Epic','Legendary','Mythic'],RC=['#c9bba3','#5ab0ff','#c477ff','#ffbf3a','#ff6a8a'];let h='';
+ if(gTab==='run'&&inRun){const pc=v=>Math.round(v*100)+'%';
+  h+=`<h3>Wave ${wave}${endless?' · endless':' of '+FINAL}</h3><div class="sgrid">${[['HP',Math.ceil(P.hp)+' / '+Math.round(P.maxHp)],['Damage',Math.round(P.dmg)],['Attacks per second',P.rate.toFixed(2)],['Crit chance',pc(Math.min(1,P.crit))],['Crit damage',pc(P.critMul)],['Dodge',pc(P.dodge)],['Damage reduction',pc(P.armor)],['Move speed',Math.round(P.speed)],['Luck',(S.luckLv||0)+P.luck],['Revives left',P.revive],['Kills',stats.kills],['Coins this run',run.coins.toLocaleString()]].map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('')}</div>`;
+  h+=`<h3>Gear</h3>`+SLOTS.map(([k,n])=>{const g=G[S.eq[k]];return `<div class="gi"><span class="ic">${gIcon(g)}</span><span><b>${g.n}${S.lv[g.id]?` <small>+${S.lv[g.id]}</small>`:''}</b><small>${n} · <span style="color:${RCOL[g.r]}">${RAR[g.r]}</span> · ${g.d}</small></span></div>`}).join('');
+  const mine=UP.filter(u=>P.lv[u.id]).sort((a,b)=>b.r-a.r);
+  h+=`<h3>Upgrades (${mine.reduce((a,u)=>a+P.lv[u.id],0)})</h3>`+(mine.length?mine.map(u=>`<div class="gi"><span class="ic">${icon(u)}</span><span><b style="color:${RC[u.r]}">${u.n}${u.m>1?` <small>level ${P.lv[u.id]}${u.m<99?' of '+u.m:''}</small>`:''}</b><small>${u.d}</small></span></div>`).join(''):'<p class="small">No upgrades yet. Clear a wave to pick one.</p>')}
+ else if(gTab==='upg'){h+='<p class="small">After each wave you pick 1 of 3 cards. Rarer cards show up less often, and luck makes them more likely.</p>';
+  for(let r=4;r>=0;r--){h+=`<h3 style="color:${RC[r]}">${RN[r]}</h3>`+UP.filter(u=>u.r===r).map(u=>{const have=P&&gFrom==='pause'&&P.lv[u.id];return `<div class="gi"><span class="ic">${icon(u)}</span><span><b>${u.n}</b><small>${u.d} · ${u.m>=99?'no limit':'max '+u.m}${r===4?' · from wave 8':''}${have?` · <span class="have">you have ${u.m>1?'level '+P.lv[u.id]:'it'}</span>`:''}</small></span></div>`}).join('')}}
+ else if(gTab==='foes'){h+='<h3>Bosses</h3>'+Object.entries(BOSS).map(([k,b])=>`<div class="gi"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="${b.col}"/><circle cx="12" cy="15" r="3" fill="#fff"/><circle cx="22" cy="15" r="3" fill="#fff"/></svg></span><span><b>${b.name}</b><small>Wave ${BDESC[k][0]} · ${BDESC[k][1]}</small></span></div>`).join('');
+  h+='<h3>Enemies</h3>'+Object.entries(ET).map(([k,t])=>`<div class="gi"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="18" r="${Math.min(14,t.r*.7)}" fill="${t.col}"/></svg></span><span><b>${ENAME[k]}</b><small>${t.from<99?'From wave '+t.from+' · ':''}${EDESC[k]}</small></span></div>`).join('');
+  h+='<p class="small">Enemies gain health and damage every wave. Spawn points flash red just before an enemy appears.</p>'}
+ else{h+=`<h3>Goal</h3><ul><li>Survive ${FINAL} waves. A boss fight comes every 5 waves, with twin bosses at 20 and 30 and the Hollow King at ${FINAL}.</li><li>After winning you can keep going in endless mode, with a random pair of bosses every 5 waves.</li></ul>
+  <h3>Controls</h3><ul><li>Move with WASD or the arrow keys, or drag anywhere on a touch screen.</li><li>You shoot automatically at the nearest enemy, even while moving, and lead moving targets.</li><li>P or Esc pauses. In the upgrade screen, keys 1, 2 and 3 pick a card.</li></ul>
+  <h3>Upgrades</h3><ul><li>Clearing a wave gives 1 upgrade pick. A boss wave gives 2 picks and heals 30% HP.</li><li>Rarities: Common, Rare, Epic, Legendary, Mythic. Mythics appear from wave 8.</li><li>The first pick after a boss always offers a Legendary. From wave 10, the second pick always offers a Mythic.</li></ul>
+  <h3>Health</h3><ul><li>Being hit gives you a moment of safety while your archer flashes.</li><li>Enemies sometimes drop hearts that heal 15% HP. Bosses drop 3.</li></ul>
+  <h3>Coins and gems</h3><ul><li>Enemies drop coins, and every cleared wave pays a coin bonus (3× on boss waves). Coins and gems fly to you when you get close, and all drops are pulled in when a wave ends.</li><li>Gems are rare: bosses drop a few, and normal waves sometimes give one.</li><li>Coins and gems stay in your wallet even if you lose the run.</li></ul>
+  <h3>Armory</h3><ul><li>Gear only comes from crates. Iron Crates cost ${CR.iron.cost} coins. Royal Crates cost ${CR.royal.cost} gems and have better odds. You can open 1, 10 or 50 at once.</li><li>Pity: an Iron Crate guarantees Epic or better by the ${CR.iron.pity}th open, and a Royal Crate guarantees a Legendary by the ${CR.royal.pity}th. The counter resets when you get that rarity.</li><li>Duplicates add forge levels (+1, +2, +3 or +5 by rarity). Past level 10 they turn into coins.</li><li>Equip one piece per slot. Forge the equipped piece with coins, up to level 10.</li><li>Luck (Armory level plus in-run clovers) improves crate odds, rare upgrade cards and drop rates.</li></ul>
+  <h3>Saving and resuming</h3><ul><li>Your run is saved at the start of every wave. If you close the game or choose Save &amp; quit, press Resume run on the main menu to continue from the start of that wave.</li><li>A run's save is deleted when you fall, win, abandon it or start a new one.</li></ul>`}
+ $('gbody').innerHTML=h}
+$('guide').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.g){gTab=b.dataset.g;renderGuide();const pn=$('guide').firstElementChild;pn.scrollTop=Math.min(pn.scrollTop,$('gtabs').offsetTop-12)}else if(b.id==='guideBack'){$('guide').classList.remove('on');$(gFrom).classList.add('on')}});
+$('guideBtn').onclick=()=>openGuide('menu');$('guideBtn2').onclick=()=>openGuide('pause');
+
+/* ---------- run save / resume ---------- */
+function saveRun(){if(!P)return;try{localStorage.setItem('qf_run',JSON.stringify({P,wave,endless,run,stats:{kills:stats.kills,dmg:stats.dmg,taken:stats.taken,bosses:stats.bosses,el:performance.now()-stats.start}}))}catch(e){}}
+function loadRun(){try{return JSON.parse(localStorage.getItem('qf_run'))}catch(e){return null}}
+function clearRun(){try{localStorage.removeItem('qf_run')}catch(e){}}
+function showResume(){const r=loadRun();const b=$('resumeRunBtn');if(r&&r.P){b.style.display='';b.textContent=`Resume run · wave ${r.wave}`;$('startBtn').textContent='New run';$('startBtn').className='alt'}else{b.style.display='none';$('startBtn').textContent='Start run';$('startBtn').className=''}}
+function resumeRun(){const r=loadRun();if(!r)return;reset();
+ P=Object.assign(newPlayer(),r.P);P.x=W/2;P.y=AY1-140;P.inv=1;P.webT=0;P.shellOn=0;P.shootT=0;
+ enemies=[];pending=[];spawnQ=[];endless=r.endless;run=r.run||{coins:0,gems:0};
+ stats={kills:r.stats.kills,dmg:r.stats.dmg,taken:r.stats.taken,bosses:r.stats.bosses,start:performance.now()-r.stats.el};
+ wave=r.wave-1;nextWave();state='play';['menu','over','pause','upg'].forEach(i=>$(i).classList.remove('on'))}
+$('resumeRunBtn').onclick=resumeRun;
+
 /* ---------- game flow ---------- */
-function gameOver(win){state='over';save();$('earned').innerHTML=`This run: +${run.coins.toLocaleString()} ${COIN} +${run.gems} ${GEM}`;const secs=(performance.now()-stats.start)/1000|0;
+function gameOver(win){state='over';save();clearRun();$('earned').innerHTML=`This run: +${run.coins.toLocaleString()} ${COIN} +${run.gems} ${GEM}`;const secs=(performance.now()-stats.start)/1000|0;
  if(wave>best){best=wave;try{localStorage.setItem('qf_best',best)}catch(e){}}
  $('overTitle').textContent=win?'Victory!':'Fallen';
  $('overSub').textContent=win?'The Hollow King is defeated and the ring is yours.':`You fell on wave ${wave}${wave%5===0?' to the boss':''}.`;
  $('overStats').innerHTML=[['Wave',wave],['Kills',stats.kills],['Bosses slain',stats.bosses],['Damage dealt',Math.round(stats.dmg).toLocaleString()],['Upgrades',Object.values(P.lv).reduce((a,b)=>a+b,0)],['Time',`${secs/60|0}:${String(secs%60).padStart(2,'0')}`]].map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('');
  $('endlessBtn').style.display=win?'':'none';$('over').classList.add('on');showBest()}
-function start(){reset();state='play';['menu','over','pause','upg'].forEach(i=>$(i).classList.remove('on'))}
+function start(){clearRun();reset();state='play';['menu','over','pause','upg'].forEach(i=>$(i).classList.remove('on'))}
 function pause(on){if(on&&state==='play'){state='paused';$('owned').innerHTML=UP.filter(u=>P.lv[u.id]).map(u=>`<span style="color:${u.c}">${u.n} ${P.lv[u.id]>1?'×'+P.lv[u.id]:''}</span>`).join('')||'<span>No upgrades yet</span>';$('pause').classList.add('on')}
  else if(!on&&state==='paused'){state='play';$('pause').classList.remove('on')}}
 $('startBtn').onclick=start;$('againBtn').onclick=start;$('armBtn').onclick=()=>openArmory('menu');$('armBtn2').onclick=()=>openArmory('over');addEventListener('pagehide',save);
 $('endlessBtn').onclick=()=>{endless=true;$('over').classList.remove('on');state='play';picks=2;openUpgrade()};
 $('resumeBtn').onclick=()=>pause(false);
-$('quitBtn').onclick=()=>{save();showBest();$('pause').classList.remove('on');state='menu';P=null;$('menu').classList.add('on')};
+$('abandonBtn').onclick=()=>{$('pause').classList.remove('on');$('confirmAb').classList.add('on')};
+$('abNo').onclick=()=>{$('confirmAb').classList.remove('on');$('pause').classList.add('on')};
+$('abYes').onclick=()=>{clearRun();save();$('confirmAb').classList.remove('on');state='menu';P=null;showBest();showResume();$('menu').classList.add('on')};
+$('quitBtn').onclick=()=>{save();showBest();showResume();$('pause').classList.remove('on');state='menu';P=null;$('menu').classList.add('on')};
 
 addEventListener('keydown',e=>{keys[e.code]=true;
  if((e.code==='KeyP'||e.code==='Escape')){if(state==='play')pause(true);else if(state==='paused')pause(false)}
@@ -826,6 +892,7 @@ const endJoy=e=>{if(joy&&e.pointerId===joy.id)joy=null};cv.addEventListener('poi
 let last=performance.now();
 function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;requestAnimationFrame(loop);try{if(state==='play')update(dt);render()}catch(err){console.error(err)}}
 requestAnimationFrame(loop);
+showResume();
 window.__qf={get P(){return P},get wave(){return wave},get enemies(){return enemies},get state(){return state},start,nextWave:()=>{enemies.forEach(e=>e.dead=true);spawnQ=[]},setWave:n=>{wave=n-1;enemies=[];spawnQ=[];pending=[];nextWave()}};
 }
 </script>

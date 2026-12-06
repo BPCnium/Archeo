@@ -49,3 +49,12 @@ You can open 1, 10 or 50 crates at a time. When you open several, the results ar
 There are 34 pieces of gear across the Bow, Armor, Ring and Boots slots, from starter gear to Legendaries such as Eclipse Longbow, Worldtree Bow, Dragonscale Armor, Phoenix Feather, Starfall Ring and Windwalkers. You equip one piece per slot. You can also spend coins to **forge** the equipped piece up to level 10.
 
 The first time the game loads in a browser, that save is set to 100,000 coins and 5,000 gems.
+
+## Guide and saving
+
+- **Guide** (open it from the main menu or the pause screen) has four tabs:
+  - Your run: current stats, equipped gear and every upgrade you've picked
+  - Upgrades: every upgrade, grouped by rarity
+  - Foes: every enemy and boss
+  - Rules
+- **Resuming:** your run is saved at the start of every wave. Use *Save & quit* in the pause menu, or just close the game, then press *Resume run* on the main menu to continue from the start of that wave. *Abandon run* (after a confirmation) deletes the save. So do falling, winning and starting a new run.
