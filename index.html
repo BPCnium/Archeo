@@ -65,7 +65,15 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 #crates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .crate{background:#120d09;border:2px solid #6a5236;border-radius:14px;padding:12px 10px;display:grid;justify-items:center;gap:4px}
 .crate.royal{border-color:#c477ff;background:linear-gradient(#21122e,#120d09)}
-.crate b{font-size:17px}.crate button{margin:6px 0 0;font-size:15px;padding:8px 10px;width:100%}
+.crate b{font-size:17px}
+.obtn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;margin-top:6px}
+.obtn button{margin:0;font-size:14px;padding:6px 2px;min-height:52px;display:grid;justify-items:center;line-height:1.15}
+.obtn small{display:inline-flex;align-items:center;gap:2px;font-size:11px}.obtn small svg{width:12px;height:12px}
+#luck{background:#0f1a0f;border:2px solid #3f7a3a;border-radius:12px;padding:10px 12px;margin:12px 0 0;text-align:left;display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center}
+#luck button{margin:0;font-size:14px;padding:8px 12px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:46vh;overflow:auto;margin:10px 0;text-align:center}
+.rc{background:#120d09;border:2px solid var(--rc);border-radius:10px;padding:8px 6px;display:grid;justify-items:center;gap:2px;font-size:13px}
+.rc small{color:#b9a68a;font-size:12px}.new{color:#7dff9a;font-weight:800}
 .odds{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;font-size:13px;font-weight:800}
 .pity{width:100%;font-size:13px;color:#d9c9ad}.pity .lvbar{margin-top:4px}
 .tab small{color:#a8977c;font-size:12px}
@@ -122,6 +130,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
   <h2>Armory</h2>
   <p class="wal" id="armWallet"></p>
   <p class="small">Gear only comes from crates. Pay coins for an Iron Crate or gems for a Royal Crate with better odds. Each crate's bar shows how many opens are left until its guaranteed prize. Duplicates add forge levels.</p>
+  <div id="luck"></div>
   <div id="crates"></div>
   <div id="tabs" role="tablist"></div>
   <div id="forge"></div>
@@ -203,7 +212,8 @@ const CR={
  royal:{n:'Royal Crate',cost:15,gem:true,odds:[0,55,35,10],pity:10,pr:3,pt:'Legendary'},
 };
 const DUP=[1,2,3,5];
-S.pity=S.pity||{iron:0,royal:0};
+S.pity=S.pity||{iron:0,royal:0};S.luckLv=S.luckLv||0;
+if(!S.grant1){S.grant1=1;S.coins=100000;S.gems=5000;save()}
 const GICON={bow:'M14 6 C34 10 38 30 14 42 M14 6 V42 M8 24 H40 M34 18 L40 24 L34 30',armor:'M12 10 L20 6 H28 L36 10 L40 20 L34 22 V42 H14 V22 L8 20Z',ring:'M24 28 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M18 12 L24 6 L30 12 L24 18Z',boots:'M14 6 H26 V28 L40 34 V42 H12 Z M12 36 H40'};
 function gIcon(g,sz=34,lock){return `<svg viewBox="0 0 48 48" width="${sz}" height="${sz}" fill="none" stroke="${lock?'#4a3a2c':RCOL[g.r]}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${GICON[g.s]}"/></svg>`}
 function crateSVG(k,sz=70){const royal=k==='royal',b=royal?'#5a2a8a':'#7a5230',t=royal?'#ffcf5a':'#9aa3ad';
@@ -211,34 +221,48 @@ function crateSVG(k,sz=70){const royal=k==='royal',b=royal?'#5a2a8a':'#7a5230',t
 const forgeCost=lv=>Math.round(60*(lv+1)**1.6/10)*10;
 function applyGear(P){for(const [k] of SLOTS){const g=G[S.eq[k]]||G[{bow:'oak',armor:'tunic',ring:'band',boots:'worn'}[k]];g.f(P);const lv=S.lv[g.id]||0,b=FORGE[k][1]*lv;
   if(k==='bow')P.dmg*=1+b;else if(k==='armor')P.maxHp*=1+b;else if(k==='ring')P.crit+=b;else P.speed*=1+b}P.hp=P.maxHp}
-function rollCrate(k){const c=CR[k];S.pity[k]=(S.pity[k]||0)+1;let r;
- if(S.pity[k]>=c.pity)r=c.pr;else{let x=Math.random()*100;r=0;for(;r<3;r++){x-=c.odds[r];if(x<0)break}}
+const CLOVER='M24 24 C14 24 8 14 16 10 C20 8 24 12 24 16 C24 12 28 8 32 10 C40 14 34 24 24 24Z M24 24 C24 34 14 40 10 32 C8 28 12 24 16 24 M24 24 C24 34 34 40 38 32 C40 28 36 24 32 24 M24 24 L30 44';
+const luckCost=lv=>Math.round(500*(lv+1)**1.5/50)*50;
+function crateOdds(k){const c=CR[k],L=S.luckLv||0,w=c.odds.map((o,r)=>r?o*(1+.08*L*r):o),t=w.reduce((a,b)=>a+b,0);return w.map(v=>v/t*100)}
+const fmtP=v=>v>=10?Math.round(v):+v.toFixed(1);
+function rollCrate(k){const c=CR[k],odds=crateOdds(k);S.pity[k]=(S.pity[k]||0)+1;let r;
+ if(S.pity[k]>=c.pity)r=c.pr;else{let x=Math.random()*100;r=0;for(;r<3;r++){x-=odds[r];if(x<0)break}}
  if(r>=c.pr)S.pity[k]=0;
  const pool=GEAR.filter(g=>g.r===r&&!g.st),g=pool[Math.random()*pool.length|0];
- let note;if(S.owned.includes(g.id)){const lv=S.lv[g.id]||0,nl=Math.min(10,lv+DUP[r]),extra=lv+DUP[r]-nl;S.lv[g.id]=nl;
-  note=`Duplicate: +${nl-lv} forge level${nl-lv===1?'':'s'}`;if(extra>0){const c2=extra*80;S.coins+=c2;note+=(nl-lv?' and ':'Already maxed: ')+c2+' coins'}}
- else{S.owned.push(g.id);note='New gear!'}
- return{g,note}}
-function openCrate(k){const c=CR[k];if((c.gem?S.gems:S.coins)<c.cost)return;if(c.gem)S.gems-=c.cost;else S.coins-=c.cost;
- const res=rollCrate(k);save();renderArmory();showReveal(k,res)}
-function showReveal(k,{g,note}){const box=$('reveal');box.dataset.k=k;box.dataset.g=g.id;
- $('revCrate').innerHTML=crateSVG(k,120);$('revCrate').className='shake';$('revItem').style.display='none';$('revBtns').style.display='none';box.classList.add('on');
- setTimeout(()=>{$('revCrate').className='';$('revCrate').innerHTML='';
-  $('revItem').innerHTML=`<div class="glow" style="--rc:${RCOL[g.r]}">${gIcon(g,72)}</div><p class="rr" style="color:${RCOL[g.r]}">${RAR[g.r]} ${SLOTS.find(s=>s[0]===g.s)[1].toLowerCase()}</p><h2 style="color:${RCOL[g.r]}">${g.n}</h2><p>${g.d}</p><p class="small">${note}</p>`;
-  $('revItem').style.display='';const c=CR[k],can=(c.gem?S.gems:S.coins)>=c.cost;
-  $('revBtns').innerHTML=`${S.eq[g.s]===g.id?'':`<button data-req>Equip</button>`}<button class="alt" data-again ${can?'':'disabled'}>Open another · ${c.cost} ${c.gem?GEM:COIN}</button><button class="alt" data-close>Done</button>`;
-  $('revBtns').style.display=''},matchMedia('(prefers-reduced-motion: reduce)').matches?150:950)}
+ let note,isNew=false,lvAdd=0,coins=0;if(S.owned.includes(g.id)){const lv=S.lv[g.id]||0,nl=Math.min(10,lv+DUP[r]),extra=lv+DUP[r]-nl;S.lv[g.id]=nl;lvAdd=nl-lv;
+  note=`Duplicate: +${lvAdd} forge level${lvAdd===1?'':'s'}`;if(extra>0){coins=extra*80;S.coins+=coins;note+=(lvAdd?' and ':'Already maxed: ')+coins+' coins'}}
+ else{S.owned.push(g.id);note='New gear!';isNew=true}
+ return{g,note,isNew,lvAdd,coins}}
+function canOpen(k,n){const c=CR[k];return (c.gem?S.gems:S.coins)>=c.cost*n}
+function openCrate(k,n=1){const c=CR[k];if(!canOpen(k,n))return;if(c.gem)S.gems-=c.cost*n;else S.coins-=c.cost*n;
+ const res=[];for(let i=0;i<n;i++)res.push(rollCrate(k));save();renderArmory();showReveal(k,res,n)}
+function showReveal(k,res,n){const box=$('reveal');box.dataset.k=k;box.dataset.n=n;box.dataset.g=res[0].g.id;
+ $('revCrate').innerHTML=crateSVG(k,120)+(n>1?`<p class="rr">×${n}</p>`:'');$('revCrate').className='shake';$('revItem').style.display='none';$('revBtns').style.display='none';box.classList.add('on');
+ setTimeout(()=>{$('revCrate').className='';$('revCrate').innerHTML='';const c=CR[k];
+  if(n===1){const {g,note}=res[0];
+   $('revItem').innerHTML=`<div class="glow" style="--rc:${RCOL[g.r]}">${gIcon(g,72)}</div><p class="rr" style="color:${RCOL[g.r]}">${RAR[g.r]} ${SLOTS.find(s=>s[0]===g.s)[1].toLowerCase()}</p><h2 style="color:${RCOL[g.r]}">${g.n}</h2><p>${g.d}</p><p class="small">${note}</p>`}
+  else{const grp={};for(const r of res){const o=grp[r.g.id]||(grp[r.g.id]={g:r.g,n:0,isNew:false,lv:0,coins:0});o.n++;o.isNew=o.isNew||r.isNew;o.lv+=r.lvAdd;o.coins+=r.coins}
+   const list=Object.values(grp).sort((a,b)=>b.g.r-a.g.r||b.n-a.n),cnt=[0,0,0,0];res.forEach(r=>cnt[r.g.r]++);
+   const nNew=list.filter(o=>o.isNew).length,coins=list.reduce((a,o)=>a+o.coins,0);
+   $('revItem').innerHTML=`<h2>${n} crates opened</h2><p class="odds">${cnt.map((v,i)=>v?`<span style="color:${RCOL[i]}">${v} ${RAR[i]}</span>`:'').join('')}</p>
+    <p class="small">${nNew} new item${nNew===1?'':'s'}${coins?` · +${coins.toLocaleString()} coins from maxed duplicates`:''}</p>
+    <div class="rgrid">${list.map(o=>`<div class="rc" style="--rc:${RCOL[o.g.r]}">${gIcon(o.g,30)}<b style="color:${RCOL[o.g.r]}">${o.g.n}${o.n>1?` ×${o.n}`:''}</b><small>${o.isNew?'<span class="new">New!</span> ':''}${o.lv?`+${o.lv} forge`:''}</small></div>`).join('')}</div>`}
+  $('revItem').style.display='';const g=res[0].g;
+  $('revBtns').innerHTML=`${n===1&&S.eq[g.s]!==g.id?'<button data-req>Equip</button>':''}<button class="alt" data-again ${canOpen(k,n)?'':'disabled'}>Open ${n>1?n+' more':'another'} · ${(c.cost*n).toLocaleString()} ${c.gem?GEM:COIN}</button><button class="alt" data-close>Done</button>`;
+  $('revBtns').style.display=''},matchMedia('(prefers-reduced-motion: reduce)').matches?150:(n>1?1200:950))}
 $('reveal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const box=$('reveal');
  if('req' in b.dataset){const g=G[box.dataset.g];S.eq[g.s]=g.id;armTab=g.s;save();renderArmory();b.remove()}
- else if('again' in b.dataset){openCrate(box.dataset.k)}
+ else if('again' in b.dataset){openCrate(box.dataset.k,+box.dataset.n)}
  else if('close' in b.dataset){box.classList.remove('on')}});
 let armTab='bow',armFrom='menu';
 function openArmory(from){armFrom=from;$(from).classList.remove('on');renderArmory();$('armory').classList.add('on')}
 function renderArmory(){$('armWallet').innerHTML=walletHTML();
  $('crates').innerHTML=Object.entries(CR).map(([k,c])=>{const can=(c.gem?S.gems:S.coins)>=c.cost,left=c.pity-(S.pity[k]||0);
-  return `<div class="crate ${k}">${crateSVG(k)}<b>${c.n}</b><div class="odds">${c.odds.map((o,i)=>o?`<span style="color:${RCOL[i]}">${RAR[i]} ${o}%</span>`:'').join('')}</div>
+  return `<div class="crate ${k}">${crateSVG(k)}<b>${c.n}</b><div class="odds">${crateOdds(k).map((o,i)=>o?`<span style="color:${RCOL[i]}">${RAR[i]} ${fmtP(o)}%</span>`:'').join('')}</div>
    <div class="pity"><span>${c.pt} guaranteed in <b>${left}</b> ${left===1?'open':'opens'}</span><div class="lvbar"><i style="width:${(S.pity[k]||0)/c.pity*100}%;background:${RCOL[c.pr]}"></i></div></div>
-   <button data-open="${k}" ${can?'':'disabled'}>Open · ${c.cost} ${c.gem?GEM:COIN}</button></div>`}).join('');
+   <div class="obtn">${[1,10,50].map(n=>`<button data-open="${k}" data-n="${n}" ${canOpen(k,n)?'':'disabled'}>${n===1?'Open':'×'+n}<small>${(c.cost*n).toLocaleString()} ${c.gem?GEM:COIN}</small></button>`).join('')}</div></div>`}).join('');
+ const ll=S.luckLv||0,lc=luckCost(ll);
+ $('luck').innerHTML=`<span class="ic"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="#7dff9a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${CLOVER}"/></svg></span><div><b>Luck</b> · level ${ll}/10<br><span class="small">Better crate odds, more Legendary and Mythic upgrade cards, and more coin and gem drops.</span><div class="lvbar"><i style="width:${ll*10}%;background:#7dff9a"></i></div></div><button data-luck ${ll>=10||S.coins<lc?'disabled':''}>${ll>=10?'Maxed':`Upgrade · ${lc.toLocaleString()} ${COIN}`}</button>`;
  $('tabs').innerHTML=SLOTS.map(([k,n])=>{const all=GEAR.filter(g=>g.s===k),own=all.filter(g=>S.owned.includes(g.id)).length;return `<button class="tab${k===armTab?' on':''}" role="tab" aria-selected="${k===armTab}" data-tab="${k}">${n} <small>${own}/${all.length}</small></button>`}).join('');
  const eq=G[S.eq[armTab]],lv=S.lv[eq.id]||0,[stat,per]=FORGE[armTab],cost=forgeCost(lv),max=lv>=10,pc=v=>+(v*100).toFixed(1);
  $('forge').innerHTML=`<div><b style="color:${RCOL[eq.r]}">${eq.n}</b> · forge level ${lv}/10<br><span class="small">Forge bonus: +${pc(per*lv)}% ${stat}${max?'':` (next: +${pc(per*(lv+1))}%)`}</span><div class="lvbar"><i style="width:${lv*10}%"></i></div></div>
@@ -247,7 +271,8 @@ function renderArmory(){$('armWallet').innerHTML=walletHTML();
   const btn=on?'<button disabled>Equipped</button>':own?`<button class="alt" data-eq="${g.id}">Equip</button>`:'<span class="small">From crates</span>';
   return `<div class="gi${on?' eq':''}${own?'':' lock'}" style="--rc:${RCOL[g.r]}"><span class="ic">${gIcon(g,34,!own)}</span><span><b>${g.n}${lv?` <small>+${lv}</small>`:''}</b><small><span style="color:${RCOL[g.r]}">${RAR[g.r]}</span> · ${g.d}</small></span>${btn}</div>`}).join('')}
 $('armory').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
- if(b.dataset.open){openCrate(b.dataset.open);return}
+ if(b.dataset.open){openCrate(b.dataset.open,+b.dataset.n||1);return}
+ if('luck' in b.dataset){const l=S.luckLv||0,c=luckCost(l);if(l<10&&S.coins>=c){S.coins-=c;S.luckLv=l+1;save();renderArmory()}return}
  if(b.dataset.tab)armTab=b.dataset.tab;
  else if(b.dataset.eq)S.eq[armTab]=b.dataset.eq;
  else if('forge' in b.dataset){const id=S.eq[armTab],lv=S.lv[id]||0,c=forgeCost(lv);if(lv>=10||S.coins<c)return;S.coins-=c;S.lv[id]=lv+1}
@@ -275,7 +300,7 @@ const keys={};let joy=null;
 
 function newPlayer(){return{x:W/2,y:AY1-140,r:14,hp:120,maxHp:120,speed:200,dmg:22,rate:1.6,aspd:760,crit:.05,critMul:2,
  front:1,diag:0,side:0,rear:0,multi:0,pierce:0,ric:0,wall:0,fire:0,frost:0,poison:0,bolt:0,blade:0,nova:0,vamp:0,dodge:0,shield:0,giant:0,
- armor:0,revive:0,solar:0,solarT:0,voidR:0,hunt:0,shell:0,shellT:0,shellOn:0,doom:0,storm:0,star:0,starT:0,boom:0,hydra:0,aura:0,auraT:0,warp:0,berserk:0,slayer:0,atkN:0,shieldUp:false,shieldT:0,inv:0,aim:-Math.PI/2,shootT:0,moving:false,lv:{},bladeA:0,walk:0}}
+ armor:0,revive:0,luck:0,midas:0,fortune:0,solar:0,solarT:0,voidR:0,hunt:0,shell:0,shellT:0,shellOn:0,doom:0,storm:0,star:0,starT:0,boom:0,hydra:0,aura:0,auraT:0,warp:0,berserk:0,slayer:0,atkN:0,shieldUp:false,shieldT:0,inv:0,aim:-Math.PI/2,shootT:0,moving:false,lv:{},bladeA:0,walk:0}}
 
 function reset(){P=newPlayer();applyGear(P);run={coins:0,gems:0};wave=0;enemies=[];arrows=[];bullets=[];parts=[];texts=[];hazards=[];pickups=[];fx=[];spawnQ=[];pending=[];volleyQ=[];
  spawnT=0;banner=null;clearT=-1;shake=0;picks=0;endless=false;time=0;stats={kills:0,dmg:0,taken:0,bosses:0,start:performance.now()};nextWave()}
@@ -305,6 +330,9 @@ const UP=[
  {id:'move',n:'Swift Boots',d:'+12% movement speed.',m:3,r:0,c:'#c7f0a0',a:()=>P.speed*=1.12},
  {id:'dodge',n:'Agility',d:'+8% chance to dodge any hit.',m:4,r:1,c:'#a0f0e0',a:()=>P.dodge+=.08},
  {id:'shield',n:'Guardian Ward',d:'A ward blocks one hit, then recharges (faster each level).',m:3,r:2,c:'#6fb8ff',a:()=>{P.shield++;P.shieldUp=true}},
+ {id:'clover',n:'Four-Leaf Clover',d:'+2 luck this run: rarer upgrade cards and more drops.',m:3,r:1,c:'#7dff9a',a:()=>{P.luck+=2}},
+ {id:'midas',n:'Midas Touch',d:'+3 luck, and every coin you pick up is worth double.',m:1,r:2,c:'#f4c64a',a:()=>{P.luck+=3;P.midas=1}},
+ {id:'fortune',n:"Fortune's Favor",d:'+6 luck, and every wave you clear gives a gem.',m:1,r:3,c:'#7dffcf',a:()=>{P.luck+=6;P.fortune=1}},
  {id:'giant',n:'Giant Arrows',d:'Bigger arrows that hit 15% harder.',m:2,r:1,c:'#ffb36b',a:()=>{P.giant++;P.dmg*=1.15}},
  {id:'storm',n:'Arrow Storm',d:'Every 4th attack also fires a ring of 12 arrows around you.',m:1,r:3,c:'#ffbf3a',a:()=>{P.storm=1}},
  {id:'star',n:'Starfall',d:'Every 4 seconds, 8 falling stars strike enemies for 250% damage.',m:1,r:3,c:'#ffe79a',a:()=>{P.star=1;P.starT=0}},
@@ -334,6 +362,8 @@ const ICONS={
  vamp:'M24 42 C10 32 6 24 6 16 A9 9 0 0 1 24 12 A9 9 0 0 1 42 16 C42 24 38 32 24 42Z',hp:'M24 42 C10 32 6 24 6 16 A9 9 0 0 1 24 12 A9 9 0 0 1 42 16 C42 24 38 32 24 42Z M24 18 V32 M17 25 H31',
  heal:'M18 6 H30 V18 H42 V30 H30 V42 H18 V30 H6 V18 H18Z',move:'M10 34 H32 L38 28 L30 26 L26 12 H16 L18 26 L10 28Z',dodge:'M8 30 C16 10 32 10 40 30 M14 36 C20 24 28 24 34 36',
  shield:'M24 4 L40 10 V24 C40 34 32 40 24 44 C16 40 8 34 8 24 V10Z',giant:'M6 42 L36 12 M26 8 H40 V22',
+ clover:'M24 24 C14 24 8 14 16 10 C20 8 24 12 24 16 C24 12 28 8 32 10 C40 14 34 24 24 24Z M24 24 C24 34 14 40 10 32 C8 28 12 24 16 24 M24 24 C24 34 34 40 38 32 C40 28 36 24 32 24 M24 24 L30 44',
+ midas:'M24 24 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 M24 14 V34 M18 18 H28 A4 4 0 0 1 28 26 H20 A4 4 0 0 0 20 34 H30',fortune:'M8 40 L24 6 L40 40Z M24 18 V30 M24 34 V36',
  solar:'M24 24 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 M4 44 L18 30 M30 18 L44 4 M36 4 H44 V12',quiver:'M14 44 L34 4 M20 44 L40 4 M8 44 L28 4 M30 4 H40 M34 10 H44',
  void:'M24 24 m-4 0 a4 4 0 1 0 8 0 M24 6 C40 6 42 24 30 30 M42 24 C42 40 24 42 18 30 M24 42 C8 42 6 24 18 18 M6 24 C6 8 24 6 30 18',hunt:'M6 24 H34 M28 16 L36 24 L28 32 M40 10 L44 24 L40 38',
  shell:'M24 24 m-18 0 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 M24 12 L34 18 V28 L24 36 L14 28 V18Z',doom:'M24 24 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 M24 24 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M24 2 V10 M24 38 V46 M2 24 H10 M38 24 H46',
@@ -347,7 +377,7 @@ function icon(u){return `<svg viewBox="0 0 48 48" width="38" height="38" fill="n
 
 function rollCards(forceL){const pool=UP.filter(u=>(P.lv[u.id]||0)<u.m&&(!u.ok||u.ok()));const out=[];
  if(forceL){const L=pool.filter(u=>u.r===forceL);if(L.length){const u=L[Math.random()*L.length|0];out.push(u);pool.splice(pool.indexOf(u),1)}}
- while(out.length<3&&pool.length){let tot=pool.reduce((s,u)=>s+RW[u.r],0),x=Math.random()*tot,i=0;for(;i<pool.length;i++){x-=RW[pool[i].r];if(x<=0)break}out.push(pool.splice(Math.min(i,pool.length-1),1)[0])}return out}
+ while(out.length<3&&pool.length){const L=(S.luckLv||0)+P.luck,wt=u=>RW[u.r]*(1+.15*L*u.r);let tot=pool.reduce((s,u)=>s+wt(u),0),x=Math.random()*tot,i=0;for(;i<pool.length;i++){x-=wt(pool[i]);if(x<=0)break}out.push(pool.splice(Math.min(i,pool.length-1),1)[0])}return out}
 function openUpgrade(){
  if(picks<=0){nextWave();return}
  state='upgrade';const force=wave%5===0?(picks===2?3:picks===1&&wave>=10?4:0):0;const cards=rollCards(force);
@@ -416,7 +446,7 @@ function kill(e){if(e.dead)return;e.dead=true;stats.kills++;burst(e.x,e.y,e.col,
  if(P.voidR&&Math.random()<.22&&hazards.filter(h=>h.k==='void').length<3)hazards.push({k:'void',x:e.x,y:e.y,t:0,m:2.4,tick:0});
  if(P.nova){const R=70+P.nova*12;fx.push({k:'ring',x:e.x,y:e.y,r:R,l:.3,m:.3,c:'#ff5a8a'});for(const o of enemies)if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<R+o.r)hurt(o,P.dmg*.6*P.nova,{col:'#ff8ab0'})}
  if(e.type==='splitter')for(let i=0;i<2;i++){const m=mkEnemy('mini',e.x+rnd(-10,10),e.y+rnd(-10,10));m.t=.5;enemies.push(m)}
- if(!e.boss){if(Math.random()<.035)pickups.push({x:e.x,y:e.y,t:0,k:'heart'});if(Math.random()<.55)pickups.push({x:e.x+rnd(-8,8),y:e.y+rnd(-8,8),t:0,k:'coin',v:Math.max(1,(ET[e.type].cost*(1+wave*.15))|0)});if(Math.random()<.008)pickups.push({x:e.x,y:e.y,t:0,k:'gem',v:1})}}
+ if(!e.boss){const L=(S.luckLv||0)+P.luck;if(Math.random()<.035*(1+.1*L))pickups.push({x:e.x,y:e.y,t:0,k:'heart'});if(Math.random()<Math.min(.95,.55+.03*L))pickups.push({x:e.x+rnd(-8,8),y:e.y+rnd(-8,8),t:0,k:'coin',v:Math.max(1,(ET[e.type].cost*(1+wave*.15))|0)});if(Math.random()<.008*(1+.25*L))pickups.push({x:e.x,y:e.y,t:0,k:'gem',v:1})}}
 
 function onHit(e,ar){let dd=ar.d;if(P.berserk)dd*=1+(1-P.hp/P.maxHp)*.8;if(P.slayer&&e.boss)dd*=1.6;hurt(e,dd,{crit:true});
  if(P.doom&&!e.dead){e.marks=(e.marks||0)+1;if(e.marks>=10){e.marks=0;fx.push({k:'ring',x:e.x,y:e.y,r:e.r+30,l:.4,m:.4,c:'#ff3a4a'});burst(e.x,e.y,'#ff3a4a',20,260,4);txt(e.x,e.y-e.r-20,'DOOM','#ff3a4a',true);hurt(e,P.dmg*(e.boss?3:10),{col:'#ff6a7a'})}}
@@ -571,7 +601,7 @@ function update(dt){time+=dt;
  // pickups
  for(const p of pickups){p.t+=dt;const d=dist(p,P);if(clearT>=0||(p.k!=='heart'&&d<110&&p.t>.4)){const a=ang(p,P);p.x+=Math.cos(a)*520*dt;p.y+=Math.sin(a)*520*dt}
   if(d<P.r+14){p.dead=1;
-   if(p.k==='coin'){addCoins(p.v);burst(p.x,p.y,'#f4c64a',4,90,2)}
+   if(p.k==='coin'){addCoins(p.v*(P.midas?2:1));burst(p.x,p.y,'#f4c64a',4,90,2)}
    else if(p.k==='gem'){addGems(p.v);txt(P.x,P.y-26,'+1 gem','#5fe0ff');burst(p.x,p.y,'#5fe0ff',10)}
    else{const h=P.maxHp*.15;P.hp=Math.min(P.maxHp,P.hp+h);txt(P.x,P.y-26,'+'+Math.round(h),'#7dff9a');burst(p.x,p.y,'#ff6a7a',10)}}}
  pickups=pickups.filter(p=>!p.dead);
@@ -583,7 +613,7 @@ function update(dt){time+=dt;
  shake=Math.max(0,shake-dt*30);
  // wave clear
  if(clearT<0&&!spawnQ.length&&!pending.length&&!enemies.length&&!banner){clearT=1.3;bullets.length=0;hazards.length=0;
-  const bw=wave%5===0;picks=bw?2:1;const wc=Math.round((10+wave*4)*(bw?3:1));addCoins(wc);txt(P.x,P.y-48,'+'+wc+' coins','#f4c64a',true);if(!bw&&Math.random()<.25){addGems(1);txt(P.x,P.y-70,'+1 gem','#5fe0ff')}save();if(bw){P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.3);txt(P.x,P.y-30,'Boss slain: +30% HP','#7dff9a',true)}}
+  const bw=wave%5===0;picks=bw?2:1;const wc=Math.round((10+wave*4)*(bw?3:1));addCoins(wc);txt(P.x,P.y-48,'+'+wc+' coins','#f4c64a',true);if(!bw&&(P.fortune||Math.random()<.25+.03*((S.luckLv||0)+P.luck))){addGems(1);txt(P.x,P.y-70,'+1 gem','#5fe0ff')}save();if(bw){P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.3);txt(P.x,P.y-30,'Boss slain: +30% HP','#7dff9a',true)}}
  if(clearT>=0){clearT-=dt;if(clearT<=0&&!pickups.length){clearT=-1;
   if(wave===20&&!endless){gameOver(true);return}openUpgrade()}else if(clearT<=0)clearT=.01}}
 

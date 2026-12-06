@@ -16,6 +16,12 @@ Bosses:
 
 After you win you can continue in endless mode, where random pairs of bosses appear every 5 waves.
 
+## Luck
+
+Luck improves crate odds, makes rare upgrade cards show up more often, and raises coin, gem and heart drop rates.
+- **Permanent:** raise your Luck level (up to 10) in the Armory with coins.
+- **In a run:** pick up Four-Leaf Clover (Rare, +2 luck, can be taken 3 times), Midas Touch (Epic, +3 luck and double-value coins) or Fortune's Favor (Legendary, +6 luck and a gem for every wave you clear).
+
 ## Legendary upgrades
 
 There are 9 rare, powerful upgrades, shown as glowing gold cards: Arrow Storm, Starfall, Dragon's Breath, Hydra Arrows, Holy Aura, Time Warp, Berserker Soul, Godslayer and Phoenix Heart. Each can be picked once per run. They rarely appear after a normal wave. The first pick after every boss always offers one.
@@ -35,6 +41,8 @@ Spend them in the **Armory**, which you can open from the main menu or the game-
 | Iron Crate | 250 coins | 70% | 25% | 4.5% | 0.5% | Epic or better guaranteed by the 20th open |
 | Royal Crate | 15 gems | – | 55% | 35% | 10% | Legendary guaranteed by the 10th open |
 
-The pity counter resets whenever you get that rarity or better, including by luck. A duplicate adds forge levels to the item you already own: +1 for Common, +2 for Rare, +3 for Epic and +5 for Legendary. If that would go past level 10, the extra levels are paid out as coins.
+You can open 1, 10 or 50 crates at a time. When you open several, the results are grouped and sorted by rarity. The pity counter resets whenever you get that rarity or better, including by luck. A duplicate adds forge levels to the item you already own: +1 for Common, +2 for Rare, +3 for Epic and +5 for Legendary. If that would go past level 10, the extra levels are paid out as coins.
 
 There are 34 pieces of gear across the Bow, Armor, Ring and Boots slots, from starter gear to Legendaries such as Eclipse Longbow, Worldtree Bow, Dragonscale Armor, Phoenix Feather, Starfall Ring and Windwalkers. You equip one piece per slot. You can also spend coins to **forge** the equipped piece up to level 10.
+
+The first time the game loads in a browser, that save is set to 100,000 coins and 5,000 gems.
