@@ -16,6 +16,10 @@ Bosses:
 
 After you win you can continue in endless mode, where random pairs of bosses appear every 5 waves.
 
+## Legendary upgrades
+
+There are 9 rare, powerful upgrades, shown as glowing gold cards: Arrow Storm, Starfall, Dragon's Breath, Hydra Arrows, Holy Aura, Time Warp, Berserker Soul, Godslayer and Phoenix Heart. Each can be picked once per run. They rarely appear after a normal wave. The first pick after every boss always offers one.
+
 ## Coins, gems and the Armory
 
 Enemies drop coins, and every cleared wave pays a coin bonus. Gems are rarer: bosses drop a few, and normal waves sometimes give one. Your coins and gems are kept between runs, saved in your browser.
