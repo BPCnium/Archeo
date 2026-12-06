@@ -44,6 +44,21 @@ button.alt{background:linear-gradient(#5a4632,#3d2f22);color:var(--ink);box-shad
 .stats b{display:block;font-size:22px;color:var(--gold)}
 #owned{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
 #owned span{background:#120d09;border-radius:8px;padding:3px 8px;font-size:13px}
+.wal{display:flex;gap:16px;justify-content:center;align-items:center;font:800 18px Nunito;color:#f3e9d6;margin:10px 0}
+.wal span{display:inline-flex;align-items:center;gap:6px}
+.panel.wide{width:min(560px,100%);max-height:94vh;overflow:auto}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.tab{margin:0;padding:8px 4px;font-size:15px;background:#120d09;color:#d9c9ad;box-shadow:none;border:2px solid #3d2f22}
+.tab.on{border-color:#f4c64a;color:#f4c64a}
+#forge{background:#120d09;border:2px solid #5a4430;border-radius:12px;padding:12px;margin-bottom:10px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+#forge button{margin:0;font-size:15px;padding:8px 14px}
+.lvbar{height:8px;border-radius:4px;background:#2b2119;margin-top:6px;overflow:hidden}.lvbar i{display:block;height:100%;background:#f4c64a}
+.gi{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;text-align:left;background:#251b14;border:2px solid #4a3828;border-radius:12px;padding:10px;margin:8px 0}
+.gi.eq{border-color:#6fcf5b}
+.gi .ic{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;background:#120d09}
+.gi b{display:block;font-size:16px}.gi small{color:#b9a68a;font-size:14px}
+.gi button{margin:0;font-size:14px;padding:8px 12px;min-height:44px;white-space:nowrap}
+button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform:none}
 @media (prefers-reduced-motion:reduce){.card:hover{transform:none}}
 </style>
 </head>
@@ -55,12 +70,13 @@ button.alt{background:linear-gradient(#5a4632,#3d2f22);color:var(--ink);box-shad
   <p>Hold the stone ring. Survive 20 waves and the four boss trials.</p>
   <div class="keys">
     <b>Move</b><span>WASD / arrow keys, or drag anywhere</span>
-    <b>Shoot</b><span>Stand still: you fire at the nearest foe</span>
+    <b>Shoot</b><span>Automatic: you fire at the nearest foe, even on the move</span>
     <b>Pause</b><span>P or Esc, or tap the top-right button</span>
   </div>
   <p class="small">After every wave, choose an upgrade. Bosses at waves 5, 10, 15 and a twin fight at 20.</p>
+  <p class="wal" id="wallet"></p>
   <p class="small" id="best"></p>
-  <button id="startBtn">Start run</button>
+  <button id="startBtn">Start run</button><button class="alt" id="armBtn">Armory</button>
 </div></div>
 
 <div class="ov" id="upg"><div class="panel">
@@ -79,8 +95,19 @@ button.alt{background:linear-gradient(#5a4632,#3d2f22);color:var(--ink);box-shad
   <h2 id="overTitle">Fallen</h2>
   <p id="overSub"></p>
   <div class="stats" id="overStats"></div>
-  <button id="againBtn">Play again</button>
+  <p class="wal" id="earned"></p>
+  <button id="againBtn">Play again</button><button class="alt" id="armBtn2">Armory</button>
   <button class="alt" id="endlessBtn" style="display:none">Continue: endless</button>
+</div></div>
+
+<div class="ov" id="armory"><div class="panel wide">
+  <h2>Armory</h2>
+  <p class="wal" id="armWallet"></p>
+  <p class="small">Earn coins and a few gems each round. Buy gear, equip one piece per slot, and forge it stronger.</p>
+  <div id="tabs" role="tablist"></div>
+  <div id="forge"></div>
+  <div id="gear"></div>
+  <button id="armBack">Back</button>
 </div></div>
 
 <script>
@@ -96,7 +123,65 @@ const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
 const TAU=Math.PI*2;
 let best=0;try{best=+localStorage.getItem('qf_best')||0}catch(e){}
-function showBest(){$('best').textContent=best?`Best: wave ${best}`:''}showBest();
+function showBest(){$('best').textContent=best?`Best: wave ${best}`:'';$('wallet').innerHTML=walletHTML()}
+
+/* ---------- save, currency, gear ---------- */
+let S={coins:0,gems:0,owned:['oak','tunic','band','worn'],eq:{bow:'oak',armor:'tunic',ring:'band',boots:'worn'},lv:{}};
+try{const j=JSON.parse(localStorage.getItem('qf_save'));if(j&&j.eq)S=Object.assign(S,j)}catch(e){}
+function save(){try{localStorage.setItem('qf_save',JSON.stringify(S))}catch(e){}}
+const COIN='<svg width="20" height="20" viewBox="0 0 20 20" aria-label="coins"><circle cx="10" cy="10" r="8.5" fill="#f4c64a" stroke="#9a6a12" stroke-width="2"/><path d="M10 5v10" stroke="#9a6a12" stroke-width="2"/></svg>';
+const GEM='<svg width="20" height="20" viewBox="0 0 20 20" aria-label="gems"><path d="M10 2 18 8 10 18 2 8Z" fill="#5fe0ff" stroke="#1a6a8a" stroke-width="1.6"/><path d="M2 8h16M10 2 7 8l3 10 3-10Z" fill="none" stroke="#1a6a8a" stroke-width="1"/></svg>';
+function walletHTML(){return `<span>${COIN}${S.coins.toLocaleString()}</span><span>${GEM}${S.gems}</span>`}
+const SLOTS=[['bow','Bow'],['armor','Armor'],['ring','Ring'],['boots','Boots']];
+const FORGE={bow:['damage',.06],armor:['max HP',.08],ring:['crit chance',.015],boots:['move speed',.03]};
+const GEAR=[
+ {id:'oak',s:'bow',n:'Oak Bow',d:'A trusty starter bow.',f:P=>{}},
+ {id:'hunter',s:'bow',n:"Hunter's Longbow",d:'+20% damage.',c:300,f:P=>{P.dmg*=1.2}},
+ {id:'swift',s:'bow',n:'Swiftstring',d:'+25% attack speed.',c:650,f:P=>{P.rate*=1.25}},
+ {id:'twin',s:'bow',n:'Twinfang Bow',d:'Every run starts with Front Arrow +1.',g:25,f:P=>{P.front++}},
+ {id:'storm',s:'bow',n:'Stormcaller',d:'+15% damage. Every run starts with Chain Lightning.',g:60,f:P=>{P.dmg*=1.15;P.bolt++}},
+ {id:'tunic',s:'armor',n:'Cloth Tunic',d:'Better than nothing.',f:P=>{}},
+ {id:'leather',s:'armor',n:'Leather Vest',d:'+20% max HP.',c:250,f:P=>{P.maxHp*=1.2}},
+ {id:'chain',s:'armor',n:'Chain Mail',d:'+40% max HP.',c:700,f:P=>{P.maxHp*=1.4}},
+ {id:'warden',s:'armor',n:'Warden Plate',d:'+50% max HP and 12% less damage taken.',g:30,f:P=>{P.maxHp*=1.5;P.armor=.12}},
+ {id:'band',s:'ring',n:'Copper Band',d:'A plain ring. Forging still helps.',f:P=>{}},
+ {id:'ruby',s:'ring',n:'Ruby Ring',d:'+8% crit chance.',c:400,f:P=>{P.crit+=.08}},
+ {id:'wolf',s:'ring',n:'Wolf Fang Ring',d:'Heal 1% of max HP on every kill.',c:550,f:P=>{P.vamp+=.5}},
+ {id:'serpent',s:'ring',n:'Serpent Coil',d:'Every run starts with Venom Arrows.',g:20,f:P=>{P.poison++}},
+ {id:'phoenix',s:'ring',n:'Phoenix Feather',d:'Once per run, rise again at 50% HP.',g:45,f:P=>{P.revive=1}},
+ {id:'worn',s:'boots',n:'Worn Boots',d:'They have seen many roads.',f:P=>{}},
+ {id:'sprint',s:'boots',n:'Sprint Boots',d:'+12% move speed.',c:300,f:P=>{P.speed*=1.12}},
+ {id:'wing',s:'boots',n:'Winged Sandals',d:'+8% move speed and +5% dodge.',c:500,f:P=>{P.speed*=1.08;P.dodge+=.05}},
+ {id:'phantom',s:'boots',n:'Phantom Steps',d:'+12% dodge chance.',g:25,f:P=>{P.dodge+=.12}},
+];
+const G={};GEAR.forEach(g=>G[g.id]=g);
+const GICON={bow:'M14 6 C34 10 38 30 14 42 M14 6 V42 M8 24 H40 M34 18 L40 24 L34 30',armor:'M12 10 L20 6 H28 L36 10 L40 20 L34 22 V42 H14 V22 L8 20Z',ring:'M24 28 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M18 12 L24 6 L30 12 L24 18Z',boots:'M14 6 H26 V28 L40 34 V42 H12 Z M12 36 H40'};
+function gIcon(g){const col=g.g?'#5fe0ff':g.c?(g.c>=500?'#dcaaff':'#8fcaff'):'#b9a68a';return `<svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${GICON[g.s]}"/></svg>`}
+const forgeCost=lv=>Math.round(60*(lv+1)**1.6/10)*10;
+function applyGear(P){for(const [k] of SLOTS){const g=G[S.eq[k]]||G[{bow:'oak',armor:'tunic',ring:'band',boots:'worn'}[k]];g.f(P);const lv=S.lv[g.id]||0,b=FORGE[k][1]*lv;
+  if(k==='bow')P.dmg*=1+b;else if(k==='armor')P.maxHp*=1+b;else if(k==='ring')P.crit+=b;else P.speed*=1+b}P.hp=P.maxHp}
+let armTab='bow',armFrom='menu';
+function openArmory(from){armFrom=from;$(from).classList.remove('on');renderArmory();$('armory').classList.add('on')}
+function renderArmory(){$('armWallet').innerHTML=walletHTML();
+ $('tabs').innerHTML=SLOTS.map(([k,n])=>`<button class="tab${k===armTab?' on':''}" role="tab" aria-selected="${k===armTab}" data-tab="${k}">${n}</button>`).join('');
+ const eq=G[S.eq[armTab]],lv=S.lv[eq.id]||0,[stat,per]=FORGE[armTab],cost=forgeCost(lv),max=lv>=10;
+ $('forge').innerHTML=`<div><b>${eq.n}</b> · forge level ${lv}/10<br><span class="small">Forge bonus: +${(per*lv*100).toFixed(1).replace('.0','')}% ${stat}${max?'':` (next: +${(per*(lv+1)*100).toFixed(1).replace('.0','')}%)`}</span><div class="lvbar"><i style="width:${lv*10}%"></i></div></div>
+  <button data-forge ${max||S.coins<cost?'disabled':''}>${max?'Maxed':`Forge · ${cost} ${COIN}`}</button>`;
+ $('gear').innerHTML=GEAR.filter(g=>g.s===armTab).map(g=>{const own=S.owned.includes(g.id),on=S.eq[armTab]===g.id,lv=S.lv[g.id]||0;
+  let btn=on?'<button disabled>Equipped</button>':own?`<button class="alt" data-eq="${g.id}">Equip</button>`:
+   g.g?`<button data-buy="${g.id}" ${S.gems<g.g?'disabled':''}>${g.g} ${GEM}</button>`:`<button data-buy="${g.id}" ${S.coins<g.c?'disabled':''}>${g.c} ${COIN}</button>`;
+  return `<div class="gi${on?' eq':''}"><span class="ic">${gIcon(g)}</span><span><b>${g.n}${lv?` <small>+${lv}</small>`:''}</b><small>${g.d}</small></span>${btn}</div>`}).join('')}
+$('armory').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.tab)armTab=b.dataset.tab;
+ else if(b.dataset.eq)S.eq[armTab]=b.dataset.eq;
+ else if(b.dataset.buy){const g=G[b.dataset.buy];if(g.g){if(S.gems<g.g)return;S.gems-=g.g}else{if(S.coins<g.c)return;S.coins-=g.c}S.owned.push(g.id);S.eq[armTab]=g.id}
+ else if('forge' in b.dataset){const id=S.eq[armTab],lv=S.lv[id]||0,c=forgeCost(lv);if(lv>=10||S.coins<c)return;S.coins-=c;S.lv[id]=lv+1}
+ else if(b.id==='armBack'){$('armory').classList.remove('on');$(armFrom).classList.add('on');showBest();return}
+ save();renderArmory()});
+let run={coins:0,gems:0};
+function addCoins(n){n=Math.round(n);S.coins+=n;run.coins+=n}
+function addGems(n){S.gems+=n;run.gems+=n}
+showBest();
 
 /* ---------- floor texture ---------- */
 const floor=document.createElement('canvas');floor.width=W;floor.height=H;
@@ -115,9 +200,9 @@ const keys={};let joy=null;
 
 function newPlayer(){return{x:W/2,y:AY1-140,r:14,hp:120,maxHp:120,speed:200,dmg:22,rate:1.6,aspd:760,crit:.05,critMul:2,
  front:1,diag:0,side:0,rear:0,multi:0,pierce:0,ric:0,wall:0,fire:0,frost:0,poison:0,bolt:0,blade:0,nova:0,vamp:0,dodge:0,shield:0,giant:0,
- shieldUp:false,shieldT:0,inv:0,aim:-Math.PI/2,shootT:0,moving:false,lv:{},bladeA:0,walk:0}}
+ armor:0,revive:0,shieldUp:false,shieldT:0,inv:0,aim:-Math.PI/2,shootT:0,moving:false,lv:{},bladeA:0,walk:0}}
 
-function reset(){P=newPlayer();wave=0;enemies=[];arrows=[];bullets=[];parts=[];texts=[];hazards=[];pickups=[];fx=[];spawnQ=[];pending=[];volleyQ=[];
+function reset(){P=newPlayer();applyGear(P);run={coins:0,gems:0};wave=0;enemies=[];arrows=[];bullets=[];parts=[];texts=[];hazards=[];pickups=[];fx=[];spawnQ=[];pending=[];volleyQ=[];
  spawnT=0;banner=null;clearT=-1;shake=0;picks=0;endless=false;time=0;stats={kills:0,dmg:0,taken:0,bosses:0,start:performance.now()};nextWave()}
 
 /* ---------- upgrades ---------- */
@@ -225,11 +310,13 @@ function hurt(e,d,o={}){if(e.dead)return;let crit=false;if(o.crit&&Math.random()
 function kill(e){if(e.dead)return;e.dead=true;stats.kills++;burst(e.x,e.y,e.col,e.boss?60:14,e.boss?320:180,e.boss?5:3);
  if(e.boss){stats.bosses++;shake=18;burst(e.x,e.y,'#fff',40,420,4);txt(e.x,e.y-40,e.name+' falls!','#ffd36b',true);
   const other=enemies.find(o=>o.boss&&!o.dead);if(other&&!other.enr){other.enr=true;other.rage=1.45;txt(other.x,other.y-50,'ENRAGED','#ff5a5a',true)}
-  for(let i=0;i<3;i++)pickups.push({x:e.x+rnd(-30,30),y:e.y+rnd(-30,30),t:0})}
+  for(let i=0;i<3;i++)pickups.push({x:e.x+rnd(-30,30),y:e.y+rnd(-30,30),t:0,k:'heart'});
+  for(let i=0;i<10;i++)pickups.push({x:e.x+rnd(-50,50),y:e.y+rnd(-50,50),t:0,k:'coin',v:6+wave});
+  for(let i=0;i<2+(wave/10|0);i++)pickups.push({x:e.x+rnd(-40,40),y:e.y+rnd(-40,40),t:0,k:'gem',v:1})}
  if(P.vamp)P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.02*P.vamp);
  if(P.nova){const R=70+P.nova*12;fx.push({k:'ring',x:e.x,y:e.y,r:R,l:.3,m:.3,c:'#ff5a8a'});for(const o of enemies)if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<R+o.r)hurt(o,P.dmg*.6*P.nova,{col:'#ff8ab0'})}
  if(e.type==='splitter')for(let i=0;i<2;i++){const m=mkEnemy('mini',e.x+rnd(-10,10),e.y+rnd(-10,10));m.t=.5;enemies.push(m)}
- if(!e.boss&&Math.random()<.035)pickups.push({x:e.x,y:e.y,t:0})}
+ if(!e.boss){if(Math.random()<.035)pickups.push({x:e.x,y:e.y,t:0,k:'heart'});if(Math.random()<.55)pickups.push({x:e.x+rnd(-8,8),y:e.y+rnd(-8,8),t:0,k:'coin',v:Math.max(1,(ET[e.type].cost*(1+wave*.15))|0)});if(Math.random()<.008)pickups.push({x:e.x,y:e.y,t:0,k:'gem',v:1})}}
 
 function onHit(e,ar){hurt(e,ar.d,{crit:true});
  if(P.fire){e.burn=3;e.burnD=P.dmg*.16*P.fire}
@@ -240,8 +327,8 @@ function onHit(e,ar){hurt(e,ar.d,{crit:true});
 function hitPlayer(d,src){if(P.inv>0||state!=='play')return;
  if(Math.random()<P.dodge){txt(P.x,P.y-24,'Dodge','#a0f0e0');P.inv=.25;return}
  if(P.shieldUp){P.shieldUp=false;P.shieldT=0;txt(P.x,P.y-24,'Blocked','#6fb8ff');P.inv=.5;burst(P.x,P.y,'#6fb8ff',14);return}
- P.hp-=d;stats.taken+=d;P.inv=.7;shake=Math.max(shake,8);burst(P.x,P.y,'#ff4a4a',12);txt(P.x,P.y-24,'-'+Math.round(d),'#ff5a5a');
- if(P.hp<=0){P.hp=0;gameOver(false)}}
+ d*=1-P.armor;P.hp-=d;stats.taken+=d;P.inv=.7;shake=Math.max(shake,8);burst(P.x,P.y,'#ff4a4a',12);txt(P.x,P.y-24,'-'+Math.round(d),'#ff5a5a');
+ if(P.hp<=0){if(P.revive>0){P.revive--;P.hp=P.maxHp*.5;P.inv=2.5;bullets.length=0;shake=14;burst(P.x,P.y,'#ffb04a',50,320,4);txt(P.x,P.y-40,'Phoenix rises!','#ffb04a',true)}else{P.hp=0;gameOver(false)}}}
 
 function eShot(x,y,a,sp,d,r=7,c='#ff5a3d',extra){bullets.push(Object.assign({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r,d,c,l:8},extra||{}))}
 function ring(e,n,sp,off=0,c){for(let i=0;i<n;i++)eShot(e.x,e.y,off+i/n*TAU,sp,e.dmg*.7,8,c||e.col)}
@@ -324,7 +411,7 @@ function update(dt){time+=dt;
  if(P.shield&&!P.shieldUp){P.shieldT+=dt;if(P.shieldT>=12-P.shield*2.5){P.shieldUp=true;burst(P.x,P.y,'#6fb8ff',10)}}
  // shooting
  const target=nearest(P.x,P.y);
- if(!P.moving&&target){P.aim=ang(P,target);P.shootT+=dt;const iv=1/P.rate;if(P.shootT>=iv){P.shootT=0;volley(P.aim);for(let i=1;i<=P.multi;i++)volleyQ.push({t:i*.11})}}
+ if(target){P.aim=ang(P,target);P.shootT+=dt;const iv=1/P.rate;if(P.shootT>=iv){P.shootT=0;volley(P.aim);for(let i=1;i<=P.multi;i++)volleyQ.push({t:i*.11})}}
  else P.shootT=Math.min(P.shootT+dt,1/P.rate*.7);
  for(const v of volleyQ){v.t-=dt;if(v.t<=0){const t=nearest(P.x,P.y);volley(t?ang(P,t):P.aim);v.done=1}}volleyQ=volleyQ.filter(v=>!v.done);
  // blades
@@ -369,8 +456,11 @@ function update(dt){time+=dt;
    if(h.t>=h.warn+h.act)h.dead=1}}
  hazards=hazards.filter(h=>!h.dead);
  // pickups
- for(const p of pickups){p.t+=dt;const d=dist(p,P);if(clearT>=0&&d<9999){const a=ang(p,P);p.x+=Math.cos(a)*500*dt;p.y+=Math.sin(a)*500*dt}
-  if(d<P.r+14){p.dead=1;const h=P.maxHp*.15;P.hp=Math.min(P.maxHp,P.hp+h);txt(P.x,P.y-26,'+'+Math.round(h),'#7dff9a');burst(p.x,p.y,'#ff6a7a',10)}}
+ for(const p of pickups){p.t+=dt;const d=dist(p,P);if(clearT>=0||(p.k!=='heart'&&d<110&&p.t>.4)){const a=ang(p,P);p.x+=Math.cos(a)*520*dt;p.y+=Math.sin(a)*520*dt}
+  if(d<P.r+14){p.dead=1;
+   if(p.k==='coin'){addCoins(p.v);burst(p.x,p.y,'#f4c64a',4,90,2)}
+   else if(p.k==='gem'){addGems(p.v);txt(P.x,P.y-26,'+1 gem','#5fe0ff');burst(p.x,p.y,'#5fe0ff',10)}
+   else{const h=P.maxHp*.15;P.hp=Math.min(P.maxHp,P.hp+h);txt(P.x,P.y-26,'+'+Math.round(h),'#7dff9a');burst(p.x,p.y,'#ff6a7a',10)}}}
  pickups=pickups.filter(p=>!p.dead);
  enemies=enemies.filter(e=>!e.dead);
  // fx
@@ -380,7 +470,7 @@ function update(dt){time+=dt;
  shake=Math.max(0,shake-dt*30);
  // wave clear
  if(clearT<0&&!spawnQ.length&&!pending.length&&!enemies.length&&!banner){clearT=1.3;bullets.length=0;hazards.length=0;
-  const bw=wave%5===0;picks=bw?2:1;if(bw){P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.3);txt(P.x,P.y-30,'Boss slain: +30% HP','#7dff9a',true)}}
+  const bw=wave%5===0;picks=bw?2:1;const wc=Math.round((10+wave*4)*(bw?3:1));addCoins(wc);txt(P.x,P.y-48,'+'+wc+' coins','#f4c64a',true);if(!bw&&Math.random()<.25){addGems(1);txt(P.x,P.y-70,'+1 gem','#5fe0ff')}save();if(bw){P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.3);txt(P.x,P.y-30,'Boss slain: +30% HP','#7dff9a',true)}}
  if(clearT>=0){clearT-=dt;if(clearT<=0&&!pickups.length){clearT=-1;
   if(wave===20&&!endless){gameOver(true);return}openUpgrade()}else if(clearT<=0)clearT=.01}}
 
@@ -435,7 +525,7 @@ function drawPlayer(){const x=P.x,y=P.y,r=P.r;shadow(x,y,r);
  ctx.fillStyle='#2a1a10';for(const k of[-1,1]){ctx.beginPath();ctx.arc(x+Math.cos(P.aim)*5+k*3.5,y+bob+Math.sin(P.aim)*3,1.6,0,TAU);ctx.fill()}
  ctx.fillStyle='#3d8a35';ctx.beginPath();ctx.moveTo(x-r*.95,y+bob-2);ctx.quadraticCurveTo(x,y+bob-r*1.9,x+r*.95,y+bob-2);ctx.quadraticCurveTo(x,y+bob-r*.9,x-r*.95,y+bob-2);ctx.fill();
  const a=P.aim,bx=x+Math.cos(a)*(r+4),by=y+bob+Math.sin(a)*(r+4);ctx.strokeStyle='#a0682a';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(x,y+bob,r+6,a-.85,a+.85);ctx.stroke();
- const pull=!P.moving?Math.min(1,P.shootT*P.rate)*7:0;ctx.strokeStyle='#f3e9d6';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+Math.cos(a-.85)*(r+6),y+bob+Math.sin(a-.85)*(r+6));ctx.lineTo(bx-Math.cos(a)*pull,by-Math.sin(a)*pull);ctx.lineTo(x+Math.cos(a+.85)*(r+6),y+bob+Math.sin(a+.85)*(r+6));ctx.stroke();
+ const pull=Math.min(1,P.shootT*P.rate)*7;ctx.strokeStyle='#f3e9d6';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+Math.cos(a-.85)*(r+6),y+bob+Math.sin(a-.85)*(r+6));ctx.lineTo(bx-Math.cos(a)*pull,by-Math.sin(a)*pull);ctx.lineTo(x+Math.cos(a+.85)*(r+6),y+bob+Math.sin(a+.85)*(r+6));ctx.stroke();
  if(P.shieldUp){ctx.strokeStyle='#6fb8ffcc';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,r+11,0,TAU);ctx.stroke();ctx.fillStyle='#6fb8ff1a';ctx.fill()}}
 
 function render(){ctx.setTransform(sc*dpr,0,0,sc*dpr,0,0);ctx.clearRect(0,0,W,H);
@@ -455,7 +545,7 @@ function render(){ctx.setTransform(sc*dpr,0,0,sc*dpr,0,0);ctx.clearRect(0,0,W,H)
    const my=h.y-260*(1-k);blob(h.x+(1-k)*60,my,9,'#ffcf3a')}
   else if(h.k==='beam'){const ex=h.x+Math.cos(h.a)*1200,ey=h.y+Math.sin(h.a)*1200;if(h.t<h.warn){ctx.strokeStyle=`rgba(127,224,255,${.2+.4*(h.t/h.warn)})`;ctx.lineWidth=2;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(h.x,h.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([])}
    else{ctx.strokeStyle='#7fe0ffcc';ctx.lineWidth=h.w;ctx.beginPath();ctx.moveTo(h.x,h.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=h.w*.35;ctx.stroke()}}}
- for(const p of pickups){const b=Math.sin(time*5+p.x)*2;ctx.fillStyle='#ff4a5a';ctx.beginPath();const x=p.x,y=p.y+b;ctx.moveTo(x,y+7);ctx.bezierCurveTo(x-12,y-2,x-6,y-12,x,y-5);ctx.bezierCurveTo(x+6,y-12,x+12,y-2,x,y+7);ctx.fill()}
+ for(const p of pickups){const b=Math.sin(time*5+p.x)*2;const x=p.x,y=p.y+b;if(p.k==='coin'){drawCoin(x,y,5.5);continue}if(p.k==='gem'){drawGem(x,y,8);continue}ctx.fillStyle='#ff4a5a';ctx.beginPath();ctx.moveTo(x,y+7);ctx.bezierCurveTo(x-12,y-2,x-6,y-12,x,y-5);ctx.bezierCurveTo(x+6,y-12,x+12,y-2,x,y+7);ctx.fill()}
  for(const e of enemies)drawEnemy(e);
  drawPlayer();
  if(P.blade){for(let i=0;i<P.blade;i++){const a=P.bladeA+i/P.blade*TAU,bx=P.x+Math.cos(a)*62,by=P.y+Math.sin(a)*62;ctx.save();ctx.translate(bx,by);ctx.rotate(time*14);ctx.fillStyle='#d0d8e8';ctx.beginPath();for(let k=0;k<4;k++){const s=k/4*TAU;ctx.lineTo(Math.cos(s)*12,Math.sin(s)*12);ctx.lineTo(Math.cos(s+.4)*4,Math.sin(s+.4)*4)}ctx.fill();ctx.restore()}}
@@ -474,22 +564,24 @@ function render(){ctx.setTransform(sc*dpr,0,0,sc*dpr,0,0);ctx.clearRect(0,0,W,H)
  if(joy&&joy.on){ctx.fillStyle='#ffffff18';ctx.beginPath();ctx.arc(joy.bx,joy.by,50,0,TAU);ctx.fill();ctx.strokeStyle='#ffffff40';ctx.lineWidth=2;ctx.stroke();const dx=joy.x-joy.bx,dy=joy.y-joy.by,l=Math.min(50,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.arc(joy.bx+Math.cos(a)*l,joy.by+Math.sin(a)*l,22,0,TAU);ctx.fill()}
  drawHUD()}
 
+function drawCoin(x,y,r){ctx.fillStyle='#9a6a12';ctx.beginPath();ctx.arc(x,y+1,r,0,TAU);ctx.fill();ctx.fillStyle='#f4c64a';ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.fillStyle='#fff6';ctx.fillRect(x-r*.3,y-r*.6,r*.35,r*1.1)}
+function drawGem(x,y,s){ctx.fillStyle='#5fe0ff';ctx.strokeStyle='#1a6a8a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x+s*.8,y-s*.2);ctx.lineTo(x,y+s);ctx.lineTo(x-s*.8,y-s*.2);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff8';ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x-s*.4,y-s*.2);ctx.lineTo(x,y);ctx.fill()}
 function bar(x,y,w,h,k,c,bg='#0009'){ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.fill();if(k>0){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,Math.max(h,w*k),h,h/2);ctx.fill()}}
 function drawHUD(){ctx.textAlign='left';
  ctx.fillStyle='#f3e9d6';ctx.font='900 20px Cinzel';ctx.fillText(endless?'Wave '+wave+' · endless':'Wave '+wave+' / 20',20,30);
  bar(20,42,220,16,P.hp/P.maxHp,P.hp/P.maxHp<.3?'#ff4a3a':'#5fd45a');ctx.fillStyle='#fff';ctx.font='800 12px Nunito';ctx.fillText(Math.ceil(P.hp)+' / '+Math.round(P.maxHp),28,54);
- ctx.fillStyle='#d9c9ad';ctx.font='700 13px Nunito';ctx.fillText('Kills '+stats.kills,250,55);
- if(P.shield){ctx.fillStyle=P.shieldUp?'#6fb8ff':'#6fb8ff55';ctx.beginPath();ctx.arc(330,50,7,0,TAU);ctx.fill()}
+ ctx.fillStyle='#d9c9ad';ctx.font='700 13px Nunito';ctx.fillText('Kills '+stats.kills,250,55);ctx.textAlign='right';ctx.font='800 15px Nunito';ctx.fillStyle='#f3e9d6';ctx.fillText(S.gems,W-80,32);drawGem(W-80-ctx.measureText(S.gems).width-12,27,7);ctx.fillText(S.coins.toLocaleString(),W-80,56);drawCoin(W-80-ctx.measureText(S.coins.toLocaleString()).width-12,51,6);ctx.textAlign='left';
+ if(P.shield){ctx.fillStyle=P.shieldUp?'#6fb8ff':'#6fb8ff55';ctx.beginPath();ctx.arc(320,50,7,0,TAU);ctx.fill()}
  // pause button
  ctx.fillStyle='#0007';ctx.beginPath();ctx.roundRect(W-62,14,44,44,10);ctx.fill();ctx.fillStyle='#f3e9d6';ctx.fillRect(W-49,26,6,20);ctx.fillRect(W-37,26,6,20);
  // boss bars
  const bosses=enemies.filter(e=>e.boss);bosses.forEach((b,i)=>{const y=AY0+10+i*30;ctx.fillStyle='#fff';ctx.font='800 12px Nunito';ctx.textAlign='center';ctx.fillText(b.name+(b.enr?' · enraged':''),W/2,y+9);bar(60,y+13,W-120,10,b.hp/b.maxHp,b.col);ctx.textAlign='left'});
  if(banner){const k=Math.min(1,banner.t*2,(2.6-banner.t)*4);ctx.globalAlpha=Math.max(0,k);ctx.textAlign='center';ctx.font='900 46px Cinzel';ctx.lineWidth=6;ctx.strokeStyle='#000b';ctx.strokeText(banner.txt,W/2,H*.42);ctx.fillStyle=banner.txt.includes('oss')?'#ff6a4a':'#f4c64a';ctx.fillText(banner.txt,W/2,H*.42);
   if(banner.sub){ctx.font='800 18px Nunito';ctx.lineWidth=4;ctx.strokeText(banner.sub,W/2,H*.42+34);ctx.fillStyle='#f3e9d6';ctx.fillText(banner.sub,W/2,H*.42+34)}ctx.globalAlpha=1}
- if(wave===1&&time<7&&state==='play'){ctx.textAlign='center';ctx.font='700 14px Nunito';ctx.fillStyle='#f3e9d6cc';ctx.fillText('Stand still to shoot · move to dodge',W/2,AY1-20)}}
+ if(wave===1&&time<7&&state==='play'){ctx.textAlign='center';ctx.font='700 14px Nunito';ctx.fillStyle='#f3e9d6cc';ctx.fillText('You shoot automatically · keep moving to dodge',W/2,AY1-20)}}
 
 /* ---------- game flow ---------- */
-function gameOver(win){state='over';const secs=(performance.now()-stats.start)/1000|0;
+function gameOver(win){state='over';save();$('earned').innerHTML=`This run: +${run.coins.toLocaleString()} ${COIN} +${run.gems} ${GEM}`;const secs=(performance.now()-stats.start)/1000|0;
  if(wave>best){best=wave;try{localStorage.setItem('qf_best',best)}catch(e){}}
  $('overTitle').textContent=win?'Victory!':'Fallen';
  $('overSub').textContent=win?'The Eclipse Twins are defeated and the ring is yours.':`You fell on wave ${wave}${wave%5===0?' to the boss':''}.`;
@@ -498,17 +590,17 @@ function gameOver(win){state='over';const secs=(performance.now()-stats.start)/1
 function start(){reset();state='play';['menu','over','pause','upg'].forEach(i=>$(i).classList.remove('on'))}
 function pause(on){if(on&&state==='play'){state='paused';$('owned').innerHTML=UP.filter(u=>P.lv[u.id]).map(u=>`<span style="color:${u.c}">${u.n} ${P.lv[u.id]>1?'×'+P.lv[u.id]:''}</span>`).join('')||'<span>No upgrades yet</span>';$('pause').classList.add('on')}
  else if(!on&&state==='paused'){state='play';$('pause').classList.remove('on')}}
-$('startBtn').onclick=start;$('againBtn').onclick=start;
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('armBtn').onclick=()=>openArmory('menu');$('armBtn2').onclick=()=>openArmory('over');addEventListener('pagehide',save);
 $('endlessBtn').onclick=()=>{endless=true;$('over').classList.remove('on');state='play';picks=2;openUpgrade()};
 $('resumeBtn').onclick=()=>pause(false);
-$('quitBtn').onclick=()=>{$('pause').classList.remove('on');state='menu';P=null;$('menu').classList.add('on')};
+$('quitBtn').onclick=()=>{save();showBest();$('pause').classList.remove('on');state='menu';P=null;$('menu').classList.add('on')};
 
 addEventListener('keydown',e=>{keys[e.code]=true;
  if((e.code==='KeyP'||e.code==='Escape')){if(state==='play')pause(true);else if(state==='paused')pause(false)}
  if(state==='upgrade'&&/^Digit[123]$/.test(e.code)){const c=$('cards')._cards[+e.code.slice(5)-1];c&&choose(c)}
  if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(state==='play')pause(true)});
+addEventListener('blur',()=>{save();for(const k in keys)keys[k]=false;if(state==='play')pause(true)});
 function lp(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/sc,y:(e.clientY-r.top)/sc}}
 cv.addEventListener('pointerdown',e=>{if(state!=='play')return;const p=lp(e);if(p.x>W-70&&p.y<64){pause(true);return}joy={on:true,bx:p.x,by:p.y,x:p.x,y:p.y,id:e.pointerId};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(joy&&joy.on&&e.pointerId===joy.id){const p=lp(e);joy.x=p.x;joy.y=p.y}});
