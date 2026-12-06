@@ -20,6 +20,10 @@ After you win you can continue in endless mode, where random pairs of bosses app
 
 There are 9 rare, powerful upgrades, shown as glowing gold cards: Arrow Storm, Starfall, Dragon's Breath, Hydra Arrows, Holy Aura, Time Warp, Berserker Soul, Godslayer and Phoenix Heart. Each can be picked once per run. They rarely appear after a normal wave. The first pick after every boss always offers one.
 
+## Mythic upgrades
+
+Mythic is the rarest tier: 6 upgrades shown on shimmering cards with shifting colours. They are Solar Lance, Eternal Quiver, Void Rift, Avatar of the Hunt, Divine Shell and Doom Mark. They can only appear from wave 8 on, and very rarely after normal waves. From wave 10 on, the second pick after every boss always offers one.
+
 ## Coins, gems and the Armory
 
 Enemies drop coins, and every cleared wave pays a coin bonus. Gems are rarer: bosses drop a few, and normal waves sometimes give one. Your coins and gems are kept between runs, saved in your browser.
