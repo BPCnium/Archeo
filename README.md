@@ -38,13 +38,6 @@ Bosses:
 - Elite enemies (gold rings, 3× HP) appear from wave 25 on Normal.
 - The red *Threat ×N* number shows the total HP multiplier.
 
-## Skipping waves
-
-- **Main menu, Start at wave:** a slider, −/+ buttons and quick picks (1, 10, 25, 50, 75, 100) let you start a run at any wave.
-- **Pause menu, Skip ahead:** jump forward mid-run.
-
-When you skip, you get the upgrades you would have earned (2 per boss wave, with the guaranteed legendaries, mythics, evolutions and Ascended cards). They're picked automatically, favouring the rarest card in each hand. Skipped waves give no coins, and a run that skips doesn't count toward your best wave.
-
 ## Classes
 
 Pick a class on the main menu. Each has its own attack, its own upgrade cards and its own evolutions, on top of the shared upgrades (damage, speed, HP, elements, lightning, blades, luck, legendaries and so on). Gear that grants an arrow-only skill gives other classes +8% damage instead.

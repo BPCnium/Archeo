@@ -86,8 +86,6 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 .tab small{color:#a8977c;font-size:12px}
 .gi.lock{opacity:.6}.gi.lock b{color:#a8977c}
 #clsRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#clsRow button{margin:0;padding:6px 2px;font-size:13px;min-height:44px;line-height:1.1;background:#120d09;color:#d9c9ad;box-shadow:none;border:2px solid #3d2f22}#clsRow button.on{border-color:var(--dc);color:var(--dc)}
-#waveRow,#pwRow{display:flex;gap:8px;align-items:center;margin:2px 0 6px}#waveRow input,#pwRow input{flex:1;accent-color:#ffd36b;min-height:32px}#waveRow button,#pwRow button{margin:0;padding:6px 14px;min-height:40px;font-size:18px;box-shadow:none}#pwRow button{font-size:15px}
-#wQuick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#wQuick button{margin:0;padding:5px 2px;min-height:36px;font-size:13px;background:#120d09;color:#d9c9ad;box-shadow:none;border:2px solid #3d2f22}#wQuick button.on{border-color:#ffd36b;color:#ffd36b}
 #diffRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#diffRow button{margin:0;padding:8px 2px;font-size:14px;min-height:44px;background:#120d09;color:#d9c9ad;box-shadow:none;border:2px solid #3d2f22}#diffRow button.on{border-color:var(--dc);color:var(--dc)}
 #spdRow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}#spdRow button{margin:0;min-width:64px;padding:8px 12px}
 #reveal{z-index:7}#guide,#confirmAb{z-index:8}
@@ -123,10 +121,6 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
   <p class="small" style="margin:10px 0 4px">Difficulty</p>
   <div id="diffRow"></div>
   <p class="small" id="diffDesc"></p>
-  <p class="small" style="margin:10px 0 4px">Start at wave <b id="wVal" style="color:#ffd36b">1</b></p>
-  <div id="waveRow"><button id="wDn" aria-label="Previous wave">−</button><input type="range" id="wSel" min="1" max="100" value="1" aria-label="Starting wave"><button id="wUp" aria-label="Next wave">+</button></div>
-  <div id="wQuick"></div>
-  <p class="small" id="wNote"></p>
   <p class="wal" id="wallet"></p>
   <p class="small" id="best"></p>
   <button id="resumeRunBtn" style="display:none">Resume run</button><button id="startBtn">Start run</button><br><button class="alt" id="armBtn">Armory</button><button class="alt" id="guideBtn">Guide</button>
@@ -142,8 +136,6 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
   <h2>Paused</h2>
   <div id="owned"></div>
   <button id="resumeBtn">Resume</button><button class="alt" id="guideBtn2">Guide</button><br><button class="alt" id="quitBtn">Save &amp; quit</button><button class="alt" id="abandonBtn">Abandon run</button>
-  <p class="small" style="margin-top:12px">Skip ahead to wave <b id="pwVal" style="color:#ffd36b"></b></p>
-  <div id="pwRow"><input type="range" id="pwSel" aria-label="Skip to wave"><button id="pwGo">Skip</button></div>
   <p class="small" style="margin-top:12px">Game speed · press F or tap the ▶▶ button during play</p>
   <div id="spdRow"></div>
   <p class="small" id="quitNote">Save &amp; quit keeps your run. You continue from the start of this wave with the HP you had when it began.</p>
@@ -1328,7 +1320,7 @@ function renderGuide(){const inRun=!!P&&gFrom==='pause',tabs=[['run','Your run']
  else if(gTab==='foes'){h+='<h3>Bosses</h3>'+Object.entries(BOSS).map(([k,b])=>`<div class="gi"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="${b.col}"/><circle cx="12" cy="15" r="3" fill="#fff"/><circle cx="22" cy="15" r="3" fill="#fff"/></svg></span><span><b>${b.name}</b><small>First at wave ${BINTRO[k]} · ${BDESC[k][1]}</small></span></div>`).join('');
   h+='<h3>Enemies</h3>'+Object.entries(ET).map(([k,t])=>`<div class="gi"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="18" r="${Math.min(14,t.r*.7)}" fill="${t.col}"/></svg></span><span><b>${ENAME[k]}</b><small>${t.from<99?'From wave '+t.from+' · ':''}${EDESC[k]}</small></span></div>`).join('');
   h+='<p class="small">Enemies gain health and damage every wave. From wave 11 they grow exponentially: +5% HP and +3.5% damage compounding every wave. After wave 50 this speeds up to +12% HP and +8% damage per wave (more on harder modes). They also get faster, and from wave 26 their bullets speed up too. The Threat number in the top bar shows the HP bonus. From wave 25, elite enemies with gold rings appear more and more often: 3× HP, 1.4× damage, faster, and they drop extra coins. Spawn points flash red just before an enemy appears.</p>'}
- else{h+=`<h3>Classes</h3><ul>${Object.values(CLASSES).map(c=>`<li><b style="color:${c.c}">${c.n}</b>: ${c.d} Starting weapon: <b>${c.w.n}</b>, ${c.w.d}</li>`).join('')}<li>You can start a run at any wave (main menu) or skip ahead mid-run (pause menu). You get the upgrades you would have earned, picked for you, favouring the rarest card in each hand. Skipped waves give no coins and runs that skip don't count toward your best wave.</li><li>Pick a class on the main menu. Each class has its own upgrade cards, and evolutions, on top of the shared ones. Gear that grants an arrow-only skill gives other classes +8% damage instead.</li></ul>
+ else{h+=`<h3>Classes</h3><ul>${Object.values(CLASSES).map(c=>`<li><b style="color:${c.c}">${c.n}</b>: ${c.d} Starting weapon: <b>${c.w.n}</b>, ${c.w.d}</li>`).join('')}<li>Pick a class on the main menu. Each class has its own upgrade cards, and evolutions, on top of the shared ones. Gear that grants an arrow-only skill gives other classes +8% damage instead.</li></ul>
   <h3>Goal</h3><ul><li>Survive ${FINAL} waves. A boss fight comes every 5 waves. New bosses arrive up to wave 50, then they return as twin and triple fights, with the Hollow King at wave ${FINAL}.</li><li>After winning you can keep going in endless mode, with a random pair of bosses every 5 waves.</li></ul>
   <h3>Late-game dangers (every mode)</h3><ul><li>Growth: from wave 11, enemy HP grows 5% and damage 3.5% per wave, compounding. After wave 50 this jumps to 12% HP and 8% damage per wave. Harder modes grow even faster.</li><li>From wave 31, enemies attack faster and faster: up to 2.2× on Normal and more on harder modes.</li><li>From wave 40, enemies can carry a modifier, shown as a letter above them. <b>A</b>rmored takes half damage, <b>V</b>olatile bursts into bullets on death, <b>S</b>wift moves 50% faster, <b>R</b>egen heals 3% per second, and <b>F</b>renzied attacks twice as often. From wave 70 they can carry two.</li><li>After wave 50, all your healing gets weaker: 1.4% less per wave, down to 30%.</li><li>Late waves allow up to 44 enemies on screen.</li></ul>
   <h3>Bosses later on</h3><ul><li>After wave 15, bosses gain an extra +7% HP and +3.5% damage per wave on top of normal scaling. They attack faster (up to 2.5×), move faster and fire denser bullet patterns.</li><li>From wave 20, a boss becomes Enraged after 45 seconds (1.5× attack speed) and Berserk after 90 seconds (2.2×), so finish them fast.</li><li>From wave 35, bosses become Shielded (immune) at 66% and 33% HP. Each time, they fire a huge bullet ring and summon elite guards.</li></ul>
@@ -1357,24 +1349,14 @@ $('resumeRunBtn').onclick=resumeRun;
 
 /* ---------- game flow ---------- */
 function gameOver(win){state='over';save();clearRun();$('earned').innerHTML=`This run: +${run.coins.toLocaleString()} ${COIN} +${run.gems} ${GEM}`;const secs=(performance.now()-stats.start)/1000|0;
- if(wave>best&&!run.skip){best=wave;try{localStorage.setItem('qf_best',best)}catch(e){}}
+ if(wave>best){best=wave;try{localStorage.setItem('qf_best',best)}catch(e){}}
  $('overTitle').textContent=win?'Victory!':'Fallen';
  $('overSub').textContent=win?'The Hollow King is defeated and the ring is yours.':`You fell on wave ${wave}${wave%5===0?' to the boss':''}.`;
  $('overStats').innerHTML=[['Wave',wave],['Kills',stats.kills],['Bosses slain',stats.bosses],['Damage dealt',Math.round(stats.dmg).toLocaleString()],['Upgrades',Object.values(P.lv).reduce((a,b)=>a+b,0)],['Time',`${secs/60|0}:${String(secs%60).padStart(2,'0')}`]].map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('');
  $('endlessBtn').style.display=win?'':'none';$('over').classList.add('on');showBest()}
-// auto-pick the upgrades the player would have earned on waves a..b-1
-function autoPicks(a,b){const W=wave;let n=0;for(let w=a;w<b;w++){wave=w;let k=w%5===0?2:1;while(k>0){const force=w%5===0?(k===2?3:k===1&&w>=10?4:0):0;let cards=rollCards(force).filter(u=>u.id!=='heal');if(!cards.length)break;
-  const u=cards.find(c=>c.evo)||cards.sort((x,y)=>y.r-x.r||Math.random()-.5)[0];u.a();P.lv[u.id]=(P.lv[u.id]||0)+1;n++;k--}}wave=W;return n}
-function skipTo(n){if(n<=wave)return;const from=wave,got=autoPicks(wave,n);run.skip=1;enemies=[];bullets=[];spawnQ=[];pending=[];hazards=[];volleyQ=[];arrows=[];picks=0;P.hp=P.maxHp;P.dash=null;wave=n-1;
- if(wave>=FINAL)endless=true;nextWave();if(banner)banner.sub=`Skipped ${n-from} waves · ${got} upgrades picked for you`;banner&&(banner.t=3)}
-function renderWave(){const w=S.startW||1;$('wSel').value=w;$('wVal').textContent=w;$('wQuick').innerHTML=[1,10,25,50,75,100].map(v=>`<button class="${v===w?'on':''}" data-w="${v}">${v}</button>`).join('');
- $('wNote').textContent=w>1?`You start at wave ${w} with the ${(()=>{let c=0;for(let i=1;i<w;i++)c+=i%5===0?2:1;return c})()} upgrades you would have earned, picked for you. Skipped waves give no coins and don't count toward your best wave.`:''}
-function start(){clearRun();runDiff=S.diff||0;reset();const sw=Math.max(1,Math.min(FINAL,S.startW||1));if(sw>1)skipTo(sw);state='play';['menu','over','pause','upg'].forEach(i=>$(i).classList.remove('on'))}
-function pause(on){if(on&&state==='play'){state='paused';{const mx=endless?wave+50:FINAL,sl=$('pwSel');sl.min=Math.min(wave+1,mx);sl.max=mx;sl.value=Math.min(wave+1,mx);$('pwVal').textContent=sl.value;$('pwRow').style.opacity=wave>=mx?.4:1;$('pwGo').disabled=wave>=mx}$('owned').innerHTML=UP.filter(u=>P.lv[u.id]).map(u=>`<span style="color:${u.c}">${nm(u)} ${P.lv[u.id]>1?'×'+P.lv[u.id]:''}</span>`).join('')||'<span>No upgrades yet</span>';$('pause').classList.add('on')}
+function start(){clearRun();runDiff=S.diff||0;reset();state='play';['menu','over','pause','upg'].forEach(i=>$(i).classList.remove('on'))}
+function pause(on){if(on&&state==='play'){state='paused';$('owned').innerHTML=UP.filter(u=>P.lv[u.id]).map(u=>`<span style="color:${u.c}">${nm(u)} ${P.lv[u.id]>1?'×'+P.lv[u.id]:''}</span>`).join('')||'<span>No upgrades yet</span>';$('pause').classList.add('on')}
  else if(!on&&state==='paused'){state='play';$('pause').classList.remove('on')}}
-$('wSel').oninput=e=>{S.startW=+e.target.value;save();renderWave()};$('wDn').onclick=()=>{S.startW=Math.max(1,(S.startW||1)-1);save();renderWave()};$('wUp').onclick=()=>{S.startW=Math.min(FINAL,(S.startW||1)+1);save();renderWave()};
-$('wQuick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.startW=+b.dataset.w;save();renderWave()});renderWave();
-$('pwSel').oninput=e=>{$('pwVal').textContent=e.target.value};$('pwGo').onclick=()=>{const n=+$('pwSel').value;pause(false);skipTo(n)};
 $('startBtn').onclick=start;$('againBtn').onclick=start;$('armBtn').onclick=()=>openArmory('menu');$('armBtn2').onclick=()=>openArmory('over');addEventListener('pagehide',save);
 $('endlessBtn').onclick=()=>{endless=true;$('over').classList.remove('on');state='play';picks=2;openUpgrade()};
 $('resumeBtn').onclick=()=>pause(false);
