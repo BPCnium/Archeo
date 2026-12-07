@@ -39,14 +39,17 @@ Enemies drop coins, and every cleared wave pays a coin bonus. Gems are rarer: bo
 
 Spend them in the **Armory**, which you can open from the main menu or the game-over screen. You can't buy gear directly. Every item comes from a crate:
 
-| Crate | Cost | Common | Rare | Epic | Legendary | Pity |
-|---|---|---|---|---|---|---|
-| Iron Crate | 250 coins | 70% | 25% | 4.5% | 0.5% | Epic or better guaranteed by the 20th open |
-| Royal Crate | 15 gems | – | 55% | 35% | 10% | Legendary guaranteed by the 10th open |
+| Crate | Cost | Common | Rare | Epic | Legendary | Mythic | Pity |
+|---|---|---|---|---|---|---|---|
+| Iron Crate | 250 coins | 70% | 25% | 4.5% | 0.5% | – | Epic or better guaranteed by the 20th open |
+| Royal Crate | 15 gems | – | 55% | 35% | 10% | – | Legendary guaranteed by the 10th open |
+| God Crate | 150 gems | – | – | – | 65% | 35% | Mythic guaranteed by the 4th open |
+
+Mythic gear only comes from God Crates. There are 6 pieces: Sunforged Godbow, Voidstring, Aegis of the Titans, Ouroboros Ring, Doomsayer's Seal and Celestial Striders. Most start each run with a Mythic upgrade already active. Mythic duplicates add +8 forge levels.
 
 You can open 1, 10 or 50 crates at a time. When you open several, the results are grouped and sorted by rarity. The pity counter resets whenever you get that rarity or better, including by luck. A duplicate adds forge levels to the item you already own: +1 for Common, +2 for Rare, +3 for Epic and +5 for Legendary. If that would go past level 10, the extra levels are paid out as coins.
 
-There are 34 pieces of gear across the Bow, Armor, Ring and Boots slots, from starter gear to Legendaries such as Eclipse Longbow, Worldtree Bow, Dragonscale Armor, Phoenix Feather, Starfall Ring and Windwalkers. You equip one piece per slot. You can also spend coins to **forge** the equipped piece up to level 10.
+There are 40 pieces of gear across the Bow, Armor, Ring and Boots slots, from starter gear to Legendaries such as Eclipse Longbow, Worldtree Bow, Dragonscale Armor, Phoenix Feather, Starfall Ring and Windwalkers. You equip one piece per slot. You can also spend coins to **forge** the equipped piece up to level 10.
 
 The first time the game loads in a browser, that save is set to 100,000 coins and 5,000 gems.
 

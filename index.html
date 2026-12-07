@@ -63,6 +63,9 @@ button.alt{background:linear-gradient(#5a4632,#3d2f22);color:var(--ink);box-shad
 .gi button{margin:0;font-size:14px;padding:8px 12px;min-height:44px;white-space:nowrap}
 button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform:none}
 #crates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.crate.god{grid-column:1/-1;border-color:#ff4d6d;background:linear-gradient(#2e0f18,#120d09);animation:godglow 2.4s ease-in-out infinite alternate}
+@keyframes godglow{from{box-shadow:0 0 10px #ff4d6d44}to{box-shadow:0 0 26px #ffcf5a77}}
+.gi.mg{border-color:#ff4d6d;box-shadow:0 0 12px #ff4d6d44}
 .crate{background:#120d09;border:2px solid #6a5236;border-radius:14px;padding:12px 10px;display:grid;justify-items:center;gap:4px}
 .crate.royal{border-color:#c477ff;background:linear-gradient(#21122e,#120d09)}
 .crate b{font-size:17px}
@@ -89,7 +92,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 .rr{font-weight:800;margin:4px 0 0}
 @media (max-width:420px){#crates{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.card.r3,.card.r4{animation:none}.card:hover{transform:none}.shake,.glow{animation:none}}
+@media (prefers-reduced-motion:reduce){.card.r3,.card.r4,.crate.god{animation:none}.card:hover{transform:none}.shake,.glow{animation:none}}
 </style>
 </head>
 <body>
@@ -134,7 +137,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 <div class="ov" id="armory"><div class="panel wide">
   <h2>Armory</h2>
   <p class="wal" id="armWallet"></p>
-  <p class="small">Gear only comes from crates. Pay coins for an Iron Crate or gems for a Royal Crate with better odds. Each crate's bar shows how many opens are left until its guaranteed prize. Duplicates add forge levels.</p>
+  <p class="small">Gear only comes from crates. Pay coins for an Iron Crate, gems for a Royal Crate with better odds, or 150 gems for a God Crate, the only place Mythic gear is found. Each crate's bar shows how many opens are left until its guaranteed prize. Duplicates add forge levels.</p>
   <div id="luck"></div>
   <div id="crates"></div>
   <div id="tabs" role="tablist"></div>
@@ -186,7 +189,7 @@ const GEM='<svg width="20" height="20" viewBox="0 0 20 20" aria-label="gems"><pa
 function walletHTML(){return `<span>${COIN}${S.coins.toLocaleString()}</span><span>${GEM}${S.gems}</span>`}
 const SLOTS=[['bow','Bow'],['armor','Armor'],['ring','Ring'],['boots','Boots']];
 const FORGE={bow:['damage',.06],armor:['max HP',.08],ring:['crit chance',.015],boots:['move speed',.03]};
-const RAR=['Common','Rare','Epic','Legendary'],RCOL=['#c9bba3','#5ab0ff','#c477ff','#ffbf3a'];
+const RAR=['Common','Rare','Epic','Legendary','Mythic'],RCOL=['#c9bba3','#5ab0ff','#c477ff','#ffbf3a','#ff4d6d'];
 function give(id){const u=UP.find(u=>u.id===id);u.a();P.lv[id]=(P.lv[id]||0)+1}
 const GEAR=[
  {id:'oak',s:'bow',r:0,st:1,n:'Oak Bow',d:'A trusty starter bow.',f:P=>{}},
@@ -223,19 +226,27 @@ const GEAR=[
  {id:'phantom',s:'boots',r:2,n:'Phantom Steps',d:'+12% dodge chance.',f:P=>{P.dodge+=.12}},
  {id:'shadow',s:'boots',r:2,n:'Shadow Treads',d:'+15% move speed and +8% dodge.',f:P=>{P.speed*=1.15;P.dodge+=.08}},
  {id:'wind',s:'boots',r:3,n:'Windwalkers',d:'+20% move speed and +15% dodge.',f:P=>{P.speed*=1.2;P.dodge+=.15}},
+ {id:'godbow',s:'bow',r:4,n:'Sunforged Godbow',d:'+40% damage, +25% attack speed. Start each run with Solar Lance.',f:P=>{P.dmg*=1.4;P.rate*=1.25;give('solar')}},
+ {id:'voidstring',s:'bow',r:4,n:'Voidstring',d:'+30% damage. Start each run with Void Rift and Ricochet.',f:P=>{P.dmg*=1.3;give('void');give('ric')}},
+ {id:'aegis',s:'armor',r:4,n:'Aegis of the Titans',d:'+100% max HP and 25% less damage taken. Start with Divine Shell.',f:P=>{P.maxHp*=2;P.armor+=.25;give('shell')}},
+ {id:'ouroboros',s:'ring',r:4,n:'Ouroboros Ring',d:'Rise again twice per run. +20% crit chance and +100% crit damage.',f:P=>{P.revive+=2;P.crit+=.2;P.critMul+=1}},
+ {id:'doomseal',s:'ring',r:4,n:"Doomsayer's Seal",d:'+20% damage. Start each run with Doom Mark and Death Nova.',f:P=>{P.dmg*=1.2;give('doom');give('nova')}},
+ {id:'celestial',s:'boots',r:4,n:'Celestial Striders',d:'+30% move speed and +20% dodge. Start with Time Warp.',f:P=>{P.speed*=1.3;P.dodge+=.2;give('warp')}},
 ];
 const G={};GEAR.forEach(g=>G[g.id]=g);
 const CR={
  iron:{n:'Iron Crate',cost:250,gem:false,odds:[70,25,4.5,.5],pity:20,pr:2,pt:'Epic or better'},
  royal:{n:'Royal Crate',cost:15,gem:true,odds:[0,55,35,10],pity:10,pr:3,pt:'Legendary'},
+ god:{n:'God Crate',cost:150,gem:true,odds:[0,0,0,65,35],pity:4,pr:4,pt:'Mythic'},
 };
-const DUP=[1,2,3,5];
-S.pity=S.pity||{iron:0,royal:0};S.luckLv=S.luckLv||0;
+const DUP=[1,2,3,5,8];
+S.pity=Object.assign({iron:0,royal:0,god:0},S.pity||{});S.luckLv=S.luckLv||0;
 if(!S.grant1){S.grant1=1;S.coins=100000;S.gems=5000;save()}
 const GICON={bow:'M14 6 C34 10 38 30 14 42 M14 6 V42 M8 24 H40 M34 18 L40 24 L34 30',armor:'M12 10 L20 6 H28 L36 10 L40 20 L34 22 V42 H14 V22 L8 20Z',ring:'M24 28 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M18 12 L24 6 L30 12 L24 18Z',boots:'M14 6 H26 V28 L40 34 V42 H12 Z M12 36 H40'};
 function gIcon(g,sz=34,lock){return `<svg viewBox="0 0 48 48" width="${sz}" height="${sz}" fill="none" stroke="${lock?'#4a3a2c':RCOL[g.r]}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${GICON[g.s]}"/></svg>`}
-function crateSVG(k,sz=70){const royal=k==='royal',b=royal?'#5a2a8a':'#7a5230',t=royal?'#ffcf5a':'#9aa3ad';
+function crateSVG(k,sz=70){if(k==='god')return godSVG(sz);const royal=k==='royal',b=royal?'#5a2a8a':'#7a5230',t=royal?'#ffcf5a':'#9aa3ad';
  return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}"><rect x="6" y="20" width="52" height="38" rx="4" fill="${b}"/><rect x="4" y="12" width="56" height="14" rx="4" fill="${royal?'#6e36a8':'#8a6038'}"/><rect x="6" y="20" width="52" height="38" rx="4" fill="none" stroke="${t}" stroke-width="3"/><rect x="4" y="12" width="56" height="14" rx="4" fill="none" stroke="${t}" stroke-width="3"/><path d="M20 12V58M44 12V58" stroke="${t}" stroke-width="4"/><rect x="27" y="22" width="10" height="12" rx="2" fill="${t}"/>${royal?'<path d="M32 2 35 8 32 11 29 8Z" fill="#5fe0ff"/>':''}</svg>`}
+function godSVG(sz){return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}"><circle cx="32" cy="36" r="30" fill="#ff4d6d22"/><path d="M32 0 34 8 32 10 30 8Z M12 6 18 12 M52 6 46 12" stroke="#ffe9a0" stroke-width="2" fill="#ffe9a0"/><rect x="6" y="20" width="52" height="38" rx="4" fill="#f3ead8"/><rect x="4" y="12" width="56" height="14" rx="4" fill="#fff8ea"/><rect x="6" y="20" width="52" height="38" rx="4" fill="none" stroke="#e0a92a" stroke-width="3"/><rect x="4" y="12" width="56" height="14" rx="4" fill="none" stroke="#e0a92a" stroke-width="3"/><path d="M20 12V58M44 12V58" stroke="#e0a92a" stroke-width="4"/><path d="M32 22 39 30 32 40 25 30Z" fill="#ff4d6d" stroke="#8a1a2a" stroke-width="1.5"/></svg>`}
 const forgeCost=lv=>Math.round(60*(lv+1)**1.6/10)*10;
 function applyGear(P){for(const [k] of SLOTS){const g=G[S.eq[k]]||G[{bow:'oak',armor:'tunic',ring:'band',boots:'worn'}[k]];g.f(P);const lv=S.lv[g.id]||0,b=FORGE[k][1]*lv;
   if(k==='bow')P.dmg*=1+b;else if(k==='armor')P.maxHp*=1+b;else if(k==='ring')P.crit+=b;else P.speed*=1+b}P.hp=P.maxHp}
@@ -244,7 +255,7 @@ const luckCost=lv=>Math.round(500*(lv+1)**1.5/50)*50;
 function crateOdds(k){const c=CR[k],L=S.luckLv||0,w=c.odds.map((o,r)=>r?o*(1+.08*L*r):o),t=w.reduce((a,b)=>a+b,0);return w.map(v=>v/t*100)}
 const fmtP=v=>v>=10?Math.round(v):+v.toFixed(1);
 function rollCrate(k){const c=CR[k],odds=crateOdds(k);S.pity[k]=(S.pity[k]||0)+1;let r;
- if(S.pity[k]>=c.pity)r=c.pr;else{let x=Math.random()*100;r=0;for(;r<3;r++){x-=odds[r];if(x<0)break}}
+ if(S.pity[k]>=c.pity)r=c.pr;else{let x=Math.random()*100;r=0;for(;r<odds.length-1;r++){x-=odds[r];if(x<0)break}}
  if(r>=c.pr)S.pity[k]=0;
  const pool=GEAR.filter(g=>g.r===r&&!g.st),g=pool[Math.random()*pool.length|0];
  let note,isNew=false,lvAdd=0,coins=0;if(S.owned.includes(g.id)){const lv=S.lv[g.id]||0,nl=Math.min(10,lv+DUP[r]),extra=lv+DUP[r]-nl;S.lv[g.id]=nl;lvAdd=nl-lv;
@@ -260,7 +271,7 @@ function showReveal(k,res,n){const box=$('reveal');box.dataset.k=k;box.dataset.n
   if(n===1){const {g,note}=res[0];
    $('revItem').innerHTML=`<div class="glow" style="--rc:${RCOL[g.r]}">${gIcon(g,72)}</div><p class="rr" style="color:${RCOL[g.r]}">${RAR[g.r]} ${SLOTS.find(s=>s[0]===g.s)[1].toLowerCase()}</p><h2 style="color:${RCOL[g.r]}">${g.n}</h2><p>${g.d}</p><p class="small">${note}</p>`}
   else{const grp={};for(const r of res){const o=grp[r.g.id]||(grp[r.g.id]={g:r.g,n:0,isNew:false,lv:0,coins:0});o.n++;o.isNew=o.isNew||r.isNew;o.lv+=r.lvAdd;o.coins+=r.coins}
-   const list=Object.values(grp).sort((a,b)=>b.g.r-a.g.r||b.n-a.n),cnt=[0,0,0,0];res.forEach(r=>cnt[r.g.r]++);
+   const list=Object.values(grp).sort((a,b)=>b.g.r-a.g.r||b.n-a.n),cnt=[0,0,0,0,0];res.forEach(r=>cnt[r.g.r]++);
    const nNew=list.filter(o=>o.isNew).length,coins=list.reduce((a,o)=>a+o.coins,0);
    $('revItem').innerHTML=`<h2>${n} crates opened</h2><p class="odds">${cnt.map((v,i)=>v?`<span style="color:${RCOL[i]}">${v} ${RAR[i]}</span>`:'').join('')}</p>
     <p class="small">${nNew} new item${nNew===1?'':'s'}${coins?` · +${coins.toLocaleString()} coins from maxed duplicates`:''}</p>
@@ -287,7 +298,7 @@ function renderArmory(){$('armWallet').innerHTML=walletHTML();
   <button data-forge ${max||S.coins<cost?'disabled':''}>${max?'Maxed':`Forge · ${cost} ${COIN}`}</button>`;
  $('gear').innerHTML=GEAR.filter(g=>g.s===armTab).map(g=>{const own=S.owned.includes(g.id),on=S.eq[armTab]===g.id,lv=S.lv[g.id]||0;
   const btn=on?'<button disabled>Equipped</button>':own?`<button class="alt" data-eq="${g.id}">Equip</button>`:'<span class="small">From crates</span>';
-  return `<div class="gi${on?' eq':''}${own?'':' lock'}" style="--rc:${RCOL[g.r]}"><span class="ic">${gIcon(g,34,!own)}</span><span><b>${g.n}${lv?` <small>+${lv}</small>`:''}</b><small><span style="color:${RCOL[g.r]}">${RAR[g.r]}</span> · ${g.d}</small></span>${btn}</div>`}).join('')}
+  return `<div class="gi${on?' eq':''}${own?'':' lock'}${g.r===4&&own?' mg':''}" style="--rc:${RCOL[g.r]}"><span class="ic">${gIcon(g,34,!own)}</span><span><b>${g.n}${lv?` <small>+${lv}</small>`:''}</b><small><span style="color:${RCOL[g.r]}">${RAR[g.r]}</span> · ${g.d}</small></span>${btn}</div>`}).join('')}
 $('armory').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.open){openCrate(b.dataset.open,+b.dataset.n||1);return}
  if('luck' in b.dataset){const l=S.luckLv||0,c=luckCost(l);if(l<10&&S.coins>=c){S.coins-=c;S.luckLv=l+1;save();renderArmory()}return}
@@ -842,7 +853,7 @@ function renderGuide(){const inRun=!!P&&gFrom==='pause',tabs=[['run','Your run']
   <h3>Upgrades</h3><ul><li>Clearing a wave gives 1 upgrade pick. A boss wave gives 2 picks and heals 30% HP.</li><li>Rarities: Common, Rare, Epic, Legendary, Mythic. Mythics appear from wave 8.</li><li>The first pick after a boss always offers a Legendary. From wave 10, the second pick always offers a Mythic.</li></ul>
   <h3>Health</h3><ul><li>Being hit gives you a moment of safety while your archer flashes.</li><li>Enemies sometimes drop hearts that heal 15% HP. Bosses drop 3.</li></ul>
   <h3>Coins and gems</h3><ul><li>Enemies drop coins, and every cleared wave pays a coin bonus (3× on boss waves). Coins and gems fly to you when you get close, and all drops are pulled in when a wave ends.</li><li>Gems are rare: bosses drop a few, and normal waves sometimes give one.</li><li>Coins and gems stay in your wallet even if you lose the run.</li></ul>
-  <h3>Armory</h3><ul><li>Gear only comes from crates. Iron Crates cost ${CR.iron.cost} coins. Royal Crates cost ${CR.royal.cost} gems and have better odds. You can open 1, 10 or 50 at once.</li><li>Pity: an Iron Crate guarantees Epic or better by the ${CR.iron.pity}th open, and a Royal Crate guarantees a Legendary by the ${CR.royal.pity}th. The counter resets when you get that rarity.</li><li>Duplicates add forge levels (+1, +2, +3 or +5 by rarity). Past level 10 they turn into coins.</li><li>Equip one piece per slot. Forge the equipped piece with coins, up to level 10.</li><li>Luck (Armory level plus in-run clovers) improves crate odds, rare upgrade cards and drop rates.</li></ul>
+  <h3>Armory</h3><ul><li>Gear only comes from crates. Iron Crates cost ${CR.iron.cost} coins. Royal Crates cost ${CR.royal.cost} gems and have better odds. God Crates cost ${CR.god.cost} gems and hold only Legendary and Mythic gear. Mythic gear is found nowhere else. You can open 1, 10 or 50 at once.</li><li>Pity: an Iron Crate guarantees Epic or better by the ${CR.iron.pity}th open, a Royal Crate guarantees a Legendary by the ${CR.royal.pity}th, and a God Crate guarantees a Mythic by the ${CR.god.pity}th. The counter resets when you get that rarity.</li><li>Duplicates add forge levels (+1, +2, +3 or +5 by rarity). Past level 10 they turn into coins.</li><li>Equip one piece per slot. Forge the equipped piece with coins, up to level 10.</li><li>Luck (Armory level plus in-run clovers) improves crate odds, rare upgrade cards and drop rates.</li></ul>
   <h3>Saving and resuming</h3><ul><li>Your run is saved at the start of every wave. If you close the game or choose Save &amp; quit, press Resume run on the main menu to continue from the start of that wave.</li><li>A run's save is deleted when you fall, win, abandon it or start a new one.</li></ul>`}
  $('gbody').innerHTML=h}
 $('guide').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.g){gTab=b.dataset.g;renderGuide();const pn=$('guide').firstElementChild;pn.scrollTop=Math.min(pn.scrollTop,$('gtabs').offsetTop-12)}else if(b.id==='guideBack'){$('guide').classList.remove('on');$(gFrom).classList.add('on')}});
