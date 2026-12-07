@@ -469,12 +469,18 @@ const DIFFS=[
  {n:'Nightmare',hp:6,dmg:2.5,spd:1.2,bs:1.3,el:.2,heal:.1,rew:2.5,inv:.5,c:'#ff7a3a',d:'6× enemy HP, 2.5× damage, faster foes and bullets. Rewards ×2.5.'},
  {n:'Inferno',hp:15,dmg:4,spd:1.3,bs:1.45,el:.3,heal:0,rew:4,inv:.4,c:'#ff3a4a',d:'15× enemy HP, 4× damage, no boss healing, shorter safety after hits. Rewards ×4.'}];
 let runDiff=0;const D=()=>DIFFS[runDiff]||DIFFS[0];
-const EXP0=10,EXPW=50,ex=(n,a,b)=>n<=EXP0?1:a**(Math.min(n,EXPW)-EXP0)*(n>EXPW?b**(n-EXPW):1),exH=n=>ex(n,1.05,1.10),exD=n=>ex(n,1.035,1.07),exS=n=>n>EXP0?Math.min(1.5,1.006**(n-EXP0)):1,
+const EXP0=10,EXPW=50,ex=(n,a,b)=>n<=EXP0?1:a**(Math.min(n,EXPW)-EXP0)*(n>EXPW?b**(n-EXPW):1),exH=n=>ex(n,1.05+runDiff*.005,1.12+runDiff*.01),exD=n=>ex(n,1.035+runDiff*.005,1.08+runDiff*.01),
+ tempo=()=>wave>30?1+Math.min(1.2,(wave-30)*.015)*(1+runDiff*.1):1,healMul=()=>wave>50?Math.max(.3,1-(wave-50)*.014):1,
+ affixP=()=>wave<40?0:Math.min(.7,(wave-40)*.012+runDiff*.05),exS=n=>n>EXP0?Math.min(1.5,1.006**(n-EXP0)):1,
  bSpd=()=>(1+Math.min(.6,Math.max(0,wave-20)*.012))*D().bs,eliteP=()=>Math.min(.6,(wave<25?0:Math.min(.4,.05+(wave-25)*.008))+(wave>=10?D().el:0));
 const hpBase=n=>1+.22*(n-1)+.012*(n-1)**2,hpMul=n=>hpBase(n)*exH(n)*D().hp,dmgMul=n=>(1+.07*(n-1))*exD(n)*D().dmg;
 
 function spawnPos(minD){for(let k=0;k<30;k++){const p={x:rnd(AX0+30,AX1-30),y:rnd(AY0+30,AY1-30)};if(dist(p,P)>minD)return p}return{x:W/2,y:AY0+60}}
-function mkEnemy(type,x,y){const t=ET[type];const e={type,x,y,r:t.r,hp:t.hp*hpMul(wave),dmg:t.dmg*dmgMul(wave),sp:t.sp*(1+Math.min(.3,wave*.012))*exS(wave)*D().spd,col:t.col,t:rnd(1,2.5),st:'move',a:0,flash:0,slow:0,burn:0,burnD:0,poi:0,poiS:0,dot:0,dotT:0,bc:0,ph:Math.random()*TAU,boss:false};if(!['mini','spider','tentacle','shade'].includes(type)&&Math.random()<eliteP()){e.elite=true;e.hp*=3;e.dmg*=1.4;e.r*=1.25;e.sp*=1.15}e.maxHp=e.hp;return e}
+const AFFIX=['armored','volatile','swift','regen','frenzied'],AFC={armored:['A','#9ab8d8'],volatile:['V','#ff7a3a'],swift:['S','#7dffcf'],regen:['R','#7dff7a'],frenzied:['F','#ff4a8a']};
+const hasA=(e,a)=>e.aff&&e.aff.includes(a);
+function mkEnemy(type,x,y){const t=ET[type];const e={type,x,y,r:t.r,hp:t.hp*hpMul(wave),dmg:t.dmg*dmgMul(wave),sp:t.sp*(1+Math.min(.3,wave*.012))*exS(wave)*D().spd,col:t.col,t:rnd(1,2.5),st:'move',a:0,flash:0,slow:0,burn:0,burnD:0,poi:0,poiS:0,dot:0,dotT:0,bc:0,ph:Math.random()*TAU,boss:false};if(!['mini','spider','tentacle','shade'].includes(type)&&Math.random()<eliteP()){e.elite=true;e.hp*=3;e.dmg*=1.4;e.r*=1.25;e.sp*=1.15}
+ if(!['mini','spider','tentacle'].includes(type)){e.aff=[];const n=wave>=70?2:1;for(let i=0;i<n;i++)if(Math.random()<affixP()){const a=AFFIX[Math.random()*AFFIX.length|0];if(!e.aff.includes(a)){e.aff.push(a);if(a==='swift')e.sp*=1.5}}}
+ e.maxHp=e.hp;return e}
 // late-game boss power: extra HP/damage compounding after wave 15, faster attack tempo, denser patterns
 const bHP=w=>w>15?1.07**(w-15):1,bDM=w=>w>15?1.035**(w-15):1,bTempo=w=>1+Math.min(1.5,Math.max(0,w-15)*.02),bDens=w=>1+Math.min(1.2,Math.max(0,w-20)*.016);
 function makeElite(e){if(e.elite)return e;e.elite=true;e.hp*=3;e.maxHp=e.hp;e.dmg*=1.4;e.r*=1.25;e.sp*=1.15;return e}
@@ -494,7 +500,7 @@ function nextWave(){wave++;spawnQ=[];spawnT=.8;clearT=-1;
  }else{
   let bud=10+Math.min(wave,40)*3.6+Math.max(0,wave-40)*1.6;const types=Object.keys(ET).filter(k=>ET[k].from<=wave);
   while(bud>0){const k=types[Math.random()*types.length|0];spawnQ.push(k);bud-=ET[k].cost}
-  banner={t:wave===EXPW+1?2.6:1.8,txt:'Wave '+wave,sub:wave===EXP0+1?'Enemies now grow stronger every wave':wave===26?'Elite enemies (gold rings) start to appear':wave===EXPW+1?'Danger surges: enemy growth speeds up':wave===4?'Watch the orange slimes: they split':wave===6?'Brutes charge in a straight line':''};
+  banner={t:wave===EXPW+1?2.6:1.8,txt:'Wave '+wave,sub:wave===EXP0+1?'Enemies now grow stronger every wave':wave===26?'Elite enemies (gold rings) start to appear':wave===31?'Enemies start attacking faster':wave===40?'Enemies may now spawn with modifiers':wave===EXPW+1?'Danger surges: enemy growth speeds up and healing weakens':wave===70?'Enemies can now carry two modifiers':wave===4?'Watch the orange slimes: they split':wave===6?'Brutes charge in a straight line':''};
  }}
 
 /* ---------- combat helpers ---------- */
@@ -502,7 +508,7 @@ function txt(x,y,s,c,big){if(texts.length>90)texts.shift();texts.push({x:x+rnd(-
 function burst(x,y,c,n,sp=180,sz=3){for(let i=0;i<n;i++){if(parts.length>500)parts.shift();const a=Math.random()*TAU,v=rnd(.3,1)*sp;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.3,.7),m:.7,c,s:rnd(sz*.6,sz*1.4)})}}
 function nearest(x,y,skip,maxD=1e9){let b=null,bd=maxD;for(const e of enemies){if(e.dead||(skip&&skip.has(e)))continue;const d=Math.hypot(e.x-x,e.y-y)-e.r;if(d<bd){bd=d;b=e}}return b}
 
-function hurt(e,d,o={}){if(e.dead)return;if(e.shield>0){if(!o.quiet&&Math.random()<.08)txt(e.x,e.y-e.r-4,'Immune','#cfe8ff');return}let crit=false;if(o.crit&&Math.random()<P.crit){d*=P.critMul;crit=true}
+function hurt(e,d,o={}){if(e.dead)return;if(e.shield>0){if(!o.quiet&&Math.random()<.08)txt(e.x,e.y-e.r-4,'Immune','#cfe8ff');return}let crit=false;if(o.crit&&Math.random()<P.crit){d*=P.critMul;crit=true}if(hasA(e,'armored'))d*=.5;
  e.hp-=d;stats.dmg+=d;e.flash=.08;if(!o.quiet)txt(e.x,e.y-e.r-4,Math.round(d),crit?'#ffd23f':o.col||'#fff',crit);
  if(e.hp<=0)kill(e)}
 function kill(e){if(e.dead)return;e.dead=true;stats.kills++;burst(e.x,e.y,e.col,e.boss?60:14,e.boss?320:180,e.boss?5:3);
@@ -511,9 +517,10 @@ function kill(e){if(e.dead)return;e.dead=true;stats.kills++;burst(e.x,e.y,e.col,
   for(let i=0;i<3;i++)pickups.push({x:e.x+rnd(-30,30),y:e.y+rnd(-30,30),t:0,k:'heart'});
   for(let i=0;i<10;i++)pickups.push({x:e.x+rnd(-50,50),y:e.y+rnd(-50,50),t:0,k:'coin',v:6+wave});
   for(let i=0;i<2+(wave/10|0);i++)pickups.push({x:e.x+rnd(-40,40),y:e.y+rnd(-40,40),t:0,k:'gem',v:1})}
- if(P.vamp)P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.02*P.vamp);
+ if(P.vamp)P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.02*P.vamp*healMul());
  if(P.voidR&&Math.random()<.22&&hazards.filter(h=>h.k==='void').length<3)hazards.push({k:'void',x:e.x,y:e.y,t:0,m:2.4,tick:0});
  if(P.nova){const R=70+P.nova*12;fx.push({k:'ring',x:e.x,y:e.y,r:R,l:.3,m:.3,c:'#ff5a8a'});for(const o of enemies)if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<R+o.r)hurt(o,P.dmg*.6*P.nova,{col:'#ff8ab0'})}
+ if(hasA(e,'volatile'))ring(e,10,170,Math.random(),'#ff7a3a');
  if(e.type==='golem')ring(e,12,170,Math.random(),'#b8a888');
  if(e.type==='splitter')for(let i=0;i<2;i++){const m=mkEnemy('mini',e.x+rnd(-10,10),e.y+rnd(-10,10));m.t=.5;enemies.push(m)}
  if(e.elite)for(let i=0;i<4;i++)pickups.push({x:e.x+rnd(-14,14),y:e.y+rnd(-14,14),t:0,k:'coin',v:Math.max(2,(ET[e.type].cost*(1+wave*.15))|0)});
@@ -660,7 +667,7 @@ function bossAI(e,dt){e.life+=dt;
 function mv(e,a,sp,dt){const s=sp*(e.slow>0?(e.boss?.8:1-.25-.15*P.frost):1)*dt;e.x+=Math.cos(a)*s;e.y+=Math.sin(a)*s;
  if(e.x<AX0+e.r||e.x>AX1-e.r||e.y<AY0+e.r||e.y>AY1-e.r)e.bc=1;e.x=clamp(e.x,AX0+e.r,AX1-e.r);e.y=clamp(e.y,AY0+e.r,AY1-e.r)}
 
-function enemyAI(e,dt){const toP=ang(e,P),d=dist(e,P);e.t-=dt;
+function enemyAI(e,dt){const toP=ang(e,P),d=dist(e,P);e.t-=dt*tempo()*(hasA(e,'frenzied')?2:1);
  switch(e.type){
   case 'slime':case 'splitter':case 'mini':mv(e,toP,e.sp*(.6+.4*Math.abs(Math.sin(time*4+e.ph))),dt);break;
   case 'bat':mv(e,toP+Math.sin(time*5+e.ph)*.9,e.sp,dt);break;
@@ -711,13 +718,14 @@ function update(dt){time+=dt;
   for(const b of bullets)if(!b.dead&&Math.hypot(b.x-bx,b.y-by)<b.r+10&&!b.big)b.dead=1}}
  // spawning
  if(banner){banner.t-=dt;if(banner.t<=0)banner=null}
- spawnT-=dt;const alive=enemies.filter(e=>!e.boss).length,cap=14+Math.min(22,wave/3|0);
+ spawnT-=dt;const alive=enemies.filter(e=>!e.boss).length,cap=14+Math.min(30,wave/2.5|0);
  if(spawnT<=0&&spawnQ.length&&alive+pending.length<cap){const n=Math.min(spawnQ.length,1+Math.random()*(2+wave/6)|0);for(let i=0;i<n;i++){const p=spawnPos(190);pending.push({x:p.x,y:p.y,t:.9,type:spawnQ.shift()})}spawnT=rnd(1,2.2)-Math.min(.6,wave*.02)}
  for(const s of pending){s.t-=dt;if(s.t<=0){s.done=1;enemies.push(s.boss?mkBoss(s.boss,s.x,s.y,s.s):mkEnemy(s.type,s.x,s.y));if(s.boss){shake=12;burst(s.x,s.y,BOSS[s.boss].col,40,300,4)}}}
  pending=pending.filter(s=>!s.done);
  // enemies
  for(const e of enemies){if(e.dead)continue;e.flash-=dt;e.slow-=dt;
   const ox=e.x,oy=e.y;if(e.boss)bossAI(e,dt);else enemyAI(e,dt);if(dt>0){e.vx=(e.x-ox)/dt;e.vy=(e.y-oy)/dt;if(Math.hypot(e.vx,e.vy)>500)e.vx=e.vy=0}
+  if(hasA(e,'regen')&&e.hp<e.maxHp)e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.03*dt);
   let dot=0;if(e.burn>0){e.burn-=dt;dot+=e.burnD}if(e.poi>0){e.poi-=dt;dot+=P.dmg*.07*e.poiS}else e.poiS=0;
   if(dot){e.dot+=dot*dt;e.dotT-=dt;if(e.dotT<=0){e.dotT=.5;const v=e.dot;e.dot=0;hurt(e,v,{col:e.burn>0?'#ff9a5a':'#9ae36a'})}}
   if(!e.dead&&dist(e,P)<e.r+P.r-3)hitPlayer(e.dmg)}
@@ -760,7 +768,7 @@ function update(dt){time+=dt;
   if(d<P.r+14){p.dead=1;
    if(p.k==='coin'){addCoins(p.v*(P.midas?2:1));burst(p.x,p.y,'#f4c64a',4,90,2)}
    else if(p.k==='gem'){addGems(p.v);txt(P.x,P.y-26,'+1 gem','#5fe0ff');burst(p.x,p.y,'#5fe0ff',10)}
-   else{const h=P.maxHp*.15;P.hp=Math.min(P.maxHp,P.hp+h);txt(P.x,P.y-26,'+'+Math.round(h),'#7dff9a');burst(p.x,p.y,'#ff6a7a',10)}}}
+   else{const h=P.maxHp*.15*healMul();P.hp=Math.min(P.maxHp,P.hp+h);txt(P.x,P.y-26,'+'+Math.round(h),'#7dff9a');burst(p.x,p.y,'#ff6a7a',10)}}}
  pickups=pickups.filter(p=>!p.dead);
  enemies=enemies.filter(e=>!e.dead);
  // fx
@@ -770,7 +778,7 @@ function update(dt){time+=dt;
  shake=Math.max(0,shake-dt*30);
  // wave clear
  if(clearT<0&&!spawnQ.length&&!pending.length&&!enemies.length&&!banner){clearT=1.3;bullets.length=0;hazards.length=0;
-  const bw=wave%5===0;picks=bw?2:1;const wc=Math.round((10+wave*4)*(bw?3:1));addCoins(wc);txt(P.x,P.y-48,'+'+wc+' coins','#f4c64a',true);if(!bw&&(P.fortune||Math.random()<.25+.03*((S.luckLv||0)+P.luck))){addGems(1);txt(P.x,P.y-70,'+1 gem','#5fe0ff')}save();if(bw&&D().heal){P.hp=Math.min(P.maxHp,P.hp+P.maxHp*D().heal);txt(P.x,P.y-30,'Boss slain: +'+Math.round(D().heal*100)+'% HP','#7dff9a',true)}}
+  const bw=wave%5===0;picks=bw?2:1;const wc=Math.round((10+wave*4)*(bw?3:1));addCoins(wc);txt(P.x,P.y-48,'+'+wc+' coins','#f4c64a',true);if(!bw&&(P.fortune||Math.random()<.25+.03*((S.luckLv||0)+P.luck))){addGems(1);txt(P.x,P.y-70,'+1 gem','#5fe0ff')}save();if(bw&&D().heal){P.hp=Math.min(P.maxHp,P.hp+P.maxHp*D().heal*healMul());txt(P.x,P.y-30,'Boss slain: +'+Math.round(D().heal*100)+'% HP','#7dff9a',true)}}
  if(clearT>=0){clearT-=dt;if(clearT<=0&&!pickups.length){clearT=-1;
   if(wave===FINAL&&!endless){gameOver(true);return}openUpgrade()}else if(clearT<=0)clearT=.01}}
 
@@ -803,6 +811,7 @@ function drawEnemy(e){const a=ang(e,P),fl=e.flash>0;shadow(e.x,e.y,e.r);const c=
   case 'mage':{ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(e.x,e.y-e.r*1.6);ctx.lineTo(e.x+e.r,e.y+e.r);ctx.lineTo(e.x-e.r,e.y+e.r);ctx.fill();blob(e.x,e.y,e.r*.75,fl?'#fff':'#6a2a9a');ctx.fillStyle='#ffd0ff';for(const k of[-1,1]){ctx.beginPath();ctx.arc(e.x+k*5,e.y-1,2.6,0,TAU);ctx.fill()}
    if(e.st==='cast'){ctx.strokeStyle='#e08bff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r+6+Math.sin(time*20)*3,0,TAU);ctx.stroke()}break}
  }
+ if(e.aff&&e.aff.length){ctx.font='900 10px Nunito';ctx.textAlign='center';e.aff.forEach((a,i)=>{const [L,C]=AFC[a],x=e.x+(i-(e.aff.length-1)/2)*13,y=e.y-e.r-20;ctx.fillStyle='#000a';ctx.beginPath();ctx.arc(x,y,6,0,TAU);ctx.fill();ctx.fillStyle=C;ctx.fillText(L,x,y+3.5)});ctx.textAlign='left';if(hasA(e,'armored')){ctx.strokeStyle='#9ab8d8aa';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,e.r+1,0,TAU);ctx.stroke()}}
  if(e.elite){ctx.strokeStyle='#ffcf3a';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(e.x,e.y,e.r+4+Math.sin(time*6+e.ph)*1.5,0,TAU);ctx.stroke()}
  if(e.hp<e.maxHp){ctx.fillStyle='#0008';ctx.fillRect(e.x-e.r,e.y-e.r-12,e.r*2,4);ctx.fillStyle='#ff4a3a';ctx.fillRect(e.x-e.r,e.y-e.r-12,e.r*2*Math.max(0,e.hp/e.maxHp),4)}
  if(e.burn>0){ctx.fillStyle='#ff8a2a';ctx.beginPath();ctx.arc(e.x+rnd(-e.r,e.r)*.6,e.y-e.r*.6+rnd(-4,4),2.5,0,TAU);ctx.fill()}
@@ -945,6 +954,7 @@ function renderGuide(){const inRun=!!P&&gFrom==='pause',tabs=[['run','Your run']
   h+='<h3>Enemies</h3>'+Object.entries(ET).map(([k,t])=>`<div class="gi"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="18" r="${Math.min(14,t.r*.7)}" fill="${t.col}"/></svg></span><span><b>${ENAME[k]}</b><small>${t.from<99?'From wave '+t.from+' · ':''}${EDESC[k]}</small></span></div>`).join('');
   h+='<p class="small">Enemies gain health and damage every wave. From wave 11 they grow exponentially: +5% HP and +3.5% damage compounding every wave. After wave 50 this speeds up to +10% HP and +7% damage per wave. They also get faster, and from wave 26 their bullets speed up too. The Threat number in the top bar shows the HP bonus. From wave 25, elite enemies with gold rings appear more and more often: 3× HP, 1.4× damage, faster, and they drop extra coins. Spawn points flash red just before an enemy appears.</p>'}
  else{h+=`<h3>Goal</h3><ul><li>Survive ${FINAL} waves. A boss fight comes every 5 waves. New bosses arrive up to wave 50, then they return as twin and triple fights, with the Hollow King at wave ${FINAL}.</li><li>After winning you can keep going in endless mode, with a random pair of bosses every 5 waves.</li></ul>
+  <h3>Late-game dangers (every mode)</h3><ul><li>Growth: from wave 11, enemy HP grows 5% and damage 3.5% per wave, compounding. After wave 50 this jumps to 12% HP and 8% damage per wave. Harder modes grow even faster.</li><li>From wave 31, enemies attack faster and faster: up to 2.2× on Normal and more on harder modes.</li><li>From wave 40, enemies can carry a modifier, shown as a letter above them. <b>A</b>rmored takes half damage, <b>V</b>olatile bursts into bullets on death, <b>S</b>wift moves 50% faster, <b>R</b>egen heals 3% per second, and <b>F</b>renzied attacks twice as often. From wave 70 they can carry two.</li><li>After wave 50, all your healing gets weaker: 1.4% less per wave, down to 30%.</li><li>Late waves allow up to 44 enemies on screen.</li></ul>
   <h3>Bosses later on</h3><ul><li>After wave 15, bosses gain an extra +7% HP and +3.5% damage per wave on top of normal scaling. They attack faster (up to 2.5×), move faster and fire denser bullet patterns.</li><li>From wave 20, a boss becomes Enraged after 45 seconds (1.5× attack speed) and Berserk after 90 seconds (2.2×), so finish them fast.</li><li>From wave 35, bosses become Shielded (immune) at 66% and 33% HP. Each time, they fire a huge bullet ring and summon elite guards.</li></ul>
   <h3>Difficulty</h3><ul>${DIFFS.map(d=>`<li><b style="color:${d.c}">${d.n}</b>: ${d.d}</li>`).join('')}<li>Pick it on the main menu before starting a run. A run keeps its difficulty when resumed.</li></ul>
   <h3>Controls</h3><ul><li>Move with WASD or the arrow keys, or drag anywhere on a touch screen.</li><li>You shoot automatically at the nearest enemy, even while moving, and lead moving targets.</li><li>F or the ▶▶ button in the top bar switches game speed between 1×, 1.5×, 2× and 3×. You can also set it in the pause menu, and your choice is remembered.</li><li>P or Esc pauses. In the upgrade screen, keys 1, 2 and 3 pick a card.</li></ul>
