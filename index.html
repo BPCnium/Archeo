@@ -475,7 +475,10 @@ const hpBase=n=>1+.22*(n-1)+.012*(n-1)**2,hpMul=n=>hpBase(n)*exH(n)*D().hp,dmgMu
 
 function spawnPos(minD){for(let k=0;k<30;k++){const p={x:rnd(AX0+30,AX1-30),y:rnd(AY0+30,AY1-30)};if(dist(p,P)>minD)return p}return{x:W/2,y:AY0+60}}
 function mkEnemy(type,x,y){const t=ET[type];const e={type,x,y,r:t.r,hp:t.hp*hpMul(wave),dmg:t.dmg*dmgMul(wave),sp:t.sp*(1+Math.min(.3,wave*.012))*exS(wave)*D().spd,col:t.col,t:rnd(1,2.5),st:'move',a:0,flash:0,slow:0,burn:0,burnD:0,poi:0,poiS:0,dot:0,dotT:0,bc:0,ph:Math.random()*TAU,boss:false};if(!['mini','spider','tentacle','shade'].includes(type)&&Math.random()<eliteP()){e.elite=true;e.hp*=3;e.dmg*=1.4;e.r*=1.25;e.sp*=1.15}e.maxHp=e.hp;return e}
-function mkBoss(id,x,y,scale){const b=BOSS[id];const e={type:id,boss:true,name:b.name,x,y,r:b.r,hp:b.hp*scale*D().hp,dmg:b.dmg*dmgMul(wave),sp:b.sp,col:b.col,t:1.5,st:'idle',a:0,flash:0,slow:0,burn:0,burnD:0,poi:0,poiS:0,dot:0,dotT:0,bc:0,ph:0,cyc:0,sub:0,enr:false,rage:1};e.maxHp=e.hp;return e}
+// late-game boss power: extra HP/damage compounding after wave 15, faster attack tempo, denser patterns
+const bHP=w=>w>15?1.07**(w-15):1,bDM=w=>w>15?1.035**(w-15):1,bTempo=w=>1+Math.min(1.5,Math.max(0,w-15)*.02),bDens=w=>1+Math.min(1.2,Math.max(0,w-20)*.016);
+function makeElite(e){if(e.elite)return e;e.elite=true;e.hp*=3;e.maxHp=e.hp;e.dmg*=1.4;e.r*=1.25;e.sp*=1.15;return e}
+function mkBoss(id,x,y,scale){const b=BOSS[id];const e={type:id,boss:true,name:b.name,x,y,r:b.r,hp:b.hp*scale*D().hp*bHP(wave),dmg:b.dmg*dmgMul(wave)*bDM(wave),sp:b.sp*(1+Math.min(.6,Math.max(0,wave-15)*.01)),life:0,col:b.col,t:1.5,st:'idle',a:0,flash:0,slow:0,burn:0,burnD:0,poi:0,poiS:0,dot:0,dotT:0,bc:0,ph:0,cyc:0,sub:0,enr:false,rage:1};e.maxHp=e.hp;return e}
 
 const FINAL=100,BW={5:['gore'],10:['hex'],15:['titan'],20:['sol','luna'],25:['venom'],30:['roc','warden'],35:['wyrm'],40:['sentinel'],45:['kraken'],50:['seraph'],
  55:['titan','venom'],60:['wyrm','roc'],65:['sentinel','warden'],70:['kraken','hex'],75:['sol','luna','seraph'],80:['kraken','sentinel'],85:['wyrm','venom','gore'],90:['seraph','warden','roc'],95:['titan','sentinel','wyrm'],100:['hollow']};
@@ -499,7 +502,7 @@ function txt(x,y,s,c,big){if(texts.length>90)texts.shift();texts.push({x:x+rnd(-
 function burst(x,y,c,n,sp=180,sz=3){for(let i=0;i<n;i++){if(parts.length>500)parts.shift();const a=Math.random()*TAU,v=rnd(.3,1)*sp;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.3,.7),m:.7,c,s:rnd(sz*.6,sz*1.4)})}}
 function nearest(x,y,skip,maxD=1e9){let b=null,bd=maxD;for(const e of enemies){if(e.dead||(skip&&skip.has(e)))continue;const d=Math.hypot(e.x-x,e.y-y)-e.r;if(d<bd){bd=d;b=e}}return b}
 
-function hurt(e,d,o={}){if(e.dead)return;let crit=false;if(o.crit&&Math.random()<P.crit){d*=P.critMul;crit=true}
+function hurt(e,d,o={}){if(e.dead)return;if(e.shield>0){if(!o.quiet&&Math.random()<.08)txt(e.x,e.y-e.r-4,'Immune','#cfe8ff');return}let crit=false;if(o.crit&&Math.random()<P.crit){d*=P.critMul;crit=true}
  e.hp-=d;stats.dmg+=d;e.flash=.08;if(!o.quiet)txt(e.x,e.y-e.r-4,Math.round(d),crit?'#ffd23f':o.col||'#fff',crit);
  if(e.hp<=0)kill(e)}
 function kill(e){if(e.dead)return;e.dead=true;stats.kills++;burst(e.x,e.y,e.col,e.boss?60:14,e.boss?320:180,e.boss?5:3);
@@ -531,7 +534,7 @@ function hitPlayer(d,src){if(P.inv>0||state!=='play'||P.shellOn>0)return;
  if(P.hp<=0){if(P.revive>0){P.revive--;P.hp=P.maxHp*.5;P.inv=2.5;bullets.length=0;shake=14;burst(P.x,P.y,'#ffb04a',50,320,4);txt(P.x,P.y-40,'Phoenix rises!','#ffb04a',true)}else{P.hp=0;gameOver(false)}}}
 
 function eShot(x,y,a,sp,d,r=7,c='#ff5a3d',extra){sp*=bSpd();bullets.push(Object.assign({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r,d,c,l:8},extra||{}))}
-function ring(e,n,sp,off=0,c){for(let i=0;i<n;i++)eShot(e.x,e.y,off+i/n*TAU,sp,e.dmg*.7,8,c||e.col)}
+function ring(e,n,sp,off=0,c){if(e.boss)n=Math.round(n*bDens(wave));for(let i=0;i<n;i++)eShot(e.x,e.y,off+i/n*TAU,sp,e.dmg*.7,8,c||e.col)}
 
 /* ---------- player shooting ---------- */
 function leadAng(t){const tt=dist(P,t)/P.aspd;return Math.atan2(t.y+(t.vy||0)*tt-P.y,t.x+(t.vx||0)*tt-P.x)}
@@ -545,7 +548,14 @@ function volley(a){const sz=1+.35*P.giant,d=P.dmg;const mk=(aa,off=0)=>{const px
  if(P.rear>=1)mk(a+Math.PI);if(P.rear>=2){mk(a+Math.PI-.35);mk(a+Math.PI+.35)}}
 
 /* ---------- boss AI ---------- */
-function bossAI(e,dt){const r=e.rage*(e.hp<e.maxHp*.5?1.2:1);e.t-=dt*r;const toP=ang(e,P);
+function bossAI(e,dt){e.life+=dt;
+ if(wave>=20&&e.life>45&&!e.berserk1){e.berserk1=1;txt(e.x,e.y-60,'ENRAGED','#ff5a5a',true);shake=10}
+ if(wave>=20&&e.life>90&&!e.berserk2){e.berserk2=1;txt(e.x,e.y-60,'BERSERK','#ff2a2a',true);shake=14;ring(e,30,240,0,'#ff3a3a')}
+ const tf=e.berserk2?2.2:e.berserk1?1.5:1;
+ if(wave>=35){for(const [k,th] of [['sh1',.66],['sh2',.33]])if(!e[k]&&e.hp<e.maxHp*th){e[k]=1;e.shield=3.5;bullets.length=Math.min(bullets.length,60);ring(e,40,200,Math.random(),'#ffffff');shake=12;txt(e.x,e.y-60,'SHIELDED','#cfe8ff',true);
+   const pool=['brute','mage','wraith','golem','sniper'].filter(t=>ET[t].from<=wave);for(let i=0;i<(wave>=70?4:3);i++){const q=spawnPos(150);const m=makeElite(mkEnemy(pool[Math.random()*pool.length|0]||'brute',q.x,q.y));enemies.push(m);burst(q.x,q.y,'#ffcf3a',12)}}}
+ if(e.shield>0)e.shield-=dt;
+ const r=e.rage*(e.hp<e.maxHp*.5?1.2:1)*bTempo(wave)*tf;e.t-=dt*r;const toP=ang(e,P);
  if(e.type==='gore'){
   if(e.st==='idle'||e.st==='chase'){e.st='chase';mv(e,toP,e.sp,dt);if(e.t<=0){e.st='aim';e.t=.7;e.a=toP;e.sub=e.hp<e.maxHp*.5?2:1}}
   else if(e.st==='aim'){if(e.t<=0){e.st='dash';e.t=.55}}
@@ -772,7 +782,7 @@ function blob(x,y,r,c,sq=0){ctx.save();ctx.translate(x,y);ctx.scale(1+sq,1-sq);c
 const shadeC={};function shade(c){if(shadeC[c])return shadeC[c];const n=parseInt(c.slice(1),16),f=v=>Math.round(v*.45);return shadeC[c]=`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
 
 function drawEnemy(e){const a=ang(e,P),fl=e.flash>0;shadow(e.x,e.y,e.r);const c=e.col;
- if(e.boss){drawBoss(e,a,c);if(fl){ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,TAU);ctx.fill()}return}
+ if(e.boss){if(e.berserk1){ctx.fillStyle=e.berserk2?'#ff1a1a33':'#ff5a2a22';ctx.beginPath();ctx.arc(e.x,e.y,e.r+20+Math.sin(time*14)*5,0,TAU);ctx.fill()}drawBoss(e,a,c);if(e.shield>0){ctx.strokeStyle='#cfe8ff';ctx.lineWidth=3;ctx.fillStyle='#cfe8ff22';ctx.beginPath();ctx.arc(e.x,e.y,e.r+14,0,TAU);ctx.fill();ctx.stroke()}if(fl){ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,TAU);ctx.fill()}return}
  switch(e.type){
   case 'slime':case 'splitter':case 'mini':{const sq=Math.sin(time*8+e.ph)*.08;blob(e.x,e.y,e.r,c,sq);eyes(e.x,e.y,e.r,a);if(e.type==='splitter'){ctx.strokeStyle='#7a3a0a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(e.x,e.y-e.r);ctx.lineTo(e.x+3,e.y-e.r*.3);ctx.lineTo(e.x-2,e.y+e.r*.3);ctx.stroke()}break}
   case 'spider':{ctx.strokeStyle=fl?'#fff':'#2a3a1a';ctx.lineWidth=2;for(let i=0;i<4;i++)for(const k of[-1,1]){const la=(i-1.5)*.45+Math.sin(time*20+i+e.ph)*.15;ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.x+k*Math.cos(la)*16,e.y+Math.sin(la)*14);ctx.stroke()}blob(e.x,e.y,e.r,c);eyes(e.x,e.y,e.r,a,'#a00');break}
@@ -907,7 +917,7 @@ function drawHUD(){ctx.textAlign='left';
  // pause button
  ctx.fillStyle='#0007';ctx.beginPath();ctx.roundRect(W-62,14,44,44,10);ctx.fill();ctx.fillStyle='#f3e9d6';ctx.fillRect(W-49,26,6,20);ctx.fillRect(W-37,26,6,20);
  // boss bars
- const bosses=enemies.filter(e=>e.boss);bosses.forEach((b,i)=>{const y=AY0+10+i*30;ctx.fillStyle='#fff';ctx.font='800 12px Nunito';ctx.textAlign='center';ctx.fillText(b.name+(b.enr?' · enraged':''),W/2,y+9);bar(60,y+13,W-120,10,b.hp/b.maxHp,b.col);ctx.textAlign='left'});
+ const bosses=enemies.filter(e=>e.boss);bosses.forEach((b,i)=>{const y=AY0+10+i*30;ctx.fillStyle='#fff';ctx.font='800 12px Nunito';ctx.textAlign='center';ctx.fillText(b.name+(b.shield>0?' · shielded':b.berserk2?' · BERSERK':b.berserk1||b.enr?' · enraged':''),W/2,y+9);bar(60,y+13,W-120,10,b.hp/b.maxHp,b.col);ctx.textAlign='left'});
  if(banner){const k=Math.min(1,banner.t*2,(2.6-banner.t)*4);ctx.globalAlpha=Math.max(0,k);ctx.textAlign='center';ctx.font='900 46px Cinzel';ctx.lineWidth=6;ctx.strokeStyle='#000b';ctx.strokeText(banner.txt,W/2,H*.42);ctx.fillStyle=banner.txt.includes('oss')?'#ff6a4a':'#f4c64a';ctx.fillText(banner.txt,W/2,H*.42);
   if(banner.sub){ctx.font='800 18px Nunito';ctx.lineWidth=4;ctx.strokeText(banner.sub,W/2,H*.42+34);ctx.fillStyle='#f3e9d6';ctx.fillText(banner.sub,W/2,H*.42+34)}ctx.globalAlpha=1}
  if(wave===1&&time<7&&state==='play'){ctx.textAlign='center';ctx.font='700 14px Nunito';ctx.fillStyle='#f3e9d6cc';ctx.fillText('You shoot automatically · keep moving to dodge',W/2,AY1-20)}}
@@ -935,6 +945,7 @@ function renderGuide(){const inRun=!!P&&gFrom==='pause',tabs=[['run','Your run']
   h+='<h3>Enemies</h3>'+Object.entries(ET).map(([k,t])=>`<div class="gi"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="18" r="${Math.min(14,t.r*.7)}" fill="${t.col}"/></svg></span><span><b>${ENAME[k]}</b><small>${t.from<99?'From wave '+t.from+' · ':''}${EDESC[k]}</small></span></div>`).join('');
   h+='<p class="small">Enemies gain health and damage every wave. From wave 11 they grow exponentially: +5% HP and +3.5% damage compounding every wave. After wave 50 this speeds up to +10% HP and +7% damage per wave. They also get faster, and from wave 26 their bullets speed up too. The Threat number in the top bar shows the HP bonus. From wave 25, elite enemies with gold rings appear more and more often: 3× HP, 1.4× damage, faster, and they drop extra coins. Spawn points flash red just before an enemy appears.</p>'}
  else{h+=`<h3>Goal</h3><ul><li>Survive ${FINAL} waves. A boss fight comes every 5 waves. New bosses arrive up to wave 50, then they return as twin and triple fights, with the Hollow King at wave ${FINAL}.</li><li>After winning you can keep going in endless mode, with a random pair of bosses every 5 waves.</li></ul>
+  <h3>Bosses later on</h3><ul><li>After wave 15, bosses gain an extra +7% HP and +3.5% damage per wave on top of normal scaling. They attack faster (up to 2.5×), move faster and fire denser bullet patterns.</li><li>From wave 20, a boss becomes Enraged after 45 seconds (1.5× attack speed) and Berserk after 90 seconds (2.2×), so finish them fast.</li><li>From wave 35, bosses become Shielded (immune) at 66% and 33% HP. Each time, they fire a huge bullet ring and summon elite guards.</li></ul>
   <h3>Difficulty</h3><ul>${DIFFS.map(d=>`<li><b style="color:${d.c}">${d.n}</b>: ${d.d}</li>`).join('')}<li>Pick it on the main menu before starting a run. A run keeps its difficulty when resumed.</li></ul>
   <h3>Controls</h3><ul><li>Move with WASD or the arrow keys, or drag anywhere on a touch screen.</li><li>You shoot automatically at the nearest enemy, even while moving, and lead moving targets.</li><li>F or the ▶▶ button in the top bar switches game speed between 1×, 1.5×, 2× and 3×. You can also set it in the pause menu, and your choice is remembered.</li><li>P or Esc pauses. In the upgrade screen, keys 1, 2 and 3 pick a card.</li></ul>
   <h3>Upgrades</h3><ul><li>Clearing a wave gives 1 upgrade pick. A boss wave gives 2 picks and heals 30% HP on Normal (20% on Hard, 10% on Nightmare, none on Inferno).</li><li>Rarities: Common, Rare, Epic, Legendary, Mythic. Mythics appear from wave 8.</li><li>The first pick after a boss always offers a Legendary. From wave 10, the second pick always offers a Mythic.</li></ul>

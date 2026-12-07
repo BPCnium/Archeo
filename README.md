@@ -38,6 +38,12 @@ Bosses:
 - Elite enemies (gold rings, 3× HP) appear from wave 25 on Normal.
 - The red *Threat ×N* number shows the total HP multiplier.
 
+**Late-game bosses:**
+- After wave 15, bosses gain an extra +7% HP and +3.5% damage per wave, compounding. By wave 100 that's about 315× HP and 19× damage on top of everything else.
+- They attack faster (up to 2.5×), move faster and fire up to 2.2× more bullets in their rings.
+- From wave 20: **Enraged** after 45 seconds (1.5× attack speed) and **Berserk** after 90 seconds (2.2×).
+- From wave 35: **Shielded** and immune at 66% and 33% HP. Each time, the boss fires a huge bullet ring and summons 3 elite guards (4 from wave 70).
+
 New enemies appear as the waves climb: Bombers (wave 12), Totems (18), Wraiths (26), Golems (36), Necromancers (46) and Snipers (56).
 
 After you win you can continue in endless mode, where random pairs of any of the 14 bosses appear every 5 waves.
