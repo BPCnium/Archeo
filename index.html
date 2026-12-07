@@ -81,6 +81,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 .pity{width:100%;font-size:13px;color:#d9c9ad}.pity .lvbar{margin-top:4px}
 .tab small{color:#a8977c;font-size:12px}
 .gi.lock{opacity:.6}.gi.lock b{color:#a8977c}
+#spdRow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}#spdRow button{margin:0;min-width:64px;padding:8px 12px}
 #reveal{z-index:7}#guide,#confirmAb{z-index:8}
 #gtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
 #gbody{text-align:left}#gbody h3{font:700 19px Cinzel,serif;color:#f4c64a;margin:16px 0 6px}#gbody ul{margin:6px 0;padding-left:20px;color:#d9c9ad}#gbody li{margin:4px 0}
@@ -105,6 +106,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
     <b>Move</b><span>WASD / arrow keys, or drag anywhere</span>
     <b>Shoot</b><span>Automatic: you fire at the nearest foe, even on the move</span>
     <b>Pause</b><span>P or Esc, or tap the top-right button</span>
+    <b>Speed</b><span>F or the ▶▶ button: 1×, 1.5×, 2× or 3×</span>
   </div>
   <p class="small">After every wave, choose an upgrade. A boss every 5 waves, with twin and triple boss fights later on, and the Hollow King waiting at wave 100.</p>
   <p class="wal" id="wallet"></p>
@@ -122,6 +124,8 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
   <h2>Paused</h2>
   <div id="owned"></div>
   <button id="resumeBtn">Resume</button><button class="alt" id="guideBtn2">Guide</button><br><button class="alt" id="quitBtn">Save &amp; quit</button><button class="alt" id="abandonBtn">Abandon run</button>
+  <p class="small" style="margin-top:12px">Game speed · press F or tap the ▶▶ button during play</p>
+  <div id="spdRow"></div>
   <p class="small" id="quitNote">Save &amp; quit keeps your run. You continue from the start of this wave with the HP you had when it began.</p>
 </div></div>
 
@@ -881,8 +885,10 @@ function bar(x,y,w,h,k,c,bg='#0009'){ctx.fillStyle=bg;ctx.beginPath();ctx.roundR
 function drawHUD(){ctx.textAlign='left';
  ctx.fillStyle='#f3e9d6';ctx.font='900 20px Cinzel';ctx.fillText(endless?'Wave '+wave+' · endless':'Wave '+wave+' / '+FINAL,20,30);
  bar(20,42,220,16,P.hp/P.maxHp,P.hp/P.maxHp<.3?'#ff4a3a':'#5fd45a');ctx.fillStyle='#fff';ctx.font='800 12px Nunito';ctx.fillText(Math.ceil(P.hp)+' / '+Math.round(P.maxHp),28,54);
- ctx.fillStyle='#d9c9ad';ctx.font='700 13px Nunito';ctx.fillText('Kills '+stats.kills,250,55);ctx.textAlign='right';ctx.font='800 15px Nunito';ctx.fillStyle='#f3e9d6';ctx.fillText(S.gems,W-80,32);drawGem(W-80-ctx.measureText(S.gems).width-12,27,7);ctx.fillText(S.coins.toLocaleString(),W-80,56);drawCoin(W-80-ctx.measureText(S.coins.toLocaleString()).width-12,51,6);ctx.textAlign='left';
- if(P.shield){ctx.fillStyle=P.shieldUp?'#6fb8ff':'#6fb8ff55';ctx.beginPath();ctx.arc(320,50,7,0,TAU);ctx.fill()}
+ ctx.fillStyle='#d9c9ad';ctx.font='700 13px Nunito';ctx.fillText('Kills '+stats.kills,250,55);ctx.textAlign='right';ctx.font='800 15px Nunito';ctx.fillStyle='#f3e9d6';ctx.fillText(S.gems,W-128,32);drawGem(W-128-ctx.measureText(S.gems).width-12,27,7);ctx.fillText(S.coins.toLocaleString(),W-128,56);drawCoin(W-128-ctx.measureText(S.coins.toLocaleString()).width-12,51,6);ctx.textAlign='left';
+ if(P.shield){ctx.fillStyle=P.shieldUp?'#6fb8ff':'#6fb8ff55';ctx.beginPath();ctx.arc(254,26,7,0,TAU);ctx.fill()}
+ // speed button
+ {const sp=SPEEDS[spdI],on=sp>1;ctx.fillStyle=on?'#f4c64acc':'#0007';ctx.beginPath();ctx.roundRect(W-116,14,46,44,10);ctx.fill();ctx.fillStyle=on?'#1b1206':'#f3e9d6';ctx.beginPath();for(const o of[0,9]){ctx.moveTo(W-106+o,26);ctx.lineTo(W-97+o,33);ctx.lineTo(W-106+o,40);}ctx.fill();ctx.font='800 12px Nunito';ctx.textAlign='center';ctx.fillText(sp+'×',W-93,53);ctx.textAlign='left'}
  // pause button
  ctx.fillStyle='#0007';ctx.beginPath();ctx.roundRect(W-62,14,44,44,10);ctx.fill();ctx.fillStyle='#f3e9d6';ctx.fillRect(W-49,26,6,20);ctx.fillRect(W-37,26,6,20);
  // boss bars
@@ -914,7 +920,7 @@ function renderGuide(){const inRun=!!P&&gFrom==='pause',tabs=[['run','Your run']
   h+='<h3>Enemies</h3>'+Object.entries(ET).map(([k,t])=>`<div class="gi"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="18" r="${Math.min(14,t.r*.7)}" fill="${t.col}"/></svg></span><span><b>${ENAME[k]}</b><small>${t.from<99?'From wave '+t.from+' · ':''}${EDESC[k]}</small></span></div>`).join('');
   h+='<p class="small">Enemies gain health and damage every wave. Spawn points flash red just before an enemy appears.</p>'}
  else{h+=`<h3>Goal</h3><ul><li>Survive ${FINAL} waves. A boss fight comes every 5 waves. New bosses arrive up to wave 50, then they return as twin and triple fights, with the Hollow King at wave ${FINAL}.</li><li>After winning you can keep going in endless mode, with a random pair of bosses every 5 waves.</li></ul>
-  <h3>Controls</h3><ul><li>Move with WASD or the arrow keys, or drag anywhere on a touch screen.</li><li>You shoot automatically at the nearest enemy, even while moving, and lead moving targets.</li><li>P or Esc pauses. In the upgrade screen, keys 1, 2 and 3 pick a card.</li></ul>
+  <h3>Controls</h3><ul><li>Move with WASD or the arrow keys, or drag anywhere on a touch screen.</li><li>You shoot automatically at the nearest enemy, even while moving, and lead moving targets.</li><li>F or the ▶▶ button in the top bar switches game speed between 1×, 1.5×, 2× and 3×. You can also set it in the pause menu, and your choice is remembered.</li><li>P or Esc pauses. In the upgrade screen, keys 1, 2 and 3 pick a card.</li></ul>
   <h3>Upgrades</h3><ul><li>Clearing a wave gives 1 upgrade pick. A boss wave gives 2 picks and heals 30% HP.</li><li>Rarities: Common, Rare, Epic, Legendary, Mythic. Mythics appear from wave 8.</li><li>The first pick after a boss always offers a Legendary. From wave 10, the second pick always offers a Mythic.</li></ul>
   <h3>Health</h3><ul><li>Being hit gives you a moment of safety while your archer flashes.</li><li>Enemies sometimes drop hearts that heal 15% HP. Bosses drop 3.</li></ul>
   <h3>Coins and gems</h3><ul><li>Enemies drop coins, and every cleared wave pays a coin bonus (3× on boss waves). Coins and gems fly to you when you get close, and all drops are pulled in when a wave ends.</li><li>Gems are rare: bosses drop a few, and normal waves sometimes give one.</li><li>Coins and gems stay in your wallet even if you lose the run.</li></ul>
@@ -955,18 +961,23 @@ $('abYes').onclick=()=>{clearRun();save();$('confirmAb').classList.remove('on');
 $('quitBtn').onclick=()=>{save();showBest();showResume();$('pause').classList.remove('on');state='menu';P=null;$('menu').classList.add('on')};
 
 addEventListener('keydown',e=>{keys[e.code]=true;
+ if(e.code==='KeyF'&&(state==='play'||state==='paused'))cycleSpeed();
  if((e.code==='KeyP'||e.code==='Escape')){if(state==='play')pause(true);else if(state==='paused')pause(false)}
  if(state==='upgrade'&&/^Digit[123]$/.test(e.code)){const c=$('cards')._cards[+e.code.slice(5)-1];c&&choose(c)}
  if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{save();for(const k in keys)keys[k]=false;if(state==='play')pause(true)});
 function lp(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/sc,y:(e.clientY-r.top)/sc}}
-cv.addEventListener('pointerdown',e=>{if(state!=='play')return;const p=lp(e);if(p.x>W-70&&p.y<64){pause(true);return}joy={on:true,bx:p.x,by:p.y,x:p.x,y:p.y,id:e.pointerId};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerdown',e=>{if(state!=='play')return;const p=lp(e);if(p.x>W-70&&p.y<64){pause(true);return}if(p.x>W-120&&p.x<=W-70&&p.y<64){cycleSpeed();return}joy={on:true,bx:p.x,by:p.y,x:p.x,y:p.y,id:e.pointerId};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(joy&&joy.on&&e.pointerId===joy.id){const p=lp(e);joy.x=p.x;joy.y=p.y}});
 const endJoy=e=>{if(joy&&e.pointerId===joy.id)joy=null};cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
 
+const SPEEDS=[1,1.5,2,3];let spdI=Math.max(0,SPEEDS.indexOf(S.speed||1));
+function cycleSpeed(i){spdI=i===undefined?(spdI+1)%SPEEDS.length:i;S.speed=SPEEDS[spdI];save();renderSpeedBtns();if(P&&state==='play')txt(P.x,P.y-40,'Speed '+SPEEDS[spdI]+'×','#f4c64a',true)}
+function renderSpeedBtns(){$('spdRow').innerHTML=SPEEDS.map((v,i)=>`<button class="${i===spdI?'':'alt'}" data-spd="${i}" aria-pressed="${i===spdI}">${v}×</button>`).join('')}
+$('spdRow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cycleSpeed(+b.dataset.spd)});renderSpeedBtns();
 let last=performance.now();
-function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;requestAnimationFrame(loop);try{if(state==='play')update(dt);render()}catch(err){console.error(err)}}
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;requestAnimationFrame(loop);try{const sp=SPEEDS[spdI],n=Math.ceil(sp);for(let i=0;i<n&&state==='play';i++)update(dt*sp/n);render()}catch(err){console.error(err)}}
 requestAnimationFrame(loop);
 showResume();
 window.__qf={get P(){return P},get wave(){return wave},get enemies(){return enemies},get state(){return state},start,nextWave:()=>{enemies.forEach(e=>e.dead=true);spawnQ=[]},setWave:n=>{wave=n-1;enemies=[];spawnQ=[];pending=[];nextWave()}};

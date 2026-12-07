@@ -5,6 +5,7 @@ An original wave-survival archer game, in the spirit of mobile bow-arena games. 
 - **Move:** WASD or the arrow keys, or drag anywhere on touch screens
 - **Shoot:** automatic. Your archer fires at the nearest enemy, even while moving
 - **Pause:** P or Esc, or the button in the top-right corner
+- **Speed up:** F or the ▶▶ button switches between 1×, 1.5×, 2× and 3× game speed. You can also pick it in the pause menu, and your choice is remembered.
 
 Survive 100 waves. After each wave you choose 1 of 3 upgrades from 24 kinds, such as Multishot, Ricochet, Piercing, elemental arrows, Chain Lightning, Spinning Blades, Death Nova and Guardian Ward. Enemies grow stronger every wave.
 
