@@ -42,6 +42,15 @@ Bosses:
 
 Pick a class on the main menu. Each has its own attack, its own upgrade cards and its own evolutions, on top of the shared upgrades (damage, speed, HP, elements, lightning, blades, luck, legendaries and so on). Gear that grants an arrow-only skill gives other classes +8% damage instead.
 
+Each class also has a **signature mechanic**, shown by a small meter under the hero:
+
+- **Archer, Focus:** stand still to build up to +50% attack speed.
+- **Sword Fighter, Lunge:** every 2.5 s, dashes into a nearby enemy (untouchable mid-dash) and spins for 200% damage. The sword visibly swings, and there's a shield on the back.
+- **Whip Wielder, Crack Combo:** lashes knock enemies back. Each landed lash adds +6% attack speed, and at 10 stacks the next lash is a Thunder Crack for 300% that stuns everything it hits.
+- **Wizard, Elements and Blink:** orbs cycle Fire (burn), Frost (slow and freeze) and Storm (chain lightning). When an enemy gets too close, the Wizard blinks away and leaves a frost blast behind (every 5 s). The Wizard also hovers.
+
+Every upgrade hand now includes at least one card for your class, and class cards are 2.5× as common.
+
 | Class | Attack | Own upgrades | Evolutions |
 |---|---|---|---|
 | **Archer** | Arrows at range | Multishot, Front/Diagonal/Side/Rear Arrows, Piercing, Ricochet, Bouncy Walls, Giant Arrows, Hydra Arrows, Eternal Quiver | Barrage, Arrow Wall, Peacock Fan, Railshot, Pinball Wizard, Colossus Arrows |
@@ -63,7 +72,7 @@ Pick a class on the main menu. Each has its own attack, its own upgrade cards an
 | Serpent Queen (Whip) | **World Serpent**: +3 lashes, 25% stronger lashes, and stronger poison that spreads |
 | Archmage (Wizard) | **Astral Sage**: +30% cast speed, +2 orbs, and every orb hit sets off an arcane blast |
 
-**Mythic effects:** every mythic upgrade has its own visual effect. Solar Lance charges a sun at your bow and fires a flaming spear. Void Rift opens a swirling black hole. Divine Shell adds golden wings and a pillar of light. Doom Mark puts sigils with stack counters on enemies and detonates in a pentagram. Avatar of the Hunt adds spirit wisps and arrow trails. Eternal Quiver adds orbiting ghost arrows. Excalibur adds radiant golden slashes. Serpent Queen turns the lash into a striking snake. Archmage draws a rune circle under the Wizard and gives the orbs comet trails. Picking any mythic card sets off a burst of light.
+**Mythic effects:** every mythic upgrade has its own visual effect. Solar Lance charges a sun at your bow and fires a flaming spear. Void Rift opens a swirling black hole. Divine Shell adds golden wings and a pillar of light. Doom Mark puts sigils with stack counters on enemies and detonates in a pentagram. Avatar of the Hunt adds spirit wisps and arrow trails. Eternal Quiver adds orbiting ghost arrows. Excalibur adds radiant golden slashes. Serpent Queen turns the lash into a striking snake. Archmage draws a rune circle under the Wizard and gives the orbs comet trails. Picking any mythic card sets off a burst of light. Mythics also give off glowing embers in their colour. Solar Lance leaves scorch marks and a lens flare, Doom blasts show a skull and red ground cracks, Void Rifts crackle with lightning and implode, Divine Shell adds a halo, falling feathers and god rays, Avatar of the Hunt adds glowing antlers and hoofprints, Eternal Quiver adds a second ring of arrows, Excalibur swings a giant ghost blade, Serpent Queen coils a full snake around you, and Archmage's circle gains orbiting runes.
 
 **Skill evolutions:** once you max out a skill, from wave 15 its evolved form is guaranteed to appear as a glowing card in your next pick. Evolutions never appear at random.
 
