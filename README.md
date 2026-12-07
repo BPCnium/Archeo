@@ -129,6 +129,20 @@ New enemies appear as the waves climb: Bombers (wave 12), Totems (18), Wraiths (
 
 After you win you can continue in endless mode, where random pairs of any of the 14 bosses appear every 5 waves.
 
+## Cursed Arts expansion (500 gems)
+
+Seven extra classes, unlocked together for 500 gems from the class picker on the main menu. Tap a 🔒 class to read about it and buy the pack. Each account buys it separately. They are original characters inspired by sorcery-battle anime archetypes:
+
+| Class | Attack | Signature | Own upgrades |
+|---|---|---|---|
+| **Boundless Sorcerer** | Homing Blue orbs pull enemies together; every 3rd is a Red orb that blasts them apart | **Infinity:** enemy shots slow to a crawl near you and fade. Every 8 attacks, a huge Violet Rift pierces everything for 600% | Wider Infinity, Boundless Eyes, Twin Singularity, Gravity Well, Endless Void (mythic: freezes the arena every 12 s) |
+| **Rending Monarch** | Invisible cuts on the nearest foe at any range | **Shrine:** every 14 s, a 3 s domain shreds everything in the arena | Crossed Cuts, Four Arms, Cleave, Furnace Arrow, Sanctum of Ruin (mythic) |
+| **Iron Fist** | Punches with a delayed second impact; dashes into foes | **Black Spark:** 12% chance for a 250% hit that powers up your next punches | Divergent Fist, Rush, Spark Flow, Iron Body, Soul Shatter (mythic) |
+| **Shade Summoner** | Shadow darts | **Shadow Pack:** 2 immortal shadow wolves hunt for you | Pack Bond, Shadow Fangs, Shadow Volley, Shadow Serpent, Adaptive Colossus (mythic: a colossus that grows stronger with every hit) |
+| **The Adapter** | Huge cleaver slashes. 1.8× HP | **Adaptation:** its wheel turns each time you're hit: −5% damage taken and +4% damage per turn. Kills teach it enemy types (+3% each, up to +60%) | Great Cleaver, Quick Study, Regenerate, Retaliate, Perfect Adaptation (mythic) |
+| **Jackpot Gambler** | Steel balls that bounce off foes and walls | **Jackpot:** random chance plus a meter; 7 s of +80% attack speed, +30% damage, fast healing and no dying | Hot Streak, More Balls, Fever Time, Sure Thing, Endless Fever (mythic) |
+| **Null Hunter** | Double katana strikes; dashes into foes. +35% speed, +20% dodge | **Ambush:** the first hit on each enemy deals 300% | Restless, Chain Blade, Nullifying Blade, Soulsplitter, Zero Energy (mythic) |
+
 ## Luck
 
 Luck improves crate odds, makes rare upgrade cards show up more often, and raises coin, gem and heart drop rates.
