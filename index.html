@@ -71,6 +71,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 @keyframes godglow{from{box-shadow:0 0 10px #ff4d6d44}to{box-shadow:0 0 26px #ffcf5a77}}
 .gi.mg{border-color:#ff4d6d;box-shadow:0 0 12px #ff4d6d44}
 .crate{background:#120d09;border:2px solid #6a5236;border-radius:14px;padding:12px 10px;display:grid;justify-items:center;gap:4px}
+.crate.coffer{border-color:#a82a3a;background:linear-gradient(#241016,#120d09)}.crate.reliq{grid-column:1/-1;border-color:#8a4aff;background:linear-gradient(#1a1028,#0e0a12);animation:relglow 2.6s ease-in-out infinite alternate}@keyframes relglow{from{box-shadow:0 0 10px #8a4aff33}to{box-shadow:0 0 26px #b82a5a66}}.crate.lk{opacity:.6}.crate .xn{font-size:11px;font-weight:800;color:#ff7a9a}
 .crate.royal{border-color:#c477ff;background:linear-gradient(#21122e,#120d09)}
 .crate b{font-size:17px}
 .obtn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;margin-top:6px}
@@ -350,6 +351,23 @@ const GEAR=[
  {id:'aegis',s:'armor',r:4,n:'Aegis of the Titans',d:'+100% max HP and 25% less damage taken. Start with Divine Shell.',f:P=>{P.maxHp*=2;P.armor+=.25;give('shell')}},
  {id:'ouroboros',s:'ring',r:4,n:'Ouroboros Ring',d:'Rise again twice per run. +20% crit chance and +100% crit damage.',f:P=>{P.revive+=2;P.crit+=.2;P.critMul+=1}},
  {id:'doomseal',s:'ring',r:4,n:"Doomsayer's Seal",d:'+20% damage. Start each run with Doom Mark and Death Nova.',f:P=>{P.dmg*=1.2;give('doom');give('nova')}},
+ // Cursed Arts expansion gear: only from the Cursed Coffer and Sealed Reliquary
+ {id:'cx_hook',cx:1,s:'bow',r:1,n:'Hooked Cursed Blade',d:'+18% damage and +5% crit chance.',f:P=>{P.dmg*=1.18;P.crit+=.05}},
+ {id:'cx_soul',cx:1,s:'bow',r:2,n:'Soulrend Edge',d:'+25% damage and +10% attack speed.',f:P=>{P.dmg*=1.25;P.rate*=1.1}},
+ {id:'cx_halb',cx:1,s:'bow',r:3,n:'Inverted Halberd',d:'+40% damage and +50% crit damage.',f:P=>{P.dmg*=1.4;P.critMul+=.5}},
+ {id:'cx_finger',cx:1,s:'bow',r:4,n:"Calamity's Finger",d:'+50% damage. Every 2 s, an invisible cut slices the nearest enemy for 300%.',f:P=>{P.dmg*=1.5;P.cxCut=1;P.cxT=0}},
+ {id:'cx_robe',cx:1,s:'armor',r:1,n:'Talisman Robe',d:'+20% max HP and +5% dodge.',f:P=>{P.maxHp*=1.2;P.dodge+=.05}},
+ {id:'cx_vest',cx:1,s:'armor',r:2,n:'Shrine Vestments',d:'+35% max HP and 8% less damage taken.',f:P=>{P.maxHp*=1.35;P.armor+=.08}},
+ {id:'cx_veil',cx:1,s:'armor',r:3,n:'Veilcloak',d:'+50% max HP, +12% dodge and 15% less damage taken.',f:P=>{P.maxHp*=1.5;P.dodge+=.12;P.armor+=.15}},
+ {id:'cx_barrier',cx:1,s:'armor',r:4,n:'Barrier of the Sealed',d:'+80% max HP and 20% less damage taken. A barrier blocks a hit every 7 s.',f:P=>{P.maxHp*=1.8;P.armor+=.2;P.shield=Math.max(P.shield,2)}},
+ {id:'cx_oath',cx:1,s:'ring',r:1,n:'Oathbound Ring',d:'+25% damage, but 10% less max HP.',f:P=>{P.dmg*=1.25;P.maxHp*=.9}},
+ {id:'cx_beads',cx:1,s:'ring',r:2,n:'Prayer Beads',d:'+10% crit chance and +30% crit damage.',f:P=>{P.crit+=.1;P.critMul+=.3}},
+ {id:'cx_spark',cx:1,s:'ring',r:3,n:'Ember-Spark Ring',d:'Every hit has a 10% chance to spark for 250% damage.',f:P=>{P.cxSpark=(P.cxSpark||0)+.1}},
+ {id:'cx_hands',cx:1,s:'ring',r:4,n:'Ring of a Thousand Hands',d:'+25% damage, +20% crit chance and +100% crit damage. Start each run with Doom Mark.',f:P=>{P.dmg*=1.25;P.crit+=.2;P.critMul+=1;give('doom')}},
+ {id:'cx_sandal',cx:1,s:'boots',r:1,n:'Straw Sandals',d:'+12% move speed.',f:P=>{P.speed*=1.12}},
+ {id:'cx_geta',cx:1,s:'boots',r:2,n:'Shadow-Step Geta',d:'+18% move speed and +8% dodge.',f:P=>{P.speed*=1.18;P.dodge+=.08}},
+ {id:'cx_veilb',cx:1,s:'boots',r:3,n:'Veilwalker Boots',d:'+15% move speed, +15% dodge and +10% attack speed.',f:P=>{P.speed*=1.15;P.dodge+=.15;P.rate*=1.1}},
+ {id:'cx_bound',cx:1,s:'boots',r:4,n:'Boundless Stride',d:'+30% move speed and +20% dodge. Enemy shots slow to a crawl near you, like Infinity.',f:P=>{P.speed*=1.3;P.dodge+=.2;P.cxInf=1}},
  {id:'celestial',s:'boots',r:4,n:'Celestial Striders',d:'+30% move speed and +20% dodge. Start with Time Warp.',f:P=>{P.speed*=1.3;P.dodge+=.2;give('warp')}},
 ];
 const G={};GEAR.forEach(g=>G[g.id]=g);
@@ -357,6 +375,8 @@ const CR={
  iron:{n:'Iron Crate',cost:250,gem:false,odds:[70,25,4.5,.5],pity:20,pr:2,pt:'Epic or better'},
  royal:{n:'Royal Crate',cost:15,gem:true,odds:[0,55,35,10],pity:10,pr:3,pt:'Legendary'},
  god:{n:'God Crate',cost:150,gem:true,odds:[0,0,0,65,35],pity:4,pr:4,pt:'Mythic'},
+ coffer:{x:1,n:'Cursed Coffer',cost:1500,gem:false,odds:[0,62,30,8],pity:12,pr:3,pt:'Legendary'},
+ reliq:{x:1,n:'Sealed Reliquary',cost:120,gem:true,odds:[0,0,0,68,32],pity:5,pr:4,pt:'Mythic'},
 };
 const DUP=[1,2,3,5,8];
 S.pity=Object.assign({iron:0,royal:0,god:0},S.pity||{});S.luckLv=S.luckLv||0;S.luckMax=Math.max(S.luckMax||0,S.luckLv);
@@ -364,7 +384,9 @@ if(!S.grant1){S.grant1=1;S.coins=100000;S.gems=5000;save()}
 if(!S.grant3){S.grant3=1;if(ACC.cur===''||parseInt(ACC.cur.slice(1),36)<1796608181714){S.gems+=1000;S.gift=1000}save()}
 const GICON={bow:'M14 6 C34 10 38 30 14 42 M14 6 V42 M8 24 H40 M34 18 L40 24 L34 30',armor:'M12 10 L20 6 H28 L36 10 L40 20 L34 22 V42 H14 V22 L8 20Z',ring:'M24 28 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M18 12 L24 6 L30 12 L24 18Z',boots:'M14 6 H26 V28 L40 34 V42 H12 Z M12 36 H40'};
 function gIcon(g,sz=34,lock){return `<svg viewBox="0 0 48 48" width="${sz}" height="${sz}" fill="none" stroke="${lock?'#4a3a2c':RCOL[g.r]}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${GICON[g.s]}"/></svg>`}
-function crateSVG(k,sz=70){if(k==='god')return godSVG(sz);const royal=k==='royal',b=royal?'#5a2a8a':'#7a5230',t=royal?'#ffcf5a':'#9aa3ad';
+function crateSVG(k,sz=70){if(k==='god')return godSVG(sz);
+ if(k==='coffer')return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}"><rect x="6" y="20" width="52" height="38" rx="4" fill="#2a1418"/><rect x="4" y="12" width="56" height="14" rx="4" fill="#3a1a20"/><rect x="6" y="20" width="52" height="38" rx="4" fill="none" stroke="#8a2a3a" stroke-width="3"/><rect x="4" y="12" width="56" height="14" rx="4" fill="none" stroke="#8a2a3a" stroke-width="3"/><path d="M14 14 L50 56 M50 14 L14 56" stroke="#5a1a24" stroke-width="3"/><rect x="25" y="17" width="14" height="30" rx="1" fill="#efe4c8" stroke="#b8a888"/><path d="M28 22H36M28 27H35M29 32H36M28 37H34" stroke="#b82a2a" stroke-width="2"/><circle cx="32" cy="43" r="2.5" fill="#b82a2a"/></svg>`;
+ if(k==='reliq')return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}"><circle cx="32" cy="36" r="30" fill="#8a2aff22"/><rect x="8" y="18" width="48" height="42" rx="3" fill="#0e0a12"/><path d="M4 18 L32 4 L60 18Z" fill="#1a1020" stroke="#d8b050" stroke-width="2.5" stroke-linejoin="round"/><rect x="8" y="18" width="48" height="42" rx="3" fill="none" stroke="#d8b050" stroke-width="2.5"/><path d="M8 50H56M8 28H56" stroke="#d8b050" stroke-width="1.5"/><ellipse cx="32" cy="39" rx="12" ry="7" fill="#f4ecdc"/><circle cx="32" cy="39" r="5" fill="#8a1aff"/><circle cx="32" cy="39" r="2.2" fill="#000"/><path d="M14 22 L22 26 M50 22 L42 26 M14 56 L20 52 M50 56 L44 52" stroke="#b82a2a" stroke-width="2"/><path d="M20 39H6M44 39H58" stroke="#efe4c8" stroke-width="3" stroke-dasharray="2 2"/></svg>`;const royal=k==='royal',b=royal?'#5a2a8a':'#7a5230',t=royal?'#ffcf5a':'#9aa3ad';
  return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}"><rect x="6" y="20" width="52" height="38" rx="4" fill="${b}"/><rect x="4" y="12" width="56" height="14" rx="4" fill="${royal?'#6e36a8':'#8a6038'}"/><rect x="6" y="20" width="52" height="38" rx="4" fill="none" stroke="${t}" stroke-width="3"/><rect x="4" y="12" width="56" height="14" rx="4" fill="none" stroke="${t}" stroke-width="3"/><path d="M20 12V58M44 12V58" stroke="${t}" stroke-width="4"/><rect x="27" y="22" width="10" height="12" rx="2" fill="${t}"/>${royal?'<path d="M32 2 35 8 32 11 29 8Z" fill="#5fe0ff"/>':''}</svg>`}
 function godSVG(sz){return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}"><circle cx="32" cy="36" r="30" fill="#ff4d6d22"/><path d="M32 0 34 8 32 10 30 8Z M12 6 18 12 M52 6 46 12" stroke="#ffe9a0" stroke-width="2" fill="#ffe9a0"/><rect x="6" y="20" width="52" height="38" rx="4" fill="#f3ead8"/><rect x="4" y="12" width="56" height="14" rx="4" fill="#fff8ea"/><rect x="6" y="20" width="52" height="38" rx="4" fill="none" stroke="#e0a92a" stroke-width="3"/><rect x="4" y="12" width="56" height="14" rx="4" fill="none" stroke="#e0a92a" stroke-width="3"/><path d="M20 12V58M44 12V58" stroke="#e0a92a" stroke-width="4"/><path d="M32 22 39 30 32 40 25 30Z" fill="#ff4d6d" stroke="#8a1a2a" stroke-width="1.5"/></svg>`}
 const forgeCost=lv=>Math.round(60*(lv+1)**1.6/10)*10,FMAX=20,gemForge=lv=>lv>=10,forgeGem=lv=>Math.round(12*(lv-9)**1.5);
@@ -378,12 +400,12 @@ const fmtP=v=>v>=10?Math.round(v):+v.toFixed(1);
 function rollCrate(k){const c=CR[k],odds=crateOdds(k);S.pity[k]=(S.pity[k]||0)+1;let r;
  if(S.pity[k]>=c.pity)r=c.pr;else{let x=Math.random()*100;r=0;for(;r<odds.length-1;r++){x-=odds[r];if(x<0)break}}
  if(r>=c.pr)S.pity[k]=0;
- const pool=GEAR.filter(g=>g.r===r&&!g.st),g=pool[Math.random()*pool.length|0];
+ const pool=GEAR.filter(g=>g.r===r&&!g.st&&!g.cx===!c.x),g=pool[Math.random()*pool.length|0];
  let note,isNew=false,lvAdd=0,coins=0;if(S.owned.includes(g.id)){const lv=S.lv[g.id]||0,nl=Math.max(lv,Math.min(10,lv+DUP[r])),extra=lv+DUP[r]-nl;S.lv[g.id]=nl;lvAdd=nl-lv;
   note=`Duplicate: +${lvAdd} forge level${lvAdd===1?'':'s'}`;if(extra>0){coins=extra*80;S.coins+=coins;note+=(lvAdd?' and ':'Already maxed: ')+coins+' coins'}}
  else{S.owned.push(g.id);note='New gear!';isNew=true}
  return{g,note,isNew,lvAdd,coins}}
-function canOpen(k,n){const c=CR[k];return (c.gem?S.gems:S.coins)>=c.cost*n}
+function canOpen(k,n){const c=CR[k];if(c.x&&!S.exp1)return false;return (c.gem?S.gems:S.coins)>=c.cost*n}
 function openCrate(k,n=1){const c=CR[k];if(!canOpen(k,n))return;if(c.gem)S.gems-=c.cost*n;else S.coins-=c.cost*n;
  const res=[];for(let i=0;i<n;i++)res.push(rollCrate(k));save();renderArmory();showReveal(k,res,n)}
 let revT=[],revFin=null;
@@ -417,7 +439,7 @@ let armTab='bow',armFrom='menu';
 function openArmory(from){armFrom=from;$(from).classList.remove('on');renderArmory();$('armory').classList.add('on')}
 function renderArmory(){$('armWallet').innerHTML=walletHTML();
  $('crates').innerHTML=Object.entries(CR).map(([k,c])=>{const can=(c.gem?S.gems:S.coins)>=c.cost,left=c.pity-(S.pity[k]||0);
-  return `<div class="crate ${k}">${crateSVG(k)}<b>${c.n}</b><div class="odds">${crateOdds(k).map((o,i)=>o?`<span style="color:${RCOL[i]}">${RAR[i]} ${fmtP(o)}%</span>`:'').join('')}</div>
+  const lk=c.x&&!S.exp1;return `<div class="crate ${k}${lk?' lk':''}">${crateSVG(k)}<b>${c.n}</b>${c.x?`<span class="xn">${lk?'🔒 Comes with the Cursed Arts expansion':'Cursed Arts · cursed gear only'}</span>`:''}<div class="odds">${crateOdds(k).map((o,i)=>o?`<span style="color:${RCOL[i]}">${RAR[i]} ${fmtP(o)}%</span>`:'').join('')}</div>
    <div class="pity"><span>${c.pt} guaranteed in <b>${left}</b> ${left===1?'open':'opens'}</span><div class="lvbar"><i style="width:${(S.pity[k]||0)/c.pity*100}%;background:${RCOL[c.pr]}"></i></div></div>
    <div class="obtn">${[1,10,50].map(n=>`<button data-open="${k}" data-n="${n}" ${canOpen(k,n)?'':'disabled'}>${n===1?'Open':'×'+n}<small>${(c.cost*n).toLocaleString()} ${c.gem?GEM:COIN}</small></button>`).join('')}</div></div>`}).join('');
  const ll=S.luckLv||0,lc=luckCost(ll);
@@ -427,7 +449,7 @@ function renderArmory(){$('armWallet').innerHTML=walletHTML();
  $('forge').innerHTML=`<div><b style="color:${RCOL[eq.r]}">${eq.n}</b> · forge level ${lv}/${FMAX}${lv>=10?' <small style="color:#5fe0ff">gem forging</small>':''}<br><span class="small">Forge bonus: +${pc(per*lv)}% ${stat}${max?'':` (next: +${pc(per*(lv+1))}%)`}</span><div class="lvbar"><i style="width:${Math.min(lv,10)*5}%"></i><i style="width:${Math.max(0,lv-10)*5}%;background:#5fe0ff"></i></div></div>
   <button data-forge ${max||!fp.ok?'disabled':''}>${max?'Maxed':`Forge · ${fp.c.toLocaleString()} ${fp.gem?GEM:COIN}`}</button>`;
  $('gear').innerHTML=GEAR.filter(g=>g.s===armTab).map(g=>{const own=S.owned.includes(g.id),on=S.eq[armTab]===g.id,lv=S.lv[g.id]||0;
-  const btn=on?'<button disabled>Equipped</button>':own?`<button class="alt" data-eq="${g.id}">Equip</button>`:'<span class="small">From crates</span>';
+  const btn=on?'<button disabled>Equipped</button>':own?`<button class="alt" data-eq="${g.id}">Equip</button>`:`<span class="small">${g.cx?(S.exp1?'Cursed chests':'🔒 Cursed Arts'):'From crates'}</span>`;
   return `<div class="gi${on?' eq':''}${own?'':' lock'}${g.r===4&&own?' mg':''}" style="--rc:${RCOL[g.r]}"><span class="ic">${gIcon(g,34,!own)}</span><span><b>${g.n}${lv?` <small>+${lv}</small>`:''}</b><small><span style="color:${RCOL[g.r]}">${RAR[g.r]}</span> · ${g.d}</small></span>${btn}</div>`}).join('')}
 $('armory').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.open){openCrate(b.dataset.open,+b.dataset.n||1);return}
@@ -812,7 +834,7 @@ function onHit(e,ar){let dd=ar.d;
  if(ar.el!==undefined&&!ar.missile&&!e.dead){if(ar.el===0){e.burn=Math.max(e.burn||0,2.5);e.burnD=Math.max(e.burnD||0,P.dmg*.25)}else if(ar.el===1){e.slow=2;if(!e.boss&&Math.random()<.12)e.frz=.8}else{let src=e;const hit=new Set([e]);for(let i=0;i<2;i++){const n=nearest(src.x,src.y,hit,150);if(!n)break;hit.add(n);fx.push({k:'bolt',x:src.x,y:src.y,x2:n.x,y2:n.y,l:.15,m:.15,c:'#d0c0ff'});hurt(n,dd*.5,{col:'#d0c0ff'});src=n}}}if(P.eShell&&P.shellOn>0)dd*=2;
  if(ar.orb&&P.eArch&&!e.dead){fx.push({k:'ring',x:e.x,y:e.y,r:70,l:.3,m:.3,c:'#ff8af0'});for(const o of enemies)if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<70+o.r)hurt(o,dd*.5,{col:'#ffb0f0',quiet:1})}
  if(ar.orb&&!ar.missile&&P.zFire){const R=45+P.zFire*15;fx.push({k:'ring',x:e.x,y:e.y,r:R,l:.25,m:.25,c:'#ff7a3d'});burst(e.x,e.y,'#ff8a3a',6,150);for(const o of enemies)if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<R+o.r)hurt(o,ar.d*.6,{col:'#ffb07a',quiet:1})}
- if(ar.orb&&P.zPrism&&!ar.kid&&!ar.split&&ar.vx!==undefined){ar.split=1;const h=Math.atan2(ar.vy,ar.vx);for(const k of[-.6,.6])shootArrow(e.x,e.y,h+k,ar.d*.5,.9,{orb:1,home:1,kid:1,col:'#a8f0ff',hit:new Set([e]),pierce:0,ric:0,wall:0,l:1})}dd*=xMul(e);if(P.berserk)dd*=1+(1-P.hp/P.maxHp)*.8;if(P.slayer&&e.boss)dd*=1.6;hurt(e,dd,{crit:true});
+ if(ar.orb&&P.zPrism&&!ar.kid&&!ar.split&&ar.vx!==undefined){ar.split=1;const h=Math.atan2(ar.vy,ar.vx);for(const k of[-.6,.6])shootArrow(e.x,e.y,h+k,ar.d*.5,.9,{orb:1,home:1,kid:1,col:'#a8f0ff',hit:new Set([e]),pierce:0,ric:0,wall:0,l:1})}dd*=xMul(e);if(P.cxSpark&&!e.dead&&Math.random()<P.cxSpark){dd*=2.5;spark(e.x,e.y,'#ff7a3a',8,200,.4,2);txt(e.x,e.y-e.r-20,'Spark!','#ff9a5a')}if(P.berserk)dd*=1+(1-P.hp/P.maxHp)*.8;if(P.slayer&&e.boss)dd*=1.6;hurt(e,dd,{crit:true});
  if(P.doom&&!e.dead){e.marks=(e.marks||0)+1;if(e.marks>=(P.eDoom?5:10)){e.marks=0;fx.push({k:'doom',x:e.x,y:e.y,r:e.r+46,l:.6,m:.6});fx.push({k:'skull',x:e.x,y:e.y,s:(e.r+20)/24,l:.7,m:.7});decals.push({k:'crack',x:e.x,y:e.y,r:e.r+50,seed:Math.random()*6,c:'#ff3a4a',l:2,m:2});spark(e.x,e.y,'#ff3a4a',18,280,.7,3);burst(e.x,e.y,'#ff3a4a',26,300,4);burst(e.x,e.y,'#1a0008',10,160,5);shake=Math.max(shake,5);txt(e.x,e.y-e.r-20,'DOOM','#ff3a4a',true);if(P.eDoom){for(const o of enemies)if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<120+o.r){o.marks=Math.min(4,(o.marks||0)+3);hurt(o,P.dmg*3,{col:'#ff6a7a',quiet:1})}}hurt(e,P.dmg*(P.eDoom?(e.boss?4.5:15):(e.boss?3:10)),{col:'#ff6a7a'})}}
  if(P.boom){fx.push({k:'ring',x:e.x,y:e.y,r:55,l:.25,m:.25,c:'#ff7a2a'});burst(e.x,e.y,'#ff8a3a',6,160);for(const o of enemies)if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<55+o.r)hurt(o,dd*.5,{col:'#ffb07a'})}
  if(P.fire){e.burn=P.eFire?5:3;e.burnD=P.dmg*.16*P.fire*(P.eFire?3:1)}
@@ -916,6 +938,8 @@ const XA={void:voidAtk,rend:rendAtk,fist:punch,shade:shadeAtk,adapt:(a,f)=>slash
 /* allies: shadow wolves and the colossus */
 let allies=[],fDel=[];
 function updateX(dt){const c=P.cls;
+ if(P.cxCut){P.cxT=(P.cxT||0)+dt;if(P.cxT>=2){const t=nearest(P.x,P.y);if(t){P.cxT=0;cutAt(t,rnd(0,Math.PI),3)}}}
+ if(P.cxInf&&c!=='void'){for(const b of bullets){if(b.dead||b.inf)continue;if(Math.hypot(b.x-P.x,b.y-P.y)<55+b.r){b.inf=1;b.home=0;b.vx*=.22;b.vy*=.22;b.l=Math.min(b.l,1)}}}
  if(c==='void'){const R=(55+(P.vInf||0)*20)*(P.vInfR||1);for(const b of bullets){if(b.dead)continue;if(Math.hypot(b.x-P.x,b.y-P.y)<R+b.r){if(!b.inf){b.inf=1;b.home=0;b.vx*=.22;b.vy*=.22;b.l=Math.min(b.l,P.vInf?.6:1)}if(Math.random()<.2)parts.push({x:b.x,y:b.y,vx:0,vy:0,l:.3,m:.3,c:'#9fd0ff',s:2})}}
   if(P.vDom){P.vDomT+=dt;if(P.vDomT>=12){P.vDomT=0;P.vDomFx=1.4;for(const e of enemies)if(!e.dead){if(e.boss)e.slow=3;else e.frz=2.5}mflash=Math.max(mflash,.35);txt(P.x,P.y-50,'Endless Void','#d8a0ff',true);fx.push({k:'ring',x:P.x,y:P.y,r:500,l:.8,m:.8,c:'#c06aff'})}}P.vDomFx=(P.vDomFx||0)-dt}
  else if(c==='rend'){const per=P.rShr?8:14,dur=P.rShr?4:3;if(P.domT>0){P.domT-=dt;P.domTick-=dt;while(P.domTick<=0){P.domTick+=P.rShr?.045:.09;const live=enemies.filter(e=>!e.dead&&!e.spawn);if(!live.length)break;cutAt(live[Math.random()*live.length|0],rnd(0,Math.PI),.7)}}
@@ -1652,7 +1676,7 @@ function renderGuide(){const inRun=!!P&&gFrom==='pause',tabs=[['run','Your run']
   <h3>Upgrades</h3><ul><li>Clearing a wave gives 1 upgrade pick. A boss wave gives 2 picks and heals 30% HP on Normal (20% on Hard, 10% on Nightmare, none on Inferno).</li><li>Rarities: Common, Rare, Epic, Legendary, Mythic. Mythics appear from wave 8.</li><li>The first pick after a boss always offers a Legendary. From wave 10, the second pick always offers a Mythic.</li></ul>
   <h3>Health</h3><ul><li>Being hit gives you a moment of safety while your archer flashes.</li><li>Enemies sometimes drop hearts that heal 15% HP. Bosses drop 3.</li></ul>
   <h3>Coins and gems</h3><ul><li>Enemies drop coins, and every cleared wave pays a coin bonus (3× on boss waves). Coins and gems fly to you when you get close, and all drops are pulled in when a wave ends.</li><li>Gems are rare: bosses drop a few, and normal waves sometimes give one.</li><li>Coins and gems stay in your wallet even if you lose the run.</li></ul>
-  <h3>Armory</h3><ul><li>Gear only comes from crates. Iron Crates cost ${CR.iron.cost} coins. Royal Crates cost ${CR.royal.cost} gems and have better odds. God Crates cost ${CR.god.cost} gems and hold only Legendary and Mythic gear. Mythic gear is found nowhere else. You can open 1, 10 or 50 at once.</li><li>Pity: an Iron Crate guarantees Epic or better by the ${CR.iron.pity}th open, a Royal Crate guarantees a Legendary by the ${CR.royal.pity}th, and a God Crate guarantees a Mythic by the ${CR.god.pity}th. The counter resets when you get that rarity.</li><li>Duplicates add forge levels (+1, +2, +3 or +5 by rarity). Past level 10 they turn into coins.</li><li>Equip one piece per slot. Forge the equipped piece with coins, up to level 10.</li><li>Luck (Armory level plus in-run clovers) improves crate odds, rare upgrade cards and drop rates.</li></ul>
+  <h3>Armory</h3><ul><li>Gear only comes from crates. Iron Crates cost ${CR.iron.cost} coins. Royal Crates cost ${CR.royal.cost} gems and have better odds. God Crates cost ${CR.god.cost} gems and hold only Legendary and Mythic gear. The Cursed Arts expansion adds two cursed chests with their own 16 pieces of cursed gear: the Cursed Coffer (${CR.coffer.cost.toLocaleString()} coins, Rare to Legendary) and the Sealed Reliquary (${CR.reliq.cost} gems, Legendary and Mythic). You can open 1, 10 or 50 at once.</li><li>Pity: an Iron Crate guarantees Epic or better by the ${CR.iron.pity}th open, a Royal Crate guarantees a Legendary by the ${CR.royal.pity}th, and a God Crate guarantees a Mythic by the ${CR.god.pity}th. The counter resets when you get that rarity.</li><li>Duplicates add forge levels (+1, +2, +3 or +5 by rarity). Past level 10 they turn into coins.</li><li>Equip one piece per slot. Forge the equipped piece with coins, up to level 10.</li><li>Luck (Armory level plus in-run clovers) improves crate odds, rare upgrade cards and drop rates.</li></ul>
   <h3>Saving and resuming</h3><ul><li>Your run is saved at the start of every wave. If you close the game or choose Save &amp; quit, press Resume run on the main menu to continue from the start of that wave.</li><li>A run's save is deleted when you fall, win, abandon it or start a new one.</li></ul>`}
  $('gbody').innerHTML=h}
 $('guide').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.g){gTab=b.dataset.g;renderGuide();const pn=$('guide').firstElementChild;pn.scrollTop=Math.min(pn.scrollTop,$('gtabs').offsetTop-12)}else if(b.id==='guideBack'){$('guide').classList.remove('on');$(gFrom).classList.add('on')}});

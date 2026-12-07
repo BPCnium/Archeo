@@ -168,6 +168,20 @@ It also has three new bosses, mixed in with the normal ones later on (wave 100 i
 - **The Veilwalker** (wave 10): fades out, reappears beside you, then sprays rings and spirals.
 - **Thousand-Hand Calamity** (wave 15): calls down telegraphed cutting lines across the arena. At half HP it opens a domain that rains cuts on you for 5 s.
 
+### Cursed chests
+
+The expansion also adds two chests to the Armory. They drop only a new set of 16 cursed gear pieces (4 per slot), which can't come from the normal crates. Without the expansion, they show a 🔒 and can't be opened.
+
+- **Cursed Coffer:** 1,500 coins. 62% Rare, 30% Epic, 8% Legendary, with a Legendary guaranteed within 12 opens.
+- **Sealed Reliquary:** 120 gems. 68% Legendary, 32% Mythic, with a Mythic guaranteed within 5 opens.
+
+| Slot | Rare | Epic | Legendary | Mythic |
+|---|---|---|---|---|
+| Weapon | Hooked Cursed Blade | Soulrend Edge | Inverted Halberd | **Calamity's Finger:** +50% damage, plus an invisible cut on the nearest enemy every 2 s for 300% |
+| Armor | Talisman Robe | Shrine Vestments | Veilcloak | **Barrier of the Sealed:** +80% HP, −20% damage taken, and a barrier that blocks a hit every 7 s |
+| Ring | Oathbound Ring | Prayer Beads | Ember-Spark Ring (10% chance on every hit to spark for 250%) | **Ring of a Thousand Hands:** +25% damage, +20% crit chance, +100% crit damage, and Doom Mark |
+| Boots | Straw Sandals | Shadow-Step Geta | Veilwalker Boots | **Boundless Stride:** +30% speed, +20% dodge, and an Infinity field that slows enemy shots near you |
+
 ## Luck
 
 Luck improves crate odds, makes rare upgrade cards show up more often, and raises coin, gem and heart drop rates.
