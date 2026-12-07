@@ -182,6 +182,19 @@ The expansion also adds two chests to the Armory. They drop only a new set of 16
 | Ring | Oathbound Ring | Prayer Beads | Ember-Spark Ring (10% chance on every hit to spark for 250%) | **Ring of a Thousand Hands:** +25% damage, +20% crit chance, +100% crit damage, and Doom Mark |
 | Boots | Straw Sandals | Shadow-Step Geta | Veilwalker Boots | **Boundless Stride:** +30% speed, +20% dodge, and an Infinity field that slows enemy shots near you |
 
+## Every upgrade is unique to your class
+
+The 31 shared upgrades (Attack Boost, Multishot-style orbiters, elements, defence, luck and the rest) have a different name for every class. For example, Attack Boost is *Keen Edge* for the Sword Fighter, *Heavy Hands* for the Iron Fist and *Loaded Balls* for the Jackpot Gambler. That makes 403 names in all, and none repeat.
+
+- **Wording:** descriptions speak in the class's own attack (slashes, lashes, thrusts, bullets, orbs, cuts, punches, darts, cleaves, balls or strikes) instead of arrows.
+- **Class bonus:** each shared upgrade also gives a small bonus that matches the class, applied on its first 3 levels. Bonuses depend on the upgrade's type (offence, element, summon, defence or luck). For example, offence upgrades give the Gunner +1 round per magazine and the Rending Monarch 6% longer cuts. Defence upgrades give the Adapter +1 max Adaptation turn. The bonus is shown in coloured text on the card and in the run stats.
+- **Storm upgrade:** the "ring of 12" now uses your own attack:
+  - sword beams, javelins, bullets or bouncing balls for those classes;
+  - homing orbs for the Wizard, Void and Shade classes;
+  - whip lashes all around you for the Whip Wielder;
+  - a shockwave for the Iron Fist;
+  - random cuts on enemies for the Rending Monarch.
+
 ## Luck
 
 Luck improves crate odds, makes rare upgrade cards show up more often, and raises coin, gem and heart drop rates.
