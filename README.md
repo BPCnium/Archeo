@@ -6,7 +6,7 @@ An original wave-survival archer game, in the spirit of mobile bow-arena games. 
 - **Shoot:** automatic. Your archer fires at the nearest enemy, even while moving
 - **Pause:** P or Esc, or the button in the top-right corner
 
-Survive 35 waves. After each wave you choose 1 of 3 upgrades from 24 kinds, such as Multishot, Ricochet, Piercing, elemental arrows, Chain Lightning, Spinning Blades, Death Nova and Guardian Ward. Enemies grow stronger every wave.
+Survive 100 waves. After each wave you choose 1 of 3 upgrades from 24 kinds, such as Multishot, Ricochet, Piercing, elemental arrows, Chain Lightning, Spinning Blades, Death Nova and Guardian Ward. Enemies grow stronger every wave.
 
 Bosses:
 - Wave 5: **Gorehound**, which dashes and fires bullet rings
@@ -15,9 +15,16 @@ Bosses:
 - Wave 20: **Sol & Luna**, twin bosses with meteors, fire bursts and ice beams. When one twin dies, the other becomes enraged.
 - Wave 25: **Venom Matriarch**, a spider boss that spits acid pools, fires webs that slow you, hatches spiderlings and leaps onto you
 - Wave 30: **Storm Roc & Grave Warden**, twin bosses. The Roc swoops across the arena dropping feathers, calls lightning strikes and blasts you back with wind. The Warden fires rotating bone streams and homing skulls, sends walls of bones with a gap to slip through, and raises skeleton archers.
-- Wave 35: **The Hollow King**, a three-phase final boss with orbiting blades, volleys, cross-shaped beams, teleports, shadow clones and a bullet storm
+- Wave 35: **Inferno Wyrm**, which sweeps fire breath, rains fireballs and swipes its tail
+- Wave 40: **Iron Sentinel**, which fires a grid of lasers, homing rockets and spinning turrets
+- Wave 45: **Abyssal Kraken**, which slams tentacles, makes whirlpools, sends tidal walls and summons tentacles
+- Wave 50: **Celestial Seraph**, which fires rotating holy rays, halo rings and judgement strikes, and dashes at you
+- Waves 55–95: earlier bosses return as twin and triple fights
+- Wave 100: **The Hollow King**, a three-phase final boss with orbiting blades, volleys, cross-shaped beams, teleports, shadow clones and a bullet storm
 
-After you win you can continue in endless mode, where random pairs of any of the 10 bosses appear every 5 waves.
+New enemies appear as the waves climb: Bombers (wave 12), Totems (18), Wraiths (26), Golems (36), Necromancers (46) and Snipers (56).
+
+After you win you can continue in endless mode, where random pairs of any of the 14 bosses appear every 5 waves.
 
 ## Luck
 
