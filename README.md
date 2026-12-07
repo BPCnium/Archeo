@@ -47,6 +47,8 @@ Each class also has a **signature mechanic**, shown by a small meter under the h
 - **Archer, Focus:** stand still to build up to +50% attack speed.
 - **Sword Fighter, Lunge:** every 2.5 s, dashes into a nearby enemy (untouchable mid-dash) and spins for 200% damage. The sword visibly swings, and there's a shield on the back.
 - **Whip Wielder, Crack Combo:** lashes knock enemies back. Each landed lash adds +6% attack speed, and at 10 stacks the next lash is a Thunder Crack for 300% that stuns everything it hits.
+- **Spear Lancer, Javelin:** every 4th attack hurls a piercing javelin for 250% that pins enemies in place.
+- **Gunner, Reload:** after each magazine you reload (shown by an ammo bar) and throw a grenade into the biggest group of enemies.
 - **Wizard, Elements and Blink:** orbs cycle Fire (burn), Frost (slow and freeze) and Storm (chain lightning). When an enemy gets too close, the Wizard blinks away and leaves a frost blast behind (every 5 s). The Wizard also hovers.
 
 Every upgrade hand now includes at least one card for your class, and class cards are 2.5× as common.
@@ -56,6 +58,8 @@ Every upgrade hand now includes at least one card for your class, and class card
 | **Archer** | Arrows at range | Multishot, Front/Diagonal/Side/Rear Arrows, Piercing, Ricochet, Bouncy Walls, Giant Arrows, Hydra Arrows, Eternal Quiver | Barrage, Arrow Wall, Peacock Fan, Railshot, Pinball Wizard, Colossus Arrows |
 | **Sword Fighter** | Melee arc slash. 1.5× HP, 15% less damage taken, +35% damage | Wide Arc, Longsword, Heavy Blade, Parry, Iron Will, Combo Strike, Sword Beam, Whirlwind, Blood Rage, Excalibur (mythic) | Heaven Splitter, Thousand Cuts |
 | **Whip Wielder** | A long lash that hits every foe along a line | Long Lash, Snap, Binding Lash, Thorn Whip, Twin Lash, Sweeping Lash, Lightning Whip, Whirling Chain, Serpent Queen (mythic) | Hundred Lashes, Endless Whip |
+| **Spear Lancer** | Long thrust that skewers every foe in a line and knocks them back. +25% HP, +10% crit | Long Haft, Phalanx, Keen Point, Impaler, Javelin Mastery, Twin Thrust, Trident, Whirling Spear, Dragoon Leap, Skypiercer (mythic) | Hundred Thrusts, Javelin Storm; Ascended: Heavenpiercer |
+| **Gunner** | Rapid-fire bullets from a magazine | Extended Mag, Speed Loader, AP Rounds, Explosive Rounds, Buckshot, Cluster Grenades, Sentry Turret, Minigun, Railcannon (mythic) | Buckshot Storm, Belt Feed; Ascended: Orbital Strike |
 | **Wizard** | Slow homing magic orbs. 15% less HP, +25% damage | Split Bolt, Arcane Haste, Mana Shield, Fireball, Arcane Missiles, Frost Nova, Meteor, Thunderstorm, Archmage (mythic) | Arcane Barrage, Prismatic Bolt |
 
 **Mythic evolutions (Ascended):** from wave 30, any mythic you own can Ascend. Its gold Ascended card is guaranteed to appear in your next pick, with an even bigger burst of light when you take it.
