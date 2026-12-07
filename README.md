@@ -49,6 +49,8 @@ Pick a class on the main menu. Each has its own attack, its own upgrade cards an
 | **Whip Wielder** | A long lash that hits every foe along a line | Long Lash, Snap, Binding Lash, Thorn Whip, Twin Lash, Sweeping Lash, Lightning Whip, Whirling Chain, Serpent Queen (mythic) | Hundred Lashes, Endless Whip |
 | **Wizard** | Slow homing magic orbs. 15% less HP, +25% damage | Split Bolt, Arcane Haste, Mana Shield, Fireball, Arcane Missiles, Frost Nova, Meteor, Thunderstorm, Archmage (mythic) | Arcane Barrage, Prismatic Bolt |
 
+**Mythic effects:** every mythic upgrade has its own visual effect. Solar Lance charges a sun at your bow and fires a flaming spear. Void Rift opens a swirling black hole. Divine Shell adds golden wings and a pillar of light. Doom Mark puts sigils with stack counters on enemies and detonates in a pentagram. Avatar of the Hunt adds spirit wisps and arrow trails. Eternal Quiver adds orbiting ghost arrows. Excalibur adds radiant golden slashes. Serpent Queen turns the lash into a striking snake. Archmage draws a rune circle under the Wizard and gives the orbs comet trails. Picking any mythic card sets off a burst of light.
+
 **Skill evolutions:** once you max out a skill, from wave 15 its evolved form is guaranteed to appear as a glowing card in your next pick. Evolutions never appear at random.
 
 | Skill | Evolves into |
