@@ -100,12 +100,33 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}.sgrid div{background:#120d09;border-radius:8px;padding:6px 10px;font-size:14px;color:#b9a68a}.sgrid b{display:block;color:#f3e9d6;font-size:16px}
 .gi .have{color:#7dff9a;font-weight:800}#revCrate{display:grid;place-items:center;min-height:0}
 .shake{animation:shake .95s ease-in}
+.stage{position:relative;width:240px;height:210px;margin:0 auto;cursor:pointer}
+.stage .cr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);animation:cdrop .45s cubic-bezier(.3,1.55,.5,1) both}
+.stage .cs{animation:cshake var(--sd) .45s ease-in both;filter:drop-shadow(0 0 0 transparent)}
+.stage .lid{position:absolute;left:12%;right:12%;top:8%;height:22%;border-radius:8px 8px 3px 3px;background:linear-gradient(#fff4,#fff0);opacity:0}
+.stage .rays{position:absolute;inset:-50px;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--rc) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 12%,transparent 62%);mask:radial-gradient(circle,#000 12%,transparent 62%);opacity:0;animation:rays 5s linear infinite}
+.stage .flash{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:radial-gradient(circle,#fff,var(--rc) 45%,transparent 70%);opacity:0}
+.stage .sp{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3px;border-radius:50%;background:var(--rc);box-shadow:0 0 8px var(--rc);opacity:0}
+.stage .tease{position:absolute;left:0;right:0;bottom:-6px;font-weight:800;font-size:14px;animation:tease .8s ease-in-out infinite alternate}
+.stage .cnt{position:absolute;right:30px;top:10px;margin:0;font-size:20px}
+.stage.open .cr{animation:cburst .42s ease-out forwards}.stage.open .rays{opacity:.5;transition:opacity .25s}
+.stage.open .flash{animation:flash .55s ease-out forwards}.stage.open .sp{animation:spk .75s cubic-bezier(.2,.8,.4,1) var(--d) forwards}.stage.open .tease{display:none}
+.stage.open .lid{animation:lid .5s ease-out forwards}
+@keyframes cdrop{from{transform:translate(-50%,-180%) scale(.8);opacity:0}}
+@keyframes cshake{0%{transform:none}10%{transform:rotate(-3deg)}20%{transform:rotate(3deg)}30%{transform:rotate(-5deg) scale(1.03)}40%{transform:rotate(5deg) scale(1.05)}50%{transform:rotate(-7deg) scale(1.07)}60%{transform:rotate(7deg) scale(1.1);filter:drop-shadow(0 0 8px var(--rc))}70%{transform:rotate(-9deg) scale(1.12)}80%{transform:rotate(9deg) scale(1.15);filter:drop-shadow(0 0 16px var(--rc))}90%{transform:rotate(-10deg) scale(1.18) translateY(-4px)}100%{transform:scale(1.22) translateY(-6px);filter:drop-shadow(0 0 26px var(--rc))}}
+@keyframes cburst{0%{transform:translate(-50%,-50%) scale(1.22);opacity:1}100%{transform:translate(-50%,-50%) scale(1.7);opacity:0;filter:brightness(3)}}
+@keyframes lid{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-90px) rotate(-35deg)}}
+@keyframes flash{0%{opacity:1;transform:scale(.5)}60%{opacity:.9}100%{opacity:0;transform:scale(9)}}
+@keyframes spk{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+@keyframes rays{to{transform:rotate(360deg)}}@keyframes tease{from{opacity:.55}to{opacity:1;transform:scale(1.05)}}
+.rise{animation:rise .45s cubic-bezier(.3,1.4,.5,1)}.rise .rc{animation:pop .35s ease-out both}@keyframes rise{from{transform:translateY(24px) scale(.9);opacity:0}}
+.stage.r3 .cs,.stage.r4 .cs{animation-timing-function:cubic-bezier(.5,0,.9,.6)}
 @keyframes shake{0%,100%{transform:none}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg) scale(1.05)}60%{transform:rotate(-9deg) scale(1.1)}80%{transform:rotate(9deg) scale(1.18)}}
 .glow{width:120px;height:120px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 45%,transparent),transparent 70%);animation:pop .4s ease-out}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 .rr{font-weight:800;margin:4px 0 0}
 @media (max-width:420px){#crates{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.card.r3,.card.r4,.card.r5,.card.r6,.crate.god{animation:none}.card:hover{transform:none}.shake,.glow{animation:none}}
+@media (prefers-reduced-motion:reduce){.card.r3,.card.r4,.card.r5,.card.r6,.crate.god{animation:none}.card:hover{transform:none}.shake,.glow{animation:none}.stage *,.rise,.rise .rc{animation:none!important}}
 </style>
 </head>
 <body>
@@ -128,6 +149,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
   <p class="small" style="margin:10px 0 4px">Difficulty</p>
   <div id="diffRow"></div>
   <p class="small" id="diffDesc"></p>
+  <p class="small" id="gift" style="display:none;color:#5fe0ff;font-weight:800"></p>
   <p class="wal" id="wallet"></p>
   <p class="small" id="best"></p>
   <button id="resumeRunBtn" style="display:none">Resume run</button><button id="startBtn">Start run</button><br><button class="alt" id="armBtn">Armory</button><button class="alt" id="guideBtn">Guide</button>
@@ -336,6 +358,7 @@ const CR={
 const DUP=[1,2,3,5,8];
 S.pity=Object.assign({iron:0,royal:0,god:0},S.pity||{});S.luckLv=S.luckLv||0;S.luckMax=Math.max(S.luckMax||0,S.luckLv);
 if(!S.grant1){S.grant1=1;S.coins=100000;S.gems=5000;save()}
+if(!S.grant3){S.grant3=1;if(ACC.cur===''||parseInt(ACC.cur.slice(1),36)<1796608181714){S.gems+=1000;S.gift=1000}save()}
 const GICON={bow:'M14 6 C34 10 38 30 14 42 M14 6 V42 M8 24 H40 M34 18 L40 24 L34 30',armor:'M12 10 L20 6 H28 L36 10 L40 20 L34 22 V42 H14 V22 L8 20Z',ring:'M24 28 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M18 12 L24 6 L30 12 L24 18Z',boots:'M14 6 H26 V28 L40 34 V42 H12 Z M12 36 H40'};
 function gIcon(g,sz=34,lock){return `<svg viewBox="0 0 48 48" width="${sz}" height="${sz}" fill="none" stroke="${lock?'#4a3a2c':RCOL[g.r]}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${GICON[g.s]}"/></svg>`}
 function crateSVG(k,sz=70){if(k==='god')return godSVG(sz);const royal=k==='royal',b=royal?'#5a2a8a':'#7a5230',t=royal?'#ffcf5a':'#9aa3ad';
@@ -360,9 +383,18 @@ function rollCrate(k){const c=CR[k],odds=crateOdds(k);S.pity[k]=(S.pity[k]||0)+1
 function canOpen(k,n){const c=CR[k];return (c.gem?S.gems:S.coins)>=c.cost*n}
 function openCrate(k,n=1){const c=CR[k];if(!canOpen(k,n))return;if(c.gem)S.gems-=c.cost*n;else S.coins-=c.cost*n;
  const res=[];for(let i=0;i<n;i++)res.push(rollCrate(k));save();renderArmory();showReveal(k,res,n)}
-function showReveal(k,res,n){const box=$('reveal');box.dataset.k=k;box.dataset.n=n;box.dataset.g=res[0].g.id;
- $('revCrate').innerHTML=crateSVG(k,120)+(n>1?`<p class="rr">×${n}</p>`:'');$('revCrate').className='shake';$('revItem').style.display='none';$('revBtns').style.display='none';box.classList.add('on');
- setTimeout(()=>{$('revCrate').className='';$('revCrate').innerHTML='';const c=CR[k];
+let revT=[],revFin=null;
+function showReveal(k,res,n){const box=$('reveal');box.dataset.k=k;box.dataset.n=n;box.dataset.g=res[0].g.id;revT.forEach(clearTimeout);revT=[];
+ const best=Math.max(...res.map(r=>r.g.r)),rc=RCOL[best],rm=matchMedia('(prefers-reduced-motion: reduce)').matches,sd=.85+(best>=3?.45:0)+(best>=4?.55:0);
+ const sp=Array.from({length:22},(_,i)=>{const a=i/22*Math.PI*2+Math.random()*.3,d=90+Math.random()*70;return `<i class="sp" style="--dx:${(Math.cos(a)*d)|0}px;--dy:${(Math.sin(a)*d)|0}px;--d:${(Math.random()*.12).toFixed(2)}s"></i>`}).join('');
+ $('revCrate').className='';$('revCrate').innerHTML=`<div class="stage r${best}" style="--rc:${rc};--sd:${sd}s" title="Tap to skip"><div class="rays"></div><div class="flash"></div><div class="cr"><div class="cs">${crateSVG(k,120)}</div><div class="lid"></div></div>${sp}${n>1?`<p class="rr cnt">×${n}</p>`:''}<p class="tease"></p></div>`;
+ $('revItem').style.display='none';$('revBtns').style.display='none';box.classList.add('on');let opened=false,done=false;
+ const openIt=()=>{if(opened)return;opened=true;const st=$('revCrate').querySelector('.stage');st&&st.classList.add('open')};
+ const tOpen=rm?60:400+sd*1000,tShow=tOpen+(rm?60:420);
+ if(best>=3&&!rm)revT.push(setTimeout(()=>{const t=$('revCrate').querySelector('.tease');if(t){t.textContent=best>=4?'Something legendary stirs…':'Something rare is inside…';t.style.color=rc}},400+850));
+ revT.push(setTimeout(openIt,tOpen));revT.push(setTimeout(()=>finish(),tShow));
+ $('revCrate').onclick=()=>{if(!done){revT.forEach(clearTimeout);openIt();revT.push(setTimeout(()=>finish(),rm?0:180))}};
+ const finish=()=>{if(done)return;done=true;revT.forEach(clearTimeout);revT=[];$('revCrate').onclick=null;$('revCrate').innerHTML='';const c=CR[k];
   if(n===1){const {g,note}=res[0];
    $('revItem').innerHTML=`<div class="glow" style="--rc:${RCOL[g.r]}">${gIcon(g,72)}</div><p class="rr" style="color:${RCOL[g.r]}">${RAR[g.r]} ${SLOTS.find(s=>s[0]===g.s)[1].toLowerCase()}</p><h2 style="color:${RCOL[g.r]}">${g.n}</h2><p>${g.d}</p><p class="small">${note}</p>`}
   else{const grp={};for(const r of res){const o=grp[r.g.id]||(grp[r.g.id]={g:r.g,n:0,isNew:false,lv:0,coins:0});o.n++;o.isNew=o.isNew||r.isNew;o.lv+=r.lvAdd;o.coins+=r.coins}
@@ -373,7 +405,7 @@ function showReveal(k,res,n){const box=$('reveal');box.dataset.k=k;box.dataset.n
     <div class="rgrid">${list.map(o=>`<div class="rc" style="--rc:${RCOL[o.g.r]}">${gIcon(o.g,30)}<b style="color:${RCOL[o.g.r]}">${o.g.n}${o.n>1?` ×${o.n}`:''}</b><small>${o.isNew?'<span class="new">New!</span> ':''}${o.lv?`+${o.lv} forge`:''}</small></div>`).join('')}</div>`}
   $('revItem').style.display='';const g=res[0].g;
   $('revBtns').innerHTML=`${n===1&&S.eq[g.s]!==g.id?'<button data-req>Equip</button>':''}<button class="alt" data-again ${canOpen(k,n)?'':'disabled'}>Open ${n>1?n+' more':'another'} · ${(c.cost*n).toLocaleString()} ${c.gem?GEM:COIN}</button><button class="alt" data-close>Done</button>`;
-  $('revBtns').style.display=''},matchMedia('(prefers-reduced-motion: reduce)').matches?150:(n>1?1200:950))}
+  $('revBtns').style.display='';$('revItem').className='rise';if(n>1)$('revItem').querySelectorAll('.rc').forEach((el,i)=>el.style.animationDelay=Math.min(i*45,900)+'ms')}}
 $('reveal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const box=$('reveal');
  if('req' in b.dataset){const g=G[box.dataset.g];S.eq[g.s]=g.id;armTab=g.s;save();renderArmory();b.remove()}
  else if('again' in b.dataset){openCrate(box.dataset.k,+box.dataset.n)}
@@ -1572,6 +1604,7 @@ $('acList').addEventListener('click',async e=>{const b=e.target.closest('button'
  if(d.acsave!==undefined){const a=ACC.list.find(x=>x.id===d.acsave),v=$('acRen').value.trim().slice(0,16);if(a&&v)a.n=v;saveAcc();acEdit=null;renderAcc();return}
  if(d.acdel!==undefined){if(acDel!==d.acdel){acDel=d.acdel;renderAcc();return}const id=d.acdel,k=n=>id?n+'_'+id:n;try{['qf_save','qf_run','qf_best'].forEach(n=>localStorage.removeItem(k(n)))}catch(e){}
   ACC.list=ACC.list.filter(x=>x.id!==id);acDel=null;if(id===ACC.cur)return useAcc(ACC.list[0].id,false);saveAcc();renderAcc()}});
+if(S.gift){$('gift').textContent=`🎁 ${S.gift.toLocaleString()} bonus gems were added to this account!`;$('gift').style.display='';delete S.gift;save()}
 renderAcc();if(accOf(ACC.cur).h&&unlockedId()!==ACC.cur)showLock();
 $('guideBtn').onclick=()=>openGuide('menu');$('guideBtn2').onclick=()=>openGuide('pause');
 
@@ -1635,7 +1668,7 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;requestAnimationFrame(loop);try{const sp=SPEEDS[spdI],n=Math.ceil(sp);for(let i=0;i<n&&state==='play';i++)update(dt*sp/n);render()}catch(err){console.error(err)}}
 requestAnimationFrame(loop);
 showResume();
-window.__qf={rollCards,UP,get stats(){return stats},get P(){return P},get wave(){return wave},get enemies(){return enemies},get state(){return state},start,nextWave:()=>{enemies.forEach(e=>e.dead=true);spawnQ=[]},setWave:n=>{wave=n-1;enemies=[];spawnQ=[];pending=[];nextWave()}};
+window.__qf={rollCards,UP,get stats(){return stats},get P(){return P},get wave(){return wave},get enemies(){return enemies},get counts(){return {fx:fx.length,parts:parts.length,decals:decals.length,arrows:arrows.length,bullets:bullets.length,ghosts:ghosts.length,hazards:hazards.length,allies:allies.length,enemies:enemies.length}},get state(){return state},start,nextWave:()=>{enemies.forEach(e=>e.dead=true);spawnQ=[]},setWave:n=>{wave=n-1;enemies=[];spawnQ=[];pending=[];nextWave()}};
 }
 </script>
 </body>
