@@ -182,18 +182,51 @@ The expansion also adds two chests to the Armory. They drop only a new set of 16
 | Ring | Oathbound Ring | Prayer Beads | Ember-Spark Ring (10% chance on every hit to spark for 250%) | **Ring of a Thousand Hands:** +25% damage, +20% crit chance, +100% crit damage, and Doom Mark |
 | Boots | Straw Sandals | Shadow-Step Geta | Veilwalker Boots | **Boundless Stride:** +30% speed, +20% dodge, and an Infinity field that slows enemy shots near you |
 
-## Every upgrade is unique to your class
+## Every class has its own upgrades
 
-The 31 shared upgrades (Attack Boost, Multishot-style orbiters, elements, defence, luck and the rest) have a different name for every class. For example, Attack Boost is *Keen Edge* for the Sword Fighter, *Heavy Hands* for the Iron Fist and *Loaded Balls* for the Jackpot Gambler. That makes 403 names in all, and none repeat.
+Each class has its own set of upgrade cards. No two classes share a card.
 
-- **Wording:** descriptions speak in the class's own attack (slashes, lashes, thrusts, bullets, orbs, cuts, punches, darts, cleaves, balls or strikes) instead of arrows.
-- **Class bonus:** each shared upgrade also gives a small bonus that matches the class, applied on its first 3 levels. Bonuses depend on the upgrade's type (offence, element, summon, defence or luck). For example, offence upgrades give the Gunner +1 round per magazine and the Rending Monarch 6% longer cuts. Defence upgrades give the Adapter +1 max Adaptation turn. The bonus is shown in coloured text on the card and in the run stats.
-- **Storm upgrade:** the "ring of 12" now uses your own attack:
-  - sword beams, javelins, bullets or bouncing balls for those classes;
-  - homing orbs for the Wizard, Void and Shade classes;
-  - whip lashes all around you for the Whip Wielder;
-  - a shockwave for the Iron Fist;
-  - random cuts on enemies for the Rending Monarch.
+- The 31 general upgrades (Attack Boost, Blaze Arrows, Arrow Storm and the rest) now belong to the **Archer** only.
+- Every other class gets **16 upgrades of its own** on top of its existing class cards, so you only ever see cards for the class you're playing. These 16 are:
+  - 4 basics: damage, attack speed, health and a heal;
+  - 5 rare, 4 epic, 2 legendary and 1 mythic.
+
+The new upgrades work through triggers, and each card mixes them in its own way:
+
+- on hit, on a critical hit, on a kill, when you are hit;
+- every few attacks, on a timer, at the start of a wave.
+
+Some of the effects:
+- fire, bleeding, poison, slowing, stuns and curses (a cursed foe takes more damage);
+- lightning chains and lightning strikes, blasts, meteors and beams;
+- rings of your class's own projectiles, homing shots, spins, pushes and pulls;
+- barriers, healing, short bursts of extra damage or attack speed, bonus coins, finishing off weak foes, and growing stronger every wave.
+
+Other cards give extra damage only in some situations: against bosses, or burning, wounded or full-health foes; while moving, while standing still, or while low on HP.
+
+**Sword Fighter:** Riposte (Rare), Serrated Edge (Rare), Duelist's Honour (Rare), Lion Crest (Rare), Squire's Cheer (Rare), Shield Bash (Epic), Rally (Epic), Crusader's Zeal (Epic), Sundering Blow (Epic), Judgement (Legendary), Last Stand (Legendary), Sunsteel Oath (Mythic).
+
+**Whip Wielder:** Scorpion Tail (Rare), Entangle (Rare), Tamer (Rare), Showstopper (Rare), Crowd Pleaser (Rare), Snapback (Epic), Lasso (Epic), Static Leather (Epic), Ringleader's Cut (Epic), Fire Whip (Legendary), Whirlwind Lash (Legendary), Nine Tails (Mythic).
+
+**Spear Lancer:** Impale (Rare), Finishing Thrust (Rare), Boar Hunter (Rare), Lunge Step (Rare), Barbed Head (Rare), Cavalry Charge (Epic), Hold the Line (Epic), Thunder Lance (Epic), Vigilance (Epic), Falling Star Lance (Legendary), Spear Wall (Legendary), Heaven Piercer (Mythic).
+
+**Gunner:** Incendiary Rounds (Rare), Cryo Rounds (Rare), Laser Sight (Rare), Bounty Hunter (Rare), Tactical Roll (Rare), Frag Rounds (Epic), Tesla Coil (Epic), Support Drone (Epic), Adrenaline (Epic), Airstrike (Legendary), Executioner Rounds (Legendary), Orbital Cannon (Mythic).
+
+**Wizard:** Hex (Rare), Ember Glyph (Rare), Rime Glyph (Rare), Arcane Study (Rare), Familiar (Rare), Mirror Image (Epic), Soul Siphon (Epic), Gravity Well (Epic), Arcane Burst (Epic), Ball Lightning (Legendary), Time Warp (Legendary), Starfall (Mythic).
+
+**Boundless Sorcerer:** Inward Pull (Rare), Outward Burst (Rare), Null Step (Rare), Infinite Distance (Rare), Sight Lock (Rare), Collapse (Epic), Absolute Stillness (Epic), Event Horizon (Epic), Echo Orb (Epic), Violet Void (Legendary), Untouchable (Legendary), Boundless Expanse (Mythic).
+
+**Rending Monarch:** Deep Gash (Rare), Flay (Rare), Carnage (Rare), Dread Wave (Rare), Hunger (Rare), Crown of Spite (Epic), Cleaving Net (Epic), Blood Price (Epic), Dismantle (Epic), Thousand Cuts (Legendary), Abyssal Flame (Legendary), Sovereign Malevolence (Mythic).
+
+**Iron Fist:** Dazing Blow (Rare), Counterpunch (Rare), In Your Face (Rare), Combo Meter (Rare), Grit (Rare), Ground Pound (Epic), Flow State (Epic), Bruiser (Epic), Shockwave Knuckle (Epic), Champion's Heart (Legendary), Thunder Fist (Legendary), Hundred Fists (Mythic).
+
+**Shade Summoner:** Nightshade (Rare), Ambush (Rare), Shadow Veil (Rare), Howl (Rare), Eclipse Mark (Rare), Bat Swarm (Epic), Swamp Tongue (Epic), Scatter (Epic), Venom Bloom (Epic), Shadow Tide (Legendary), Night Raptor (Legendary), Shadow Monarch (Mythic).
+
+**The Adapter:** Scar Tissue (Rare), Learned Counter (Rare), Sweeping Arc (Rare), Big Game (Rare), Stomp (Rare), Evolve (Epic), Constant Mending (Epic), Crushing Wheel (Epic), Static Hide (Epic), Eight-Fold Wheel (Legendary), Divine Strike (Legendary), Undying Form (Mythic).
+
+**Jackpot Gambler:** Loaded Dice (Rare), Double Down (Rare), Coin Shower (Rare), Wild Card (Rare), All In (Rare), Slot Spin (Epic), Lucky Break (Epic), Insurance (Epic), Roulette (Epic), Chain Reaction (Legendary), The House Always Wins (Legendary), Mega Jackpot (Mythic).
+
+**Null Hunter:** Tracker (Rare), Snare Trap (Rare), Pounce (Rare), Sixth Sense (Rare), Serrated Chain (Rare), Apex Predator (Epic), Throwing Knives (Epic), Bloodhound (Epic), Silent Ambush (Epic), Smoke Bomb (Legendary), Soul Splitter (Legendary), Body Unbound (Mythic).
 
 ## Luck
 
