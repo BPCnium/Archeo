@@ -38,6 +38,17 @@ Bosses:
 - Elite enemies (gold rings, 3× HP) appear from wave 25 on Normal.
 - The red *Threat ×N* number shows the total HP multiplier.
 
+## Classes
+
+Pick a class on the main menu. Each has its own attack, its own upgrade cards and its own evolutions, on top of the shared upgrades (damage, speed, HP, elements, lightning, blades, luck, legendaries and so on). Gear that grants an arrow-only skill gives other classes +8% damage instead.
+
+| Class | Attack | Own upgrades | Evolutions |
+|---|---|---|---|
+| **Archer** | Arrows at range | Multishot, Front/Diagonal/Side/Rear Arrows, Piercing, Ricochet, Bouncy Walls, Giant Arrows, Hydra Arrows, Eternal Quiver | Barrage, Arrow Wall, Peacock Fan, Railshot, Pinball Wizard, Colossus Arrows |
+| **Sword Fighter** | Melee arc slash. 1.5× HP, 15% less damage taken, +35% damage | Wide Arc, Longsword, Heavy Blade, Parry, Iron Will, Combo Strike, Sword Beam, Whirlwind, Blood Rage, Excalibur (mythic) | Heaven Splitter, Thousand Cuts |
+| **Whip Wielder** | A long lash that hits every foe along a line | Long Lash, Snap, Binding Lash, Thorn Whip, Twin Lash, Sweeping Lash, Lightning Whip, Whirling Chain, Serpent Queen (mythic) | Hundred Lashes, Endless Whip |
+| **Wizard** | Slow homing magic orbs. 15% less HP, +25% damage | Split Bolt, Arcane Haste, Mana Shield, Fireball, Arcane Missiles, Frost Nova, Meteor, Thunderstorm, Archmage (mythic) | Arcane Barrage, Prismatic Bolt |
+
 **Skill evolutions:** once you max out a skill, from wave 15 its evolved form is guaranteed to appear as a glowing card in your next pick. Evolutions never appear at random.
 
 | Skill | Evolves into |
