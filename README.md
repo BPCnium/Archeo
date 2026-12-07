@@ -143,6 +143,31 @@ Seven extra classes, unlocked together for 500 gems from the class picker on the
 | **Jackpot Gambler** | Steel balls that bounce off foes and walls | **Jackpot:** random chance plus a meter; 7 s of +80% attack speed, +30% damage, fast healing and no dying | Hot Streak, More Balls, Fever Time, Sure Thing, Endless Fever (mythic) |
 | **Null Hunter** | Double katana strikes; dashes into foes. +35% speed, +20% dodge | **Ambush:** the first hit on each enemy deals 300% | Restless, Chain Blade, Nullifying Blade, Soulsplitter, Zero Energy (mythic) |
 
+### Cursed Shrine map
+
+The expansion also unlocks a second map. Pick it under **Map** on the main menu. It's a dark shrine sealed in a red barrier, with a glowing summoning circle, scattered paper talismans, a faded shrine gate, cursed purple-red torches and drifting embers. Your saved run remembers which map it's on.
+
+On this map, curse spirits replace the usual monsters:
+
+| Curse | From wave | Behaviour |
+|---|---|---|
+| Fly-Head Curse | 1 | Fast, buzzing swarmer |
+| Grinning Maw | 1 | Chomping walker |
+| Many-Eyed Lump | 3 | Blinks, then fires a ring of eye shots |
+| Grudge Doll | 4 | Leaves a cursed pool when it dies |
+| Hanging Shroud | 6 | Fades out, can't be hit, reappears next to you and fires |
+| Horned Curse | 7 | Telegraphed charge |
+| Cursed Womb | 9 | Stationary; keeps birthing Fly-Head Curses |
+| Lantern Curse | 12 | Floating lantern that shoots at you |
+| Long-Neck Curse | 20 | Dashes at you with its long neck |
+| Bloated Curse | 32 | Huge tank that bursts into a ring of shots |
+| Watching Eye | 48 | Long-range sniper with a laser sight |
+
+It also has three new bosses, mixed in with the normal ones later on (wave 100 is the Hollow King together with the Thousand-Hand Calamity):
+- **Plague Mother** (wave 5): births swarms of curses and spits globs that become poison pools.
+- **The Veilwalker** (wave 10): fades out, reappears beside you, then sprays rings and spirals.
+- **Thousand-Hand Calamity** (wave 15): calls down telegraphed cutting lines across the arena. At half HP it opens a domain that rains cuts on you for 5 s.
+
 ## Luck
 
 Luck improves crate odds, makes rare upgrade cards show up more often, and raises coin, gem and heart drop rates.
