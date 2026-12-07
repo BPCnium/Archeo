@@ -160,9 +160,19 @@ Mythic gear only comes from God Crates. There are 6 pieces: Sunforged Godbow, Vo
 
 You can open 1, 10 or 50 crates at a time. When you open several, the results are grouped and sorted by rarity. The pity counter resets whenever you get that rarity or better, including by luck. A duplicate adds forge levels to the item you already own: +1 for Common, +2 for Rare, +3 for Epic and +5 for Legendary. If that would go past level 10, the extra levels are paid out as coins.
 
-There are 40 pieces of gear across the Bow, Armor, Ring and Boots slots, from starter gear to Legendaries such as Eclipse Longbow, Worldtree Bow, Dragonscale Armor, Phoenix Feather, Starfall Ring and Windwalkers. You equip one piece per slot. You can also spend coins to **forge** the equipped piece up to level 10.
+There are 40 pieces of gear across the Bow, Armor, Ring and Boots slots, from starter gear to Legendaries such as Eclipse Longbow, Worldtree Bow, Dragonscale Armor, Phoenix Feather, Starfall Ring and Windwalkers. You equip one piece per slot. You can **forge** the equipped piece in any slot (bow, armor, ring or boots) up to **level 20**. Levels 1–10 cost coins, and levels 11–20 cost gems (12 gems for level 11, rising to 405 for level 20; about 1,700 gems for all ten). Each level adds the same bonus as before, so a level-20 piece gives twice the bonus of level 10. Duplicates from crates still only fill levels up to 10.
 
 The first time the game loads in a browser, that save is set to 100,000 coins and 5,000 gems.
+
+## Accounts
+
+Several people can play on the same device, each with their own progress. Tap the **👤 name · switch** button at the top of the main menu to open Accounts. There you can:
+- create an account (up to 8)
+- switch to another account with **Play**
+- rename an account
+- delete one: tap Delete, then Sure?
+
+Each account keeps its own coins, gems, gear, forge levels, luck, class and difficulty choice, best wave and saved run. New accounts start with the same 100,000 coins and 5,000 gems. Your existing progress becomes the first account, "Player 1".
 
 ## Guide and saving
 

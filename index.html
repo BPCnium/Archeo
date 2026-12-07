@@ -59,7 +59,7 @@ button.alt{background:linear-gradient(#5a4632,#3d2f22);color:var(--ink);box-shad
 .tab.on{border-color:#f4c64a;color:#f4c64a}
 #forge{background:#120d09;border:2px solid #5a4430;border-radius:12px;padding:12px;margin-bottom:10px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
 #forge button{margin:0;font-size:15px;padding:8px 14px}
-.lvbar{height:8px;border-radius:4px;background:#2b2119;margin-top:6px;overflow:hidden}.lvbar i{display:block;height:100%;background:#f4c64a}
+.lvbar{height:8px;border-radius:4px;background:#2b2119;margin-top:6px;overflow:hidden}.lvbar{display:flex}.lvbar i{display:block;height:100%;background:#f4c64a}
 .gi{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;text-align:left;background:#251b14;border:2px solid #4a3828;border-radius:12px;padding:10px;margin:8px 0}
 .gi.eq{border-color:#6fcf5b}
 .gi .ic{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;background:#120d09}
@@ -76,6 +76,10 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 .obtn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;margin-top:6px}
 .obtn button{margin:0;font-size:14px;padding:6px 2px;min-height:52px;display:grid;justify-items:center;line-height:1.15}
 .obtn small{display:inline-flex;align-items:center;gap:2px;font-size:11px}.obtn small svg{width:12px;height:12px}
+#acctBtn{display:block;margin:0 0 6px auto;padding:6px 12px;font-size:14px;min-height:36px;box-shadow:none}
+#acList{display:grid;gap:8px;margin:10px 0}.ac{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;text-align:left;background:#120d09;border:2px solid #3d2f22;border-radius:12px;padding:8px 10px}.ac.on{border-color:#ffd36b}
+.ac b{font-size:16px}.ac small{display:block;color:#b9a98d;font-size:12px}.ac .acb{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.ac button{margin:0;padding:6px 10px;font-size:13px;min-height:34px;box-shadow:none}.ac input{font:inherit;font-size:15px;width:100%;padding:6px;border-radius:8px;border:2px solid #ffd36b;background:#0b0806;color:#fff}
+#acNew{display:flex;gap:6px}#acNew input{flex:1;font:inherit;font-size:15px;padding:8px;border-radius:10px;border:2px solid #3d2f22;background:#0b0806;color:#fff;min-width:0}#acNew button{margin:0}
 #luck{background:#0f1a0f;border:2px solid #3f7a3a;border-radius:12px;padding:10px 12px;margin:12px 0 0;text-align:left;display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center}
 #luck button{margin:0;font-size:14px;padding:8px 12px}#luck .lbtn{display:flex;gap:6px}#luck [data-luckdn]{font-size:18px;padding:6px 12px;background:#1a2a1a;color:#bfe8b8;box-shadow:none;border:2px solid #3f7a3a}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:46vh;overflow:auto;margin:10px 0;text-align:center}
@@ -106,6 +110,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 <div id="wrap"><canvas id="c" aria-label="Quiverfall game arena"></canvas></div>
 
 <div class="ov on" id="menu"><div class="panel">
+  <button class="alt" id="acctBtn" aria-label="Switch account"></button>
   <h1>Quiverfall</h1>
   <p>Hold the stone ring. Survive 100 waves and twenty boss trials.</p>
   <div class="keys">
@@ -169,6 +174,14 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
   <button id="guideBack">Back</button>
 </div></div>
 
+<div class="ov" id="accts"><div class="panel">
+  <h2>Accounts</h2>
+  <p class="small">Each account has its own coins, gems, gear, luck, best wave and saved run.</p>
+  <div id="acList"></div>
+  <div id="acNew"><input id="acName" maxlength="16" placeholder="New account name" aria-label="New account name"><button id="acAdd">Create</button></div>
+  <button id="acBack">Back</button>
+</div></div>
+
 <div class="ov" id="confirmAb"><div class="panel">
   <h2>Abandon this run?</h2>
   <p>Your upgrades and wave progress are lost. Coins and gems you collected stay in your wallet.</p>
@@ -193,13 +206,16 @@ const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
 const TAU=Math.PI*2;
-let best=0;try{best=+localStorage.getItem('qf_best')||0}catch(e){}
+// accounts: each one has its own save, run and best wave (keys get a suffix; the first account uses the original keys)
+const ACC=(()=>{let a=null;try{a=JSON.parse(localStorage.getItem('qf_accts'))}catch(e){}if(!a||!Array.isArray(a.list)||!a.list.length)a={list:[{id:'',n:'Player 1'}],cur:''};if(!a.list.some(x=>x.id===a.cur))a.cur=a.list[0].id;return a})();
+const K=k=>ACC.cur?k+'_'+ACC.cur:k;function saveAcc(){try{localStorage.setItem('qf_accts',JSON.stringify(ACC))}catch(e){}}
+let best=0;try{best=+localStorage.getItem(K('qf_best'))||0}catch(e){}
 function showBest(){$('best').textContent=best?`Best: wave ${best}`:'';$('wallet').innerHTML=walletHTML()}
 
 /* ---------- save, currency, gear ---------- */
 let S={coins:0,gems:0,owned:['oak','tunic','band','worn'],eq:{bow:'oak',armor:'tunic',ring:'band',boots:'worn'},lv:{}};
-try{const j=JSON.parse(localStorage.getItem('qf_save'));if(j&&j.eq)S=Object.assign(S,j)}catch(e){}
-function save(){try{localStorage.setItem('qf_save',JSON.stringify(S))}catch(e){}}
+try{const j=JSON.parse(localStorage.getItem(K('qf_save')));if(j&&j.eq)S=Object.assign(S,j)}catch(e){}
+let acSw=false;function save(){if(acSw)return;try{localStorage.setItem(K('qf_save'),JSON.stringify(S))}catch(e){}}
 const COIN='<svg width="20" height="20" viewBox="0 0 20 20" aria-label="coins"><circle cx="10" cy="10" r="8.5" fill="#f4c64a" stroke="#9a6a12" stroke-width="2"/><path d="M10 5v10" stroke="#9a6a12" stroke-width="2"/></svg>';
 const GEM='<svg width="20" height="20" viewBox="0 0 20 20" aria-label="gems"><path d="M10 2 18 8 10 18 2 8Z" fill="#5fe0ff" stroke="#1a6a8a" stroke-width="1.6"/><path d="M2 8h16M10 2 7 8l3 10 3-10Z" fill="none" stroke="#1a6a8a" stroke-width="1"/></svg>';
 function walletHTML(){return `<span>${COIN}${S.coins.toLocaleString()}</span><span>${GEM}${S.gems}</span>`}
@@ -271,7 +287,8 @@ function gIcon(g,sz=34,lock){return `<svg viewBox="0 0 48 48" width="${sz}" heig
 function crateSVG(k,sz=70){if(k==='god')return godSVG(sz);const royal=k==='royal',b=royal?'#5a2a8a':'#7a5230',t=royal?'#ffcf5a':'#9aa3ad';
  return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}"><rect x="6" y="20" width="52" height="38" rx="4" fill="${b}"/><rect x="4" y="12" width="56" height="14" rx="4" fill="${royal?'#6e36a8':'#8a6038'}"/><rect x="6" y="20" width="52" height="38" rx="4" fill="none" stroke="${t}" stroke-width="3"/><rect x="4" y="12" width="56" height="14" rx="4" fill="none" stroke="${t}" stroke-width="3"/><path d="M20 12V58M44 12V58" stroke="${t}" stroke-width="4"/><rect x="27" y="22" width="10" height="12" rx="2" fill="${t}"/>${royal?'<path d="M32 2 35 8 32 11 29 8Z" fill="#5fe0ff"/>':''}</svg>`}
 function godSVG(sz){return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}"><circle cx="32" cy="36" r="30" fill="#ff4d6d22"/><path d="M32 0 34 8 32 10 30 8Z M12 6 18 12 M52 6 46 12" stroke="#ffe9a0" stroke-width="2" fill="#ffe9a0"/><rect x="6" y="20" width="52" height="38" rx="4" fill="#f3ead8"/><rect x="4" y="12" width="56" height="14" rx="4" fill="#fff8ea"/><rect x="6" y="20" width="52" height="38" rx="4" fill="none" stroke="#e0a92a" stroke-width="3"/><rect x="4" y="12" width="56" height="14" rx="4" fill="none" stroke="#e0a92a" stroke-width="3"/><path d="M20 12V58M44 12V58" stroke="#e0a92a" stroke-width="4"/><path d="M32 22 39 30 32 40 25 30Z" fill="#ff4d6d" stroke="#8a1a2a" stroke-width="1.5"/></svg>`}
-const forgeCost=lv=>Math.round(60*(lv+1)**1.6/10)*10;
+const forgeCost=lv=>Math.round(60*(lv+1)**1.6/10)*10,FMAX=20,gemForge=lv=>lv>=10,forgeGem=lv=>Math.round(12*(lv-9)**1.5);
+const forgePay=lv=>gemForge(lv)?{c:forgeGem(lv),gem:1,ok:S.gems>=forgeGem(lv)}:{c:forgeCost(lv),gem:0,ok:S.coins>=forgeCost(lv)};
 function applyGear(P){for(const [k] of SLOTS){const g=G[S.eq[k]]||G[{bow:'oak',armor:'tunic',ring:'band',boots:'worn'}[k]];g.f(P);const lv=S.lv[g.id]||0,b=FORGE[k][1]*lv;
   if(k==='bow')P.dmg*=1+b;else if(k==='armor')P.maxHp*=1+b;else if(k==='ring')P.crit+=b;else P.speed*=1+b}P.hp=P.maxHp}
 const CLOVER='M24 24 C14 24 8 14 16 10 C20 8 24 12 24 16 C24 12 28 8 32 10 C40 14 34 24 24 24Z M24 24 C24 34 14 40 10 32 C8 28 12 24 16 24 M24 24 C24 34 34 40 38 32 C40 28 36 24 32 24 M24 24 L30 44';
@@ -282,7 +299,7 @@ function rollCrate(k){const c=CR[k],odds=crateOdds(k);S.pity[k]=(S.pity[k]||0)+1
  if(S.pity[k]>=c.pity)r=c.pr;else{let x=Math.random()*100;r=0;for(;r<odds.length-1;r++){x-=odds[r];if(x<0)break}}
  if(r>=c.pr)S.pity[k]=0;
  const pool=GEAR.filter(g=>g.r===r&&!g.st),g=pool[Math.random()*pool.length|0];
- let note,isNew=false,lvAdd=0,coins=0;if(S.owned.includes(g.id)){const lv=S.lv[g.id]||0,nl=Math.min(10,lv+DUP[r]),extra=lv+DUP[r]-nl;S.lv[g.id]=nl;lvAdd=nl-lv;
+ let note,isNew=false,lvAdd=0,coins=0;if(S.owned.includes(g.id)){const lv=S.lv[g.id]||0,nl=Math.max(lv,Math.min(10,lv+DUP[r])),extra=lv+DUP[r]-nl;S.lv[g.id]=nl;lvAdd=nl-lv;
   note=`Duplicate: +${lvAdd} forge level${lvAdd===1?'':'s'}`;if(extra>0){coins=extra*80;S.coins+=coins;note+=(lvAdd?' and ':'Already maxed: ')+coins+' coins'}}
  else{S.owned.push(g.id);note='New gear!';isNew=true}
  return{g,note,isNew,lvAdd,coins}}
@@ -317,9 +334,9 @@ function renderArmory(){$('armWallet').innerHTML=walletHTML();
  const ll=S.luckLv||0,lc=luckCost(ll);
  $('luck').innerHTML=`<span class="ic"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="#7dff9a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${CLOVER}"/></svg></span><div><b>Luck</b> · level ${ll}/10${S.luckMax>ll?` <small style="color:#9fbf9a">(bought ${S.luckMax})</small>`:''}<br><span class="small">Better crate odds, more Legendary and Mythic upgrade cards, and more coin and gem drops.</span><div class="lvbar"><i style="width:${ll*10}%;background:#7dff9a"></i></div></div><div class="lbtn"><button data-luckdn aria-label="Lower luck" ${ll<=0?'disabled':''}>−</button><button data-luck ${ll>=10||(ll>=S.luckMax&&S.coins<lc)?'disabled':''}>${ll>=10?'Maxed':ll<S.luckMax?'Raise · free':`Upgrade · ${lc.toLocaleString()} ${COIN}`}</button></div>`;
  $('tabs').innerHTML=SLOTS.map(([k,n])=>{const all=GEAR.filter(g=>g.s===k),own=all.filter(g=>S.owned.includes(g.id)).length;return `<button class="tab${k===armTab?' on':''}" role="tab" aria-selected="${k===armTab}" data-tab="${k}">${n} <small>${own}/${all.length}</small></button>`}).join('');
- const eq=G[S.eq[armTab]],lv=S.lv[eq.id]||0,[stat,per]=FORGE[armTab],cost=forgeCost(lv),max=lv>=10,pc=v=>+(v*100).toFixed(1);
- $('forge').innerHTML=`<div><b style="color:${RCOL[eq.r]}">${eq.n}</b> · forge level ${lv}/10<br><span class="small">Forge bonus: +${pc(per*lv)}% ${stat}${max?'':` (next: +${pc(per*(lv+1))}%)`}</span><div class="lvbar"><i style="width:${lv*10}%"></i></div></div>
-  <button data-forge ${max||S.coins<cost?'disabled':''}>${max?'Maxed':`Forge · ${cost} ${COIN}`}</button>`;
+ const eq=G[S.eq[armTab]],lv=S.lv[eq.id]||0,[stat,per]=FORGE[armTab],fp=forgePay(lv),max=lv>=FMAX,pc=v=>+(v*100).toFixed(1);
+ $('forge').innerHTML=`<div><b style="color:${RCOL[eq.r]}">${eq.n}</b> · forge level ${lv}/${FMAX}${lv>=10?' <small style="color:#5fe0ff">gem forging</small>':''}<br><span class="small">Forge bonus: +${pc(per*lv)}% ${stat}${max?'':` (next: +${pc(per*(lv+1))}%)`}</span><div class="lvbar"><i style="width:${Math.min(lv,10)*5}%"></i><i style="width:${Math.max(0,lv-10)*5}%;background:#5fe0ff"></i></div></div>
+  <button data-forge ${max||!fp.ok?'disabled':''}>${max?'Maxed':`Forge · ${fp.c.toLocaleString()} ${fp.gem?GEM:COIN}`}</button>`;
  $('gear').innerHTML=GEAR.filter(g=>g.s===armTab).map(g=>{const own=S.owned.includes(g.id),on=S.eq[armTab]===g.id,lv=S.lv[g.id]||0;
   const btn=on?'<button disabled>Equipped</button>':own?`<button class="alt" data-eq="${g.id}">Equip</button>`:'<span class="small">From crates</span>';
   return `<div class="gi${on?' eq':''}${own?'':' lock'}${g.r===4&&own?' mg':''}" style="--rc:${RCOL[g.r]}"><span class="ic">${gIcon(g,34,!own)}</span><span><b>${g.n}${lv?` <small>+${lv}</small>`:''}</b><small><span style="color:${RCOL[g.r]}">${RAR[g.r]}</span> · ${g.d}</small></span>${btn}</div>`}).join('')}
@@ -329,7 +346,7 @@ $('armory').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  if('luck' in b.dataset){const l=S.luckLv||0,c=luckCost(l);if(l<S.luckMax){S.luckLv=l+1;save();renderArmory()}else if(l<10&&S.coins>=c){S.coins-=c;S.luckLv=l+1;S.luckMax=l+1;save();renderArmory()}return}
  if(b.dataset.tab)armTab=b.dataset.tab;
  else if(b.dataset.eq)S.eq[armTab]=b.dataset.eq;
- else if('forge' in b.dataset){const id=S.eq[armTab],lv=S.lv[id]||0,c=forgeCost(lv);if(lv>=10||S.coins<c)return;S.coins-=c;S.lv[id]=lv+1}
+ else if('forge' in b.dataset){const id=S.eq[armTab],lv=S.lv[id]||0,fp=forgePay(lv);if(lv>=FMAX||!fp.ok)return;if(fp.gem)S.gems-=fp.c;else S.coins-=fp.c;S.lv[id]=lv+1}
  else if(b.id==='armBack'){$('armory').classList.remove('on');$(armFrom).classList.add('on');showBest();return}
  save();renderArmory()});
 let run={coins:0,gems:0};
@@ -1334,12 +1351,34 @@ function renderGuide(){const inRun=!!P&&gFrom==='pause',tabs=[['run','Your run']
   <h3>Saving and resuming</h3><ul><li>Your run is saved at the start of every wave. If you close the game or choose Save &amp; quit, press Resume run on the main menu to continue from the start of that wave.</li><li>A run's save is deleted when you fall, win, abandon it or start a new one.</li></ul>`}
  $('gbody').innerHTML=h}
 $('guide').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.g){gTab=b.dataset.g;renderGuide();const pn=$('guide').firstElementChild;pn.scrollTop=Math.min(pn.scrollTop,$('gtabs').offsetTop-12)}else if(b.id==='guideBack'){$('guide').classList.remove('on');$(gFrom).classList.add('on')}});
+// account screen
+let acEdit=null,acDel=null;const accName=()=>(ACC.list.find(x=>x.id===ACC.cur)||{}).n||'Player';
+function acSum(id){const k=n=>id?n+'_'+id:n;let s={},b=0,r=null;try{s=JSON.parse(localStorage.getItem(k('qf_save')))||{};b=+localStorage.getItem(k('qf_best'))||0;r=localStorage.getItem(k('qf_run'))}catch(e){}
+ return `${(s.coins||0).toLocaleString()} coins · ${s.gems||0} gems · best wave ${b||'–'}${r?' · run in progress':''}`}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
+function renderAcc(){$('acctBtn').textContent='👤 '+accName()+' · switch';
+ $('acList').innerHTML=ACC.list.map(a=>{const on=a.id===ACC.cur;
+  if(acEdit===a.id)return `<div class="ac${on?' on':''}"><input id="acRen" maxlength="16" value="${esc(a.n)}" aria-label="Account name"><div class="acb"><button data-acsave="${a.id}">Save</button></div></div>`;
+  return `<div class="ac${on?' on':''}"><div><b>${esc(a.n)}</b>${on?' <small style="display:inline;color:#ffd36b">playing</small>':''}<small>${acSum(a.id)}</small></div><div class="acb">${on?'':`<button data-acuse="${a.id}">Play</button>`}<button class="alt" data-acren="${a.id}">Rename</button>${ACC.list.length>1?`<button class="alt" data-acdel="${a.id}">${acDel===a.id?'Sure?':'Delete'}</button>`:''}</div></div>`}).join('');
+ $('acNew').style.display=ACC.list.length>=8?'none':'flex'}
+function useAcc(id,keep=true){if(keep)save();acSw=true;ACC.cur=id;saveAcc();location.reload()}
+$('acctBtn').onclick=()=>{acEdit=acDel=null;renderAcc();$('menu').classList.remove('on');$('accts').classList.add('on')};
+$('acBack').onclick=()=>{$('accts').classList.remove('on');$('menu').classList.add('on');renderAcc()};
+$('acAdd').onclick=()=>{const n=$('acName').value.trim().slice(0,16)||'Player '+(ACC.list.length+1);const id='a'+Date.now().toString(36);ACC.list.push({id,n});$('acName').value='';useAcc(id)};
+$('acName').onkeydown=e=>{if(e.key==='Enter')$('acAdd').click()};
+$('acList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.acuse!==undefined)return useAcc(d.acuse);
+ if(d.acren!==undefined){acEdit=d.acren;acDel=null;renderAcc();const i=$('acRen');i.focus();i.select();i.onkeydown=e=>{if(e.key==='Enter')$('acList').querySelector('[data-acsave]').click()};return}
+ if(d.acsave!==undefined){const a=ACC.list.find(x=>x.id===d.acsave),v=$('acRen').value.trim().slice(0,16);if(a&&v)a.n=v;saveAcc();acEdit=null;renderAcc();return}
+ if(d.acdel!==undefined){if(acDel!==d.acdel){acDel=d.acdel;renderAcc();return}const id=d.acdel,k=n=>id?n+'_'+id:n;try{['qf_save','qf_run','qf_best'].forEach(n=>localStorage.removeItem(k(n)))}catch(e){}
+  ACC.list=ACC.list.filter(x=>x.id!==id);acDel=null;if(id===ACC.cur)return useAcc(ACC.list[0].id,false);saveAcc();renderAcc()}});
+renderAcc();
 $('guideBtn').onclick=()=>openGuide('menu');$('guideBtn2').onclick=()=>openGuide('pause');
 
 /* ---------- run save / resume ---------- */
-function saveRun(){if(!P)return;try{localStorage.setItem('qf_run',JSON.stringify({P,wave,endless,run,diff:runDiff,stats:{kills:stats.kills,dmg:stats.dmg,taken:stats.taken,bosses:stats.bosses,el:performance.now()-stats.start}}))}catch(e){}}
-function loadRun(){try{return JSON.parse(localStorage.getItem('qf_run'))}catch(e){return null}}
-function clearRun(){try{localStorage.removeItem('qf_run')}catch(e){}}
+function saveRun(){if(!P||acSw)return;try{localStorage.setItem(K('qf_run'),JSON.stringify({P,wave,endless,run,diff:runDiff,stats:{kills:stats.kills,dmg:stats.dmg,taken:stats.taken,bosses:stats.bosses,el:performance.now()-stats.start}}))}catch(e){}}
+function loadRun(){try{return JSON.parse(localStorage.getItem(K('qf_run')))}catch(e){return null}}
+function clearRun(){try{localStorage.removeItem(K('qf_run'))}catch(e){}}
 function showResume(){const r=loadRun();const b=$('resumeRunBtn');if(r&&r.P){b.style.display='';b.textContent=`Resume run · wave ${r.wave}`;$('startBtn').textContent='New run';$('startBtn').className='alt'}else{b.style.display='none';$('startBtn').textContent='Start run';$('startBtn').className=''}}
 function resumeRun(){const r=loadRun();if(!r)return;runDiff=r.diff||0;reset();
  P=Object.assign(newPlayer(),r.P);P.cls=r.P.cls||'archer';P.x=W/2;P.y=AY1-140;P.inv=1;P.webT=0;P.shellOn=0;P.shootT=0;
@@ -1350,7 +1389,7 @@ $('resumeRunBtn').onclick=resumeRun;
 
 /* ---------- game flow ---------- */
 function gameOver(win){state='over';save();clearRun();$('earned').innerHTML=`This run: +${run.coins.toLocaleString()} ${COIN} +${run.gems} ${GEM}`;const secs=(performance.now()-stats.start)/1000|0;
- if(wave>best){best=wave;try{localStorage.setItem('qf_best',best)}catch(e){}}
+ if(wave>best){best=wave;try{localStorage.setItem(K('qf_best'),best)}catch(e){}}
  $('overTitle').textContent=win?'Victory!':'Fallen';
  $('overSub').textContent=win?'The Hollow King is defeated and the ring is yours.':`You fell on wave ${wave}${wave%5===0?' to the boss':''}.`;
  $('overStats').innerHTML=[['Wave',wave],['Kills',stats.kills],['Bosses slain',stats.bosses],['Damage dealt',Math.round(stats.dmg).toLocaleString()],['Upgrades',Object.values(P.lv).reduce((a,b)=>a+b,0)],['Time',`${secs/60|0}:${String(secs%60).padStart(2,'0')}`]].map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('');
