@@ -23,6 +23,8 @@ Bosses:
 - Waves 55–95: earlier bosses return as twin and triple fights
 - Wave 100: **The Hollow King**, a three-phase final boss with orbiting blades, volleys, cross-shaped beams, teleports, shadow clones and a bullet storm
 
+**After wave 50, difficulty becomes exponential:** every wave, enemies and bosses gain 6% more HP and 4% more damage on top of the previous wave, plus up to 40% extra speed. By wave 100 that's about 18× HP and 7× damage. A red *Threat ×N* number in the top bar shows the current bonus.
+
 New enemies appear as the waves climb: Bombers (wave 12), Totems (18), Wraiths (26), Golems (36), Necromancers (46) and Snipers (56).
 
 After you win you can continue in endless mode, where random pairs of any of the 14 bosses appear every 5 waves.

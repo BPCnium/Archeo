@@ -456,12 +456,14 @@ const BOSS={
  sentinel:{name:'Iron Sentinel',hp:50000,r:38,sp:30,dmg:30,col:'#8a96a8'},
  kraken:{name:'Abyssal Kraken',hp:60000,r:44,sp:40,dmg:30,col:'#2a6a7a'},
  seraph:{name:'Celestial Seraph',hp:70000,r:34,sp:80,dmg:32,col:'#ffe8a0'},
- hollow:{name:'The Hollow King',hp:400000,r:40,sp:55,dmg:28,col:'#4a3a6a'},
+ hollow:{name:'The Hollow King',hp:150000,r:40,sp:55,dmg:28,col:'#4a3a6a'},
 };
-const hpMul=n=>1+.22*(n-1)+.012*(n-1)**2, dmgMul=n=>1+.07*(n-1);
+// past wave 50, enemies grow exponentially: +6% HP, +4% damage and up to +40% speed, compounding every wave
+const EXPW=50,exH=n=>n>EXPW?1.06**(n-EXPW):1,exD=n=>n>EXPW?1.04**(n-EXPW):1,exS=n=>n>EXPW?Math.min(1.4,1.008**(n-EXPW)):1;
+const hpBase=n=>1+.22*(n-1)+.012*(n-1)**2,hpMul=n=>hpBase(n)*exH(n),dmgMul=n=>(1+.07*(n-1))*exD(n);
 
 function spawnPos(minD){for(let k=0;k<30;k++){const p={x:rnd(AX0+30,AX1-30),y:rnd(AY0+30,AY1-30)};if(dist(p,P)>minD)return p}return{x:W/2,y:AY0+60}}
-function mkEnemy(type,x,y){const t=ET[type];const e={type,x,y,r:t.r,hp:t.hp*hpMul(wave),dmg:t.dmg*dmgMul(wave),sp:t.sp*(1+Math.min(.3,wave*.012)),col:t.col,t:rnd(1,2.5),st:'move',a:0,flash:0,slow:0,burn:0,burnD:0,poi:0,poiS:0,dot:0,dotT:0,bc:0,ph:Math.random()*TAU,boss:false};e.maxHp=e.hp;return e}
+function mkEnemy(type,x,y){const t=ET[type];const e={type,x,y,r:t.r,hp:t.hp*hpMul(wave),dmg:t.dmg*dmgMul(wave),sp:t.sp*(1+Math.min(.3,wave*.012))*exS(wave),col:t.col,t:rnd(1,2.5),st:'move',a:0,flash:0,slow:0,burn:0,burnD:0,poi:0,poiS:0,dot:0,dotT:0,bc:0,ph:Math.random()*TAU,boss:false};e.maxHp=e.hp;return e}
 function mkBoss(id,x,y,scale){const b=BOSS[id];const e={type:id,boss:true,name:b.name,x,y,r:b.r,hp:b.hp*scale,dmg:b.dmg*dmgMul(wave),sp:b.sp,col:b.col,t:1.5,st:'idle',a:0,flash:0,slow:0,burn:0,burnD:0,poi:0,poiS:0,dot:0,dotT:0,bc:0,ph:0,cyc:0,sub:0,enr:false,rage:1};e.maxHp=e.hp;return e}
 
 const FINAL=100,BW={5:['gore'],10:['hex'],15:['titan'],20:['sol','luna'],25:['venom'],30:['roc','warden'],35:['wyrm'],40:['sentinel'],45:['kraken'],50:['seraph'],
@@ -473,12 +475,12 @@ function nextWave(){wave++;spawnQ=[];spawnT=.8;clearT=-1;
   let ids=wave<=FINAL?BW[wave]:null;
   if(!ids){const all=Object.keys(BOSS);ids=[];while(ids.length<2){const k=all[Math.random()*all.length|0];if(!ids.includes(k))ids.push(k)}}
   banner={t:2.6,txt:wave===FINAL?'Final boss!':ids.length>2?'Triple boss!':ids.length>1?'Twin boss!':'Boss wave',sub:ids.map(i=>BOSS[i].name).join(' & ')};
-  ids.forEach((id,i)=>pending.push({x:W*(i+1)/(ids.length+1),y:AY0+150,t:1.6,boss:id,s:Math.max(1,hpMul(wave)/hpMul(BINTRO[id]||wave))*(ids.length>2?.7:1)}));
+  ids.forEach((id,i)=>pending.push({x:W*(i+1)/(ids.length+1),y:AY0+150,t:1.6,boss:id,s:Math.max(1,hpBase(wave)/hpBase(BINTRO[id]||wave))*exH(wave)*(ids.length>2?.7:1)}));
   if(wave>=10)for(let i=0;i<Math.min(6,wave/5|0);i++)spawnQ.push(['bat','slime','archer'][i%3]);
  }else{
   let bud=8+Math.min(wave,40)*3.2+Math.max(0,wave-40)*.8;const types=Object.keys(ET).filter(k=>ET[k].from<=wave);
   while(bud>0){const k=types[Math.random()*types.length|0];spawnQ.push(k);bud-=ET[k].cost}
-  banner={t:1.8,txt:'Wave '+wave,sub:wave===4?'Watch the orange slimes: they split':wave===6?'Brutes charge in a straight line':''};
+  banner={t:wave===EXPW+1?2.6:1.8,txt:'Wave '+wave,sub:wave===EXPW+1?'Danger rising: enemies now grow stronger every wave':wave===4?'Watch the orange slimes: they split':wave===6?'Brutes charge in a straight line':''};
  }}
 
 /* ---------- combat helpers ---------- */
@@ -885,7 +887,7 @@ function bar(x,y,w,h,k,c,bg='#0009'){ctx.fillStyle=bg;ctx.beginPath();ctx.roundR
 function drawHUD(){ctx.textAlign='left';
  ctx.fillStyle='#f3e9d6';ctx.font='900 20px Cinzel';ctx.fillText(endless?'Wave '+wave+' · endless':'Wave '+wave+' / '+FINAL,20,30);
  bar(20,42,220,16,P.hp/P.maxHp,P.hp/P.maxHp<.3?'#ff4a3a':'#5fd45a');ctx.fillStyle='#fff';ctx.font='800 12px Nunito';ctx.fillText(Math.ceil(P.hp)+' / '+Math.round(P.maxHp),28,54);
- ctx.fillStyle='#d9c9ad';ctx.font='700 13px Nunito';ctx.fillText('Kills '+stats.kills,250,55);ctx.textAlign='right';ctx.font='800 15px Nunito';ctx.fillStyle='#f3e9d6';ctx.fillText(S.gems,W-128,32);drawGem(W-128-ctx.measureText(S.gems).width-12,27,7);ctx.fillText(S.coins.toLocaleString(),W-128,56);drawCoin(W-128-ctx.measureText(S.coins.toLocaleString()).width-12,51,6);ctx.textAlign='left';
+ ctx.fillStyle='#d9c9ad';ctx.font='700 13px Nunito';ctx.fillText('Kills '+stats.kills,250,55);if(wave>EXPW){ctx.fillStyle='#ff6a5a';ctx.font='800 12px Nunito';ctx.fillText('Threat ×'+exH(wave).toFixed(1),250,74)}ctx.textAlign='right';ctx.font='800 15px Nunito';ctx.fillStyle='#f3e9d6';ctx.fillText(S.gems,W-128,32);drawGem(W-128-ctx.measureText(S.gems).width-12,27,7);ctx.fillText(S.coins.toLocaleString(),W-128,56);drawCoin(W-128-ctx.measureText(S.coins.toLocaleString()).width-12,51,6);ctx.textAlign='left';
  if(P.shield){ctx.fillStyle=P.shieldUp?'#6fb8ff':'#6fb8ff55';ctx.beginPath();ctx.arc(254,26,7,0,TAU);ctx.fill()}
  // speed button
  {const sp=SPEEDS[spdI],on=sp>1;ctx.fillStyle=on?'#f4c64acc':'#0007';ctx.beginPath();ctx.roundRect(W-116,14,46,44,10);ctx.fill();ctx.fillStyle=on?'#1b1206':'#f3e9d6';ctx.beginPath();for(const o of[0,9]){ctx.moveTo(W-106+o,26);ctx.lineTo(W-97+o,33);ctx.lineTo(W-106+o,40);}ctx.fill();ctx.font='800 12px Nunito';ctx.textAlign='center';ctx.fillText(sp+'×',W-93,53);ctx.textAlign='left'}
@@ -918,7 +920,7 @@ function renderGuide(){const inRun=!!P&&gFrom==='pause',tabs=[['run','Your run']
   for(let r=4;r>=0;r--){h+=`<h3 style="color:${RC[r]}">${RN[r]}</h3>`+UP.filter(u=>u.r===r).map(u=>{const have=P&&gFrom==='pause'&&P.lv[u.id];return `<div class="gi"><span class="ic">${icon(u)}</span><span><b>${u.n}</b><small>${u.d} · ${u.m>=99?'no limit':'max '+u.m}${r===4?' · from wave 8':''}${have?` · <span class="have">you have ${u.m>1?'level '+P.lv[u.id]:'it'}</span>`:''}</small></span></div>`}).join('')}}
  else if(gTab==='foes'){h+='<h3>Bosses</h3>'+Object.entries(BOSS).map(([k,b])=>`<div class="gi"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="${b.col}"/><circle cx="12" cy="15" r="3" fill="#fff"/><circle cx="22" cy="15" r="3" fill="#fff"/></svg></span><span><b>${b.name}</b><small>First at wave ${BINTRO[k]} · ${BDESC[k][1]}</small></span></div>`).join('');
   h+='<h3>Enemies</h3>'+Object.entries(ET).map(([k,t])=>`<div class="gi"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="18" r="${Math.min(14,t.r*.7)}" fill="${t.col}"/></svg></span><span><b>${ENAME[k]}</b><small>${t.from<99?'From wave '+t.from+' · ':''}${EDESC[k]}</small></span></div>`).join('');
-  h+='<p class="small">Enemies gain health and damage every wave. Spawn points flash red just before an enemy appears.</p>'}
+  h+='<p class="small">Enemies gain health and damage every wave. After wave 50 they grow exponentially: +6% HP and +4% damage compounding every wave, plus extra speed. The Threat number in the top bar shows the bonus. Spawn points flash red just before an enemy appears.</p>'}
  else{h+=`<h3>Goal</h3><ul><li>Survive ${FINAL} waves. A boss fight comes every 5 waves. New bosses arrive up to wave 50, then they return as twin and triple fights, with the Hollow King at wave ${FINAL}.</li><li>After winning you can keep going in endless mode, with a random pair of bosses every 5 waves.</li></ul>
   <h3>Controls</h3><ul><li>Move with WASD or the arrow keys, or drag anywhere on a touch screen.</li><li>You shoot automatically at the nearest enemy, even while moving, and lead moving targets.</li><li>F or the ▶▶ button in the top bar switches game speed between 1×, 1.5×, 2× and 3×. You can also set it in the pause menu, and your choice is remembered.</li><li>P or Esc pauses. In the upgrade screen, keys 1, 2 and 3 pick a card.</li></ul>
   <h3>Upgrades</h3><ul><li>Clearing a wave gives 1 upgrade pick. A boss wave gives 2 picks and heals 30% HP.</li><li>Rarities: Common, Rare, Epic, Legendary, Mythic. Mythics appear from wave 8.</li><li>The first pick after a boss always offers a Legendary. From wave 10, the second pick always offers a Mythic.</li></ul>
