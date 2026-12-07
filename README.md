@@ -38,6 +38,13 @@ Bosses:
 - Elite enemies (gold rings, 3× HP) appear from wave 25 on Normal.
 - The red *Threat ×N* number shows the total HP multiplier.
 
+**Late-game dangers (all modes):**
+- Enemy growth per wave is steeper: from wave 11 it is +5% HP and +3.5% damage, and after wave 50 it is +12% HP and +8% damage. Each harder mode adds more on top: Inferno grows by +6.5%/+5% and then +15%/+11%.
+- From wave 31, regular enemies attack faster, up to 2.2× on Normal and more on harder modes.
+- From wave 40, enemies can spawn with modifiers. These are **Armored** (takes half damage), **Volatile** (bursts into bullets on death), **Swift** (+50% speed), **Regen** (heals 3% per second) and **Frenzied** (attacks twice as often). From wave 70 an enemy can have two.
+- After wave 50, all healing is weaker: 1.4% less per wave, down to 30%.
+- Up to 44 enemies can be on screen.
+
 **Late-game bosses:**
 - After wave 15, bosses gain an extra +7% HP and +3.5% damage per wave, compounding. By wave 100 that's about 315× HP and 19× damage on top of everything else.
 - They attack faster (up to 2.5×), move faster and fire up to 2.2× more bullets in their rings.
