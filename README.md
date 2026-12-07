@@ -58,6 +58,19 @@ Each class also has a **signature mechanic**, shown by a small meter under the h
 - **Gunner, Reload:** after each magazine you reload (shown by an ammo bar) and throw a grenade into the biggest group of enemies.
 - **Wizard, Elements and Blink:** orbs cycle Fire (burn), Frost (slow and freeze) and Storm (chain lightning). When an enemy gets too close, the Wizard blinks away and leaves a frost blast behind (every 5 s). The Wizard also hovers.
 
+Each class has its **own look and starting weapon**:
+
+| Class | Look | Starting weapon |
+|---|---|---|
+| Archer | Feathered cap, quiver and strap | Hunter's Longbow: +10% fire rate, +15% attack speed |
+| Sword Fighter | Full knight helm with a red plume, glowing eyes and a shield | Knight's Longsword: +10% damage, longer reach |
+| Whip Wielder | Red scarf and buckled belt | Iron Chain Whip: longer reach, and the chain is always out |
+| Spear Lancer | Blue cape with gold trim | Steel Pike: +30% crit damage, longer reach |
+| Gunner | Backpack, bullet bandolier and scarf | Twin Revolvers: +4 magazine size, faster reload |
+| Wizard | Flowing robe, star buttons and a white beard | Ember Staff: +10% damage, bigger orbs |
+
+**The whip chain:** the Whip Wielder's iron chain is always visible. It trails and sways behind the hero with real physics. Enemies it brushes against take 30% damage. On each attack it snaps out to full reach and hits for 45%. It turns green with Serpent Queen and gold when a Thunder Crack is ready.
+
 Every upgrade hand now includes at least one card for your class, and class cards are 2.5× as common.
 
 | Class | Attack | Own upgrades | Evolutions |
