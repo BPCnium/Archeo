@@ -62,7 +62,7 @@ Each class has its **own look and starting weapon**:
 | Gunner | Backpack, bullet bandolier and scarf | Twin Revolvers: +4 magazine size, faster reload |
 | Wizard | Flowing robe, star buttons and a white beard | Ember Staff: +10% damage, bigger orbs |
 
-**The whip chain:** the Whip Wielder's iron chain is always visible. It trails and sways behind the hero with real physics. Enemies it brushes against take 30% damage. On each attack it snaps out to full reach and hits for 45%. It turns green with Serpent Queen and gold when a Thunder Crack is ready.
+**The whip chain:** the Whip Wielder's iron chain is always visible. It trails and sways behind the hero with real physics. Enemies it brushes against take 30% damage. On each attack it snaps out to full reach and hits for 45%. It turns green with Serpent Queen and gold when a Thunder Crack is ready. **Chain Hydra** (Epic, take it up to 4 times) adds another chain each time, up to 5. Every chain sways on its own, snaps at a different nearby enemy on each attack, and does its own contact damage.
 
 Every upgrade hand now includes at least one card for your class, and class cards are 2.5× as common.
 
@@ -70,7 +70,7 @@ Every upgrade hand now includes at least one card for your class, and class card
 |---|---|---|---|
 | **Archer** | Arrows at range | Multishot, Front/Diagonal/Side/Rear Arrows, Piercing, Ricochet, Bouncy Walls, Giant Arrows, Hydra Arrows, Eternal Quiver | Barrage, Arrow Wall, Peacock Fan, Railshot, Pinball Wizard, Colossus Arrows |
 | **Sword Fighter** | Melee arc slash. 1.5× HP, 15% less damage taken, +35% damage | Wide Arc, Longsword, Heavy Blade, Parry, Iron Will, Combo Strike, Sword Beam, Whirlwind, Blood Rage, Excalibur (mythic) | Heaven Splitter, Thousand Cuts |
-| **Whip Wielder** | A long lash that hits every foe along a line | Long Lash, Snap, Binding Lash, Thorn Whip, Twin Lash, Sweeping Lash, Lightning Whip, Whirling Chain, Serpent Queen (mythic) | Hundred Lashes, Endless Whip |
+| **Whip Wielder** | A long lash that hits every foe along a line | Long Lash, Snap, Binding Lash, Thorn Whip, Twin Lash, Sweeping Lash, Lightning Whip, Whirling Chain, Chain Hydra, Serpent Queen (mythic) | Hundred Lashes, Endless Whip |
 | **Spear Lancer** | Long thrust that skewers every foe in a line and knocks them back. +25% HP, +10% crit | Long Haft, Phalanx, Keen Point, Impaler, Javelin Mastery, Twin Thrust, Trident, Whirling Spear, Dragoon Leap, Skypiercer (mythic) | Hundred Thrusts, Javelin Storm; Ascended: Heavenpiercer |
 | **Gunner** | Rapid-fire bullets from a magazine | Extended Mag, Speed Loader, AP Rounds, Explosive Rounds, Buckshot, Cluster Grenades, Sentry Turret, Minigun, Railcannon (mythic) | Buckshot Storm, Belt Feed; Ascended: Orbital Strike |
 | **Wizard** | Slow homing magic orbs. 15% less HP, +25% damage | Split Bolt, Arcane Haste, Mana Shield, Fireball, Arcane Missiles, Frost Nova, Meteor, Thunderstorm, Archmage (mythic) | Arcane Barrage, Prismatic Bolt |
@@ -171,6 +171,12 @@ Several people can play on the same device, each with their own progress. Tap th
 - switch to another account with **Play**
 - rename an account
 - delete one: tap Delete, then Sure?
+
+**Passwords:** an account can have a password. Set it when you create the account, or with **Add password** on the account you're playing. Use **Password** to change it, and save it blank to remove it.
+- A locked account asks for its password when the game opens and when someone switches to it.
+- Its coins and gems are hidden in the list, and other people can't rename or delete it.
+- Once unlocked, it stays unlocked until the tab is closed.
+- Passwords are stored only as a salted hash in this browser. They keep other players out of your account, but they aren't real security: anyone with browser developer tools could get around them, so don't reuse an important password.
 
 Each account keeps its own coins, gems, gear, forge levels, luck, class and difficulty choice, best wave and saved run. New accounts start with the same 100,000 coins and 5,000 gems. Your existing progress becomes the first account, "Player 1".
 

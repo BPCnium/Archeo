@@ -79,7 +79,8 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 #acctBtn{display:block;margin:0 0 6px auto;padding:6px 12px;font-size:14px;min-height:36px;box-shadow:none}
 #acList{display:grid;gap:8px;margin:10px 0}.ac{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;text-align:left;background:#120d09;border:2px solid #3d2f22;border-radius:12px;padding:8px 10px}.ac.on{border-color:#ffd36b}
 .ac b{font-size:16px}.ac small{display:block;color:#b9a98d;font-size:12px}.ac .acb{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.ac button{margin:0;padding:6px 10px;font-size:13px;min-height:34px;box-shadow:none}.ac input{font:inherit;font-size:15px;width:100%;padding:6px;border-radius:8px;border:2px solid #ffd36b;background:#0b0806;color:#fff}
-#acNew{display:flex;gap:6px}#acNew input{flex:1;font:inherit;font-size:15px;padding:8px;border-radius:10px;border:2px solid #3d2f22;background:#0b0806;color:#fff;min-width:0}#acNew button{margin:0}
+#lkPw{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid #3d2f22;background:#0b0806;color:#fff;margin:8px 0 2px}.ac .err{color:#ff7a6a}
+#acNew{display:flex;flex-wrap:wrap;gap:6px}#acNew input{flex:1 1 140px;font:inherit;font-size:15px;padding:8px;border-radius:10px;border:2px solid #3d2f22;background:#0b0806;color:#fff;min-width:0}#acNew button{margin:0}
 #luck{background:#0f1a0f;border:2px solid #3f7a3a;border-radius:12px;padding:10px 12px;margin:12px 0 0;text-align:left;display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center}
 #luck button{margin:0;font-size:14px;padding:8px 12px}#luck .lbtn{display:flex;gap:6px}#luck [data-luckdn]{font-size:18px;padding:6px 12px;background:#1a2a1a;color:#bfe8b8;box-shadow:none;border:2px solid #3f7a3a}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:46vh;overflow:auto;margin:10px 0;text-align:center}
@@ -178,8 +179,16 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
   <h2>Accounts</h2>
   <p class="small">Each account has its own coins, gems, gear, luck, best wave and saved run.</p>
   <div id="acList"></div>
-  <div id="acNew"><input id="acName" maxlength="16" placeholder="New account name" aria-label="New account name"><button id="acAdd">Create</button></div>
+  <div id="acNew"><input id="acName" maxlength="16" placeholder="New account name" aria-label="New account name"><input id="acNewPw" type="password" maxlength="32" placeholder="Password (optional)" aria-label="Password for the new account" autocomplete="new-password"><button id="acAdd">Create</button></div>
   <button id="acBack">Back</button>
+</div></div>
+
+<div class="ov" id="lock"><div class="panel">
+  <h2>🔒 <span id="lkName"></span></h2>
+  <p class="small">This account has a password.</p>
+  <input id="lkPw" type="password" maxlength="32" placeholder="Password" aria-label="Password" autocomplete="current-password">
+  <p class="small" id="lkErr" style="color:#ff7a6a;min-height:18px" role="alert"></p>
+  <button id="lkGo">Unlock</button><button class="alt" id="lkSw">Switch account</button>
 </div></div>
 
 <div class="ov" id="confirmAb"><div class="panel">
@@ -373,7 +382,7 @@ function newPlayer(){return{x:W/2,y:AY1-140,r:14,hp:120,maxHp:120,speed:200,dmg:
  front:1,diag:0,side:0,rear:0,multi:0,pierce:0,ric:0,wall:0,fire:0,frost:0,poison:0,bolt:0,blade:0,nova:0,vamp:0,dodge:0,shield:0,giant:0,
  armor:0,revive:0,webT:0,luck:0,midas:0,fortune:0,solar:0,solarT:0,voidR:0,hunt:0,shell:0,shellT:0,shellOn:0,doom:0,storm:0,star:0,starT:0,boom:0,hydra:0,aura:0,auraT:0,warp:0,berserk:0,slayer:0,atkN:0,shieldUp:false,shieldT:0,inv:0,aim:-Math.PI/2,shootT:0,moving:false,lv:{},bladeA:0,walk:0,focus:0,lungeT:0,dash:null,combo:0,comboT:0,elem:0,blinkT:0,swingT:0,swingA:0,javN:0,ammo:12,magMax:12,reloadT:0,shotN:0,tur:null,turT:0,turM:0,pLeapT:0,flashT:0,pReach:0,pTwin:0,pFan:0,pJav:0,pPin:0,pSpin:0,pLeap:0,pSky:0,gMag:0,gReload:0,gPellet:0,gAP:0,gExp:0,gNade:0,gTur:0,gMini:0,gRail:0,cls:S.cls||'archer',reach:0,sWide:0,sCombo:0,sBeam:0,sParry:0,sWhirl:0,sBlood:0,sEx:0,wLen:0,wLash:0,wSnap:0,wBind:0,wThorn:0,wSweep:0,wBolt:0,wSpin:0,wQueen:0,zSplit:0,zFire:0,zMiss:0,zNova:0,zNovaT:0,zMet:0,zMetT:0,zStorm:0,zStormT:0,zArch:0}}
 
-function reset(){decals=[];chain=[];P=newPlayer();CL().f(P);CL().w.f(P);applyGear(P);run={coins:0,gems:0};wave=0;enemies=[];arrows=[];bullets=[];parts=[];texts=[];hazards=[];pickups=[];fx=[];spawnQ=[];pending=[];volleyQ=[];
+function reset(){decals=[];chains=[];P=newPlayer();CL().f(P);CL().w.f(P);applyGear(P);run={coins:0,gems:0};wave=0;enemies=[];arrows=[];bullets=[];parts=[];texts=[];hazards=[];pickups=[];fx=[];spawnQ=[];pending=[];volleyQ=[];
  spawnT=0;banner=null;clearT=-1;shake=0;picks=0;endless=false;time=0;stats={kills:0,dmg:0,taken:0,bosses:0,start:performance.now()};nextWave()}
 
 /* ---------- upgrades ---------- */
@@ -456,6 +465,7 @@ const UP=[
  {id:'w_sweep',cls:'whip',n:'Sweeping Lash',d:'Each lash also cracks to both sides at an angle.',m:1,r:2,c:'#dcaaff',a:()=>P.wSweep=1},
  {id:'w_bolt',cls:'whip',n:'Lightning Whip',d:'Each lash sends lightning from the tip to 3 enemies for 60% damage.',m:1,r:3,c:'#b9a8ff',a:()=>P.wBolt=1},
  {id:'w_spin',cls:'whip',n:'Whirling Chain',d:'Every 3rd attack spins the whip all around you for 120% damage.',m:1,r:3,c:'#ffbf3a',a:()=>P.wSpin=1},
+ {id:'w_multi',cls:'whip',n:'Chain Hydra',d:'Grow another chain whip. Every chain is always out, snaps at a different enemy on each attack, and hurts whatever it touches.',m:4,r:2,c:'#c8c8d8',a:()=>P.wChains=(P.wChains||0)+1},
  {id:'w_queen',cls:'whip',n:'Serpent Queen',d:'+2 lashes, +40% reach, and every lash poisons.',m:1,r:4,c:'#6aff3a',ok:()=>wave>=8,a:()=>{P.wQueen=1;P.wLash+=2;P.reach+=.4}},
  // ---- Wizard ----
  {id:'z_split',cls:'wizard',n:'Split Bolt',d:'Cast one more orb with each attack.',m:3,r:1,c:'#c49aff',a:()=>P.zSplit++},
@@ -740,7 +750,7 @@ function lashLine(a,L,dm,seen){const x2=P.x+Math.cos(a)*L,y2=P.y+Math.sin(a)*L;
   if(P.wQueen){e.poi=4;e.poiS=Math.min(12,(e.poiS||0)+2)}
   if(P.ePull&&!e.boss&&!e.dead){const d=dist(P,e);if(d>P.r+e.r+20){e.x+=(P.x-e.x)/d*40;e.y+=(P.y-e.y)/d*40}}}}
  fx.push({k:'lash',q:P.wQueen,ck:P.crack,x:P.x,y:P.y,a,L,l:P.wQueen?.26:.18,m:P.wQueen?.26:.18,c:P.crack?'#fff6a0':P.wQueen?'#8aff5a':'#e8c48a'});return {x:x2,y:y2}}
-function lash(a,follow){const L=reachOf(),seen=new Set(),crack=P.combo>=10&&!follow;P.crack=crack;P.lashT=.3;P.lashA=a;
+function lash(a,follow){const L=reachOf(),seen=new Set(),crack=P.combo>=10&&!follow;P.crack=crack;P.lashT=.3;P.lashA=a;P.lashAs=chainAims(a);
  if(P.wSpin&&!follow&&P.atkN%3===2){P.lashSpin=.35;P.lashT=0;for(let i=0;i<10;i++)lashLine(i/10*TAU,L*.8,1.2,seen);P.crack=0;return}
  const tip=lashLine(a,L,1,seen);
  if(P.wSweep){lashLine(a-.45,L*.85,.8,seen);lashLine(a+.45,L*.85,.8,seen)}
@@ -1148,21 +1158,29 @@ function drawSkin(ph,x,y,r,C){const c=P.cls,a=P.aim;
    ctx.strokeStyle='#d83a3a';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(fx0,fy-r*.6);ctx.quadraticCurveTo(fx0-6,fy-r*1.4,fx0-12+Math.sin(time*6)*2,fy-r*1.1);ctx.stroke()}
   else if(c==='wizard'){const fx0=x+Math.cos(a)*3,fy=y+1+Math.sin(a)*2;ctx.fillStyle='#f0f0f8';ctx.beginPath();ctx.moveTo(fx0-r*.45,fy+2);ctx.quadraticCurveTo(fx0,fy+r*1.3+Math.sin(time*3)*1.5,fx0+r*.45,fy+2);ctx.quadraticCurveTo(fx0,fy+5,fx0-r*.45,fy+2);ctx.fill()}
   else if(c==='gun'){ctx.fillStyle='#e85a2a';ctx.fillRect(x-r*.55,y+r*.25,r*1.1,3)}}}
-let chain=[];
-function updateChain(dt){if(P.cls!=='whip'){chain=[];return}const N=18,L=reachOf(),hx=P.x+Math.cos(P.aim)*9,hy=P.y+Math.sin(P.aim)*9;
- if(chain.length!==N+1||Math.hypot(chain[0].x-hx,chain[0].y-hy)>150){chain=[];for(let i=0;i<=N;i++)chain.push({x:hx,y:hy+i*3,ox:hx,oy:hy+i*3})}
+let chains=[];const CHOFF=[0,-.55,.55,-1.1,1.1];
+const nChains=()=>1+Math.min(4,P.wChains||0);
+// where each extra chain snaps on a lash: another enemy in reach if there is one, else fanned out
+function chainAims(a){const n=nChains(),L=reachOf(),out=[a],tk=enemies.filter(e=>!e.dead&&!e.spawn&&Math.hypot(e.x-P.x,e.y-P.y)<L+e.r).sort((x,y)=>Math.hypot(x.x-P.x,x.y-P.y)-Math.hypot(y.x-P.x,y.y-P.y));
+ for(let k=1;k<n;k++){const e=tk[k];out.push(e?Math.atan2(e.y-P.y,e.x-P.x):a+CHOFF[k])}return out}
+function updateChain(dt){if(P.cls!=='whip'){chains=[];return}const n=nChains(),N=18,L=reachOf();
  P.lashT-=dt;P.lashSpin-=dt;const out=P.lashT>0||P.lashSpin>0;P.chLen=P.chLen||L*.5;P.chLen+=((out?L:L*.5)-P.chLen)*Math.min(1,dt*(out?25:5));const seg=P.chLen/N;
- let T;if(P.lashT>0)T={x:P.x+Math.cos(P.lashA)*L,y:P.y+Math.sin(P.lashA)*L};else if(P.lashSpin>0){const a=time*20;T={x:P.x+Math.cos(a)*L*.8,y:P.y+Math.sin(a)*L*.8}}else{const a=P.aim+Math.sin(time*2.6)*1.3+Math.sin(time*5.3)*.25;T={x:P.x+Math.cos(a)*P.chLen*.92,y:P.y+Math.sin(a)*P.chLen*.92}}
- for(let i=1;i<=N;i++){const p=chain[i],vx=(p.x-p.ox)*.86,vy=(p.y-p.oy)*.86;p.ox=p.x;p.oy=p.y;p.x+=vx;p.y+=vy}
- const tip=chain[N],pull=Math.min(1,dt*9);
- if(P.lashT>0||P.lashSpin>0){const k=P.lashT>0?1-P.lashT/.3:0,fr=P.lashT>0?(k<.15?k/.15:1-(k-.15)*.45):1,ex=P.lashT>0?L*fr:L*.8,nx=-Math.sin(P.lashA),ny=Math.cos(P.lashA);
-  for(let i=0;i<=N;i++){const t=i/N;let px,py;if(P.lashT>0){const o=Math.sin(t*Math.PI*2-k*14)*14*(1-k)*t;px=hx+Math.cos(P.lashA)*ex*t+nx*o;py=hy+Math.sin(P.lashA)*ex*t+ny*o}else{const a=time*20-t*1.6;px=P.x+Math.cos(a)*ex*t;py=P.y+Math.sin(a)*ex*t}
-   const c=chain[i];c.ox=c.x;c.oy=c.y;c.x=px;c.y=py}P.chLen=ex}
- else{tip.x+=(T.x-tip.x)*pull;tip.y+=(T.y-tip.y)*pull}
- chain[0].x=hx;chain[0].y=hy;
- if(!(P.lashT>0||P.lashSpin>0))for(let it=0;it<6;it++)for(let i=1;i<=N;i++){const a=chain[i-1],b=chain[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,df=(d-seg)/d;if(i===1){b.x-=dx*df;b.y-=dy*df}else{a.x+=dx*df*.5;a.y+=dy*df*.5;b.x-=dx*df*.5;b.y-=dy*df*.5}}
- for(let i=5;i<=N;i++){const p=chain[i];for(const e of enemies){if(e.dead||e.spawn)continue;if(Math.hypot(e.x-p.x,e.y-p.y)<e.r+6&&time-(e.ct||0)>.35){e.ct=time;hurt(e,P.dmg*(out?.45:.3)*(P.eLash?1.25:1),{col:'#e8c48a'});if(P.wThorn){e.bleed=3;e.bleedD=P.dmg*.18*P.wThorn}if(!e.boss){const d=Math.hypot(e.x-P.x,e.y-P.y)||1;e.x=clamp(e.x+(e.x-P.x)/d*6,AX0+e.r,AX1-e.r);e.y=clamp(e.y+(e.y-P.y)/d*6,AY0+e.r,AY1-e.r)}burst(p.x,p.y,'#e8e8f0',3,90,2)}}}}
-function drawChain(){if(P.cls!=='whip'||chain.length<2)return;const N=chain.length-1,q=P.wQueen,ready=P.combo>=10;ctx.save();ctx.lineCap='round';
+ chains.length=Math.min(chains.length,n);
+ for(let c=0;c<n;c++){const off=CHOFF[c],ha=P.aim+off*.6,hx=P.x+Math.cos(ha)*9,hy=P.y+Math.sin(ha)*9;let chain=chains[c];
+  if(!chain||chain.length!==N+1||Math.hypot(chain[0].x-hx,chain[0].y-hy)>150){chain=chains[c]=[];for(let i=0;i<=N;i++)chain.push({x:hx,y:hy+i*3,ox:hx,oy:hy+i*3})}
+  const la=(P.lashAs&&P.lashAs[c]!=null)?P.lashAs[c]:P.lashA+off,ph=c*1.7;
+  for(let i=1;i<=N;i++){const p=chain[i],vx=(p.x-p.ox)*.86,vy=(p.y-p.oy)*.86;p.ox=p.x;p.oy=p.y;p.x+=vx;p.y+=vy}
+  const tip=chain[N],pull=Math.min(1,dt*9);
+  if(out){const k=P.lashT>0?1-P.lashT/.3:0,fr=P.lashT>0?(k<.15?k/.15:1-(k-.15)*.45):1,ex=P.lashT>0?L*fr:L*.8,nx=-Math.sin(la),ny=Math.cos(la);
+   for(let i=0;i<=N;i++){const t=i/N;let px,py;if(P.lashT>0){const o=Math.sin(t*Math.PI*2-k*14+ph)*14*(1-k)*t;px=hx+Math.cos(la)*ex*t+nx*o;py=hy+Math.sin(la)*ex*t+ny*o}else{const a=time*20-t*1.6+c*TAU/n;px=P.x+Math.cos(a)*ex*t;py=P.y+Math.sin(a)*ex*t}
+    const q=chain[i];q.ox=q.x;q.oy=q.y;q.x=px;q.y=py}if(c===0)P.chLen=ex}
+  else{const a=P.aim+off+Math.sin(time*2.6+ph)*1.3/(1+Math.abs(off))+Math.sin(time*5.3+ph)*.25,T={x:P.x+Math.cos(a)*P.chLen*.92,y:P.y+Math.sin(a)*P.chLen*.92};tip.x+=(T.x-tip.x)*pull;tip.y+=(T.y-tip.y)*pull}
+  chain[0].x=hx;chain[0].y=hy;
+  if(!out)for(let it=0;it<6;it++)for(let i=1;i<=N;i++){const a=chain[i-1],b=chain[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,df=(d-seg)/d;if(i===1){b.x-=dx*df;b.y-=dy*df}else{a.x+=dx*df*.5;a.y+=dy*df*.5;b.x-=dx*df*.5;b.y-=dy*df*.5}}
+  const ck='ct'+c;
+  for(let i=5;i<=N;i++){const p=chain[i];for(const e of enemies){if(e.dead||e.spawn)continue;if(Math.hypot(e.x-p.x,e.y-p.y)<e.r+6&&time-(e[ck]||0)>.35){e[ck]=time;hurt(e,P.dmg*(out?.45:.3)*(P.eLash?1.25:1),{col:'#e8c48a'});if(P.wThorn){e.bleed=3;e.bleedD=P.dmg*.18*P.wThorn}if(!e.boss){const d=Math.hypot(e.x-P.x,e.y-P.y)||1;e.x=clamp(e.x+(e.x-P.x)/d*6,AX0+e.r,AX1-e.r);e.y=clamp(e.y+(e.y-P.y)/d*6,AY0+e.r,AY1-e.r)}burst(p.x,p.y,'#e8e8f0',3,90,2)}}}}}
+function drawChain(){if(P.cls!=='whip')return;for(const ch of chains)if(ch&&ch.length>1)drawOneChain(ch)}
+function drawOneChain(chain){const N=chain.length-1,q=P.wQueen,ready=P.combo>=10;ctx.save();ctx.lineCap='round';
  ctx.strokeStyle='#00000055';ctx.lineWidth=4;ctx.beginPath();chain.forEach((p,i)=>i?ctx.lineTo(p.x+2,p.y+4):ctx.moveTo(p.x+2,p.y+4));ctx.stroke();
  for(let i=1;i<=N;i++){const a=chain[i-1],b=chain[i],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,an=Math.atan2(b.y-a.y,b.x-a.x),L=Math.hypot(b.x-a.x,b.y-a.y);ctx.save();ctx.translate(mx,my);ctx.rotate(an);
   ctx.strokeStyle='#2a2a34';ctx.lineWidth=i%2?4.2:3.2;ctx.beginPath();ctx.ellipse(0,0,Math.max(3,L*.62),i%2?3.2:1.4,0,0,TAU);ctx.stroke();ctx.strokeStyle=q?(i%2?'#4ac82a':'#2f8a1a'):ready?'#fff0a0':(i%2?'#c8c8d8':'#9a9aac');ctx.lineWidth=i%2?2.2:1.6;ctx.stroke();ctx.restore()}
@@ -1352,27 +1370,44 @@ function renderGuide(){const inRun=!!P&&gFrom==='pause',tabs=[['run','Your run']
  $('gbody').innerHTML=h}
 $('guide').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.g){gTab=b.dataset.g;renderGuide();const pn=$('guide').firstElementChild;pn.scrollTop=Math.min(pn.scrollTop,$('gtabs').offsetTop-12)}else if(b.id==='guideBack'){$('guide').classList.remove('on');$(gFrom).classList.add('on')}});
 // account screen
-let acEdit=null,acDel=null;const accName=()=>(ACC.list.find(x=>x.id===ACC.cur)||{}).n||'Player';
+let acEdit=null,acDel=null,acPw=null,acSet=null,acErr='',fromLock=false;
+// passwords are stored only as a salted SHA-256 hash in this browser (falls back to a simple hash if crypto.subtle is missing)
+async function hashPw(id,pw){const t='quiverfall:'+id+':'+pw;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h1=0x811c9dc5,h2=5381;for(const ch of t){const c=ch.charCodeAt(0);h1=Math.imul(h1^c,16777619)>>>0;h2=(Math.imul(h2,33)+c)>>>0}return 'f'+h1.toString(16)+h2.toString(16)}}
+const accOf=id=>ACC.list.find(x=>x.id===id);
+function unlockedId(){try{const v=sessionStorage.getItem('qf_unlock');if(v!==null)return v}catch(e){}return (window.name||'').startsWith('qfu:')?window.name.slice(4):null}
+function markUnlocked(id){try{sessionStorage.setItem('qf_unlock',id)}catch(e){}window.name='qfu:'+id}
+async function checkPw(id,pw){const a=accOf(id);return !a||!a.h||a.h===await hashPw(id,pw)}
+function showLock(){$('lkName').textContent=accName();$('lkErr').textContent='';$('lkPw').value='';['menu','accts'].forEach(o=>$(o).classList.remove('on'));$('lock').classList.add('on');setTimeout(()=>$('lkPw').focus(),50)}
+$('lkGo').onclick=async()=>{if(await checkPw(ACC.cur,$('lkPw').value)){markUnlocked(ACC.cur);$('lock').classList.remove('on');$('menu').classList.add('on')}else{$('lkErr').textContent='Wrong password.';$('lkPw').select()}};
+$('lkPw').onkeydown=e=>{if(e.key==='Enter')$('lkGo').click()};
+$('lkSw').onclick=()=>{fromLock=true;acEdit=acDel=acPw=acSet=null;acErr='';renderAcc();$('lock').classList.remove('on');$('accts').classList.add('on')};const accName=()=>(ACC.list.find(x=>x.id===ACC.cur)||{}).n||'Player';
 function acSum(id){const k=n=>id?n+'_'+id:n;let s={},b=0,r=null;try{s=JSON.parse(localStorage.getItem(k('qf_save')))||{};b=+localStorage.getItem(k('qf_best'))||0;r=localStorage.getItem(k('qf_run'))}catch(e){}
  return `${(s.coins||0).toLocaleString()} coins · ${s.gems||0} gems · best wave ${b||'–'}${r?' · run in progress':''}`}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 function renderAcc(){$('acctBtn').textContent='👤 '+accName()+' · switch';
  $('acList').innerHTML=ACC.list.map(a=>{const on=a.id===ACC.cur;
   if(acEdit===a.id)return `<div class="ac${on?' on':''}"><input id="acRen" maxlength="16" value="${esc(a.n)}" aria-label="Account name"><div class="acb"><button data-acsave="${a.id}">Save</button></div></div>`;
-  return `<div class="ac${on?' on':''}"><div><b>${esc(a.n)}</b>${on?' <small style="display:inline;color:#ffd36b">playing</small>':''}<small>${acSum(a.id)}</small></div><div class="acb">${on?'':`<button data-acuse="${a.id}">Play</button>`}<button class="alt" data-acren="${a.id}">Rename</button>${ACC.list.length>1?`<button class="alt" data-acdel="${a.id}">${acDel===a.id?'Sure?':'Delete'}</button>`:''}</div></div>`}).join('');
+  if(acPw===a.id)return `<div class="ac"><div><b>🔒 ${esc(a.n)}</b><input id="acPwIn" type="password" maxlength="32" placeholder="Password" aria-label="Password for ${esc(a.n)}" autocomplete="current-password">${acErr?`<small class="err" role="alert">${acErr}</small>`:''}</div><div class="acb"><button data-acgo="${a.id}">Unlock</button><button class="alt" data-accancel>Cancel</button></div></div>`;
+  if(acSet===a.id)return `<div class="ac on"><div><b>${esc(a.n)}</b><input id="acSetIn" type="password" maxlength="32" placeholder="${a.h?'New password (blank removes it)':'New password'}" aria-label="New password" autocomplete="new-password"></div><div class="acb"><button data-acsetsave="${a.id}">Save</button><button class="alt" data-accancel>Cancel</button></div></div>`;
+  const mine=on&&!fromLock;
+  return `<div class="ac${on?' on':''}"><div><b>${a.h?'🔒 ':''}${esc(a.n)}</b>${on?' <small style="display:inline;color:#ffd36b">playing</small>':''}<small>${a.h&&!mine?'Password protected':acSum(a.id)}</small></div><div class="acb">${mine?'':`<button data-acuse="${a.id}">${on?'Unlock':'Play'}</button>`}${mine||!a.h?`<button class="alt" data-acren="${a.id}">Rename</button>`:''}${mine?`<button class="alt" data-acset="${a.id}">${a.h?'Password':'Add password'}</button>`:''}${ACC.list.length>1&&(mine||!a.h)?`<button class="alt" data-acdel="${a.id}">${acDel===a.id?'Sure?':'Delete'}</button>`:''}</div></div>`}).join('');
  $('acNew').style.display=ACC.list.length>=8?'none':'flex'}
 function useAcc(id,keep=true){if(keep)save();acSw=true;ACC.cur=id;saveAcc();location.reload()}
-$('acctBtn').onclick=()=>{acEdit=acDel=null;renderAcc();$('menu').classList.remove('on');$('accts').classList.add('on')};
-$('acBack').onclick=()=>{$('accts').classList.remove('on');$('menu').classList.add('on');renderAcc()};
-$('acAdd').onclick=()=>{const n=$('acName').value.trim().slice(0,16)||'Player '+(ACC.list.length+1);const id='a'+Date.now().toString(36);ACC.list.push({id,n});$('acName').value='';useAcc(id)};
+$('acctBtn').onclick=()=>{fromLock=false;acEdit=acDel=acPw=acSet=null;acErr='';renderAcc();$('menu').classList.remove('on');$('accts').classList.add('on')};
+$('acBack').onclick=()=>{$('accts').classList.remove('on');if(fromLock&&accOf(ACC.cur).h&&unlockedId()!==ACC.cur)return showLock();$('menu').classList.add('on');renderAcc()};
+$('acAdd').onclick=async()=>{const n=$('acName').value.trim().slice(0,16)||'Player '+(ACC.list.length+1),pw=$('acNewPw').value;const id='a'+Date.now().toString(36),a={id,n};if(pw)a.h=await hashPw(id,pw);ACC.list.push(a);$('acName').value=$('acNewPw').value='';markUnlocked(id);useAcc(id,!fromLock)};
 $('acName').onkeydown=e=>{if(e.key==='Enter')$('acAdd').click()};
-$('acList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.acuse!==undefined)return useAcc(d.acuse);
+$('acList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.accancel!==undefined){acPw=acSet=null;acErr='';return renderAcc()}
+ if(d.acuse!==undefined){const a=accOf(d.acuse);if(a&&a.h){acPw=a.id;acEdit=acDel=acSet=null;acErr='';renderAcc();const i=$('acPwIn');i.focus();i.onkeydown=e=>{if(e.key==='Enter')$('acList').querySelector('[data-acgo]').click()};return}markUnlocked(d.acuse);return useAcc(d.acuse,!fromLock)}
+ if(d.acgo!==undefined){if(await checkPw(d.acgo,$('acPwIn').value)){markUnlocked(d.acgo);if(d.acgo===ACC.cur){$('accts').classList.remove('on');$('menu').classList.add('on');fromLock=false;renderAcc();return}return useAcc(d.acgo,!fromLock)}acErr='Wrong password.';renderAcc();const i=$('acPwIn');i.focus();i.onkeydown=e=>{if(e.key==='Enter')$('acList').querySelector('[data-acgo]').click()};return}
+ if(d.acset!==undefined){acSet=d.acset;acEdit=acDel=acPw=null;renderAcc();const i=$('acSetIn');i.focus();i.onkeydown=e=>{if(e.key==='Enter')$('acList').querySelector('[data-acsetsave]').click()};return}
+ if(d.acsetsave!==undefined){const a=accOf(d.acsetsave),v=$('acSetIn').value;if(a){if(v)a.h=await hashPw(a.id,v);else delete a.h}saveAcc();markUnlocked(ACC.cur);acSet=null;renderAcc();return}
  if(d.acren!==undefined){acEdit=d.acren;acDel=null;renderAcc();const i=$('acRen');i.focus();i.select();i.onkeydown=e=>{if(e.key==='Enter')$('acList').querySelector('[data-acsave]').click()};return}
  if(d.acsave!==undefined){const a=ACC.list.find(x=>x.id===d.acsave),v=$('acRen').value.trim().slice(0,16);if(a&&v)a.n=v;saveAcc();acEdit=null;renderAcc();return}
  if(d.acdel!==undefined){if(acDel!==d.acdel){acDel=d.acdel;renderAcc();return}const id=d.acdel,k=n=>id?n+'_'+id:n;try{['qf_save','qf_run','qf_best'].forEach(n=>localStorage.removeItem(k(n)))}catch(e){}
   ACC.list=ACC.list.filter(x=>x.id!==id);acDel=null;if(id===ACC.cur)return useAcc(ACC.list[0].id,false);saveAcc();renderAcc()}});
-renderAcc();
+renderAcc();if(accOf(ACC.cur).h&&unlockedId()!==ACC.cur)showLock();
 $('guideBtn').onclick=()=>openGuide('menu');$('guideBtn2').onclick=()=>openGuide('pause');
 
 /* ---------- run save / resume ---------- */
