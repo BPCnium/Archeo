@@ -38,6 +38,27 @@ Bosses:
 - Elite enemies (gold rings, 3× HP) appear from wave 25 on Normal.
 - The red *Threat ×N* number shows the total HP multiplier.
 
+**Skill evolutions:** once you max out a skill, from wave 15 its evolved form is guaranteed to appear as a glowing card in your next pick. Evolutions never appear at random.
+
+| Skill | Evolves into |
+|---|---|
+| Blaze Arrows | **Inferno Arrows**: 3× burn damage for 5 s; fire spreads when a burning enemy dies |
+| Frost Arrows | **Absolute Zero**: 20% chance to freeze an enemy for 1.5 s; chilled enemies take +30% damage |
+| Venom Arrows | **Plague**: poison stacks twice as high, ticks twice as hard and spreads on death |
+| Chain Lightning | **Thunder God**: 4 more jumps, longer reach, 80% damage per zap |
+| Spinning Blades | **Blade Tempest**: +4 blades, wider orbit, cut twice as often for double damage |
+| Piercing | **Railshot**: pierce every enemy, +20% damage |
+| Ricochet | **Pinball Wizard**: +4 bounces, each one +25% damage |
+| Multishot | **Barrage**: +2 volleys, fired twice as fast, +15% damage |
+| Front Arrow | **Arrow Wall**: +3 front arrows |
+| Diagonal Arrows | **Peacock Fan**: 4 more fan directions |
+| Precision | **Executioner**: +100% crit damage; crits slay non-boss enemies under 20% HP |
+| Bloodthirst | **Blood Lord**: double kill healing that ignores the late-game healing penalty |
+| Guardian Ward | **Aegis**: recharges twice as fast; a block fires 16 arrows |
+| Death Nova | **Supernova**: 50% wider and 2.5× damage |
+| Agility | **Phantom**: +10% dodge; a dodge gives 1 s of invulnerability and fires 12 arrows |
+| Giant Arrows | **Colossus Arrows**: even bigger, +40% damage, knockback |
+
 **Late-game dangers (all modes):**
 - Enemy growth per wave is steeper: from wave 11 it is +5% HP and +3.5% damage, and after wave 50 it is +12% HP and +8% damage. Each harder mode adds more on top: Inferno grows by +6.5%/+5% and then +15%/+11%.
 - From wave 31, regular enemies attack faster, up to 2.2× on Normal and more on harder modes.
