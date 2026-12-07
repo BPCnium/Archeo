@@ -1104,7 +1104,7 @@ function loadRun(){try{return JSON.parse(localStorage.getItem('qf_run'))}catch(e
 function clearRun(){try{localStorage.removeItem('qf_run')}catch(e){}}
 function showResume(){const r=loadRun();const b=$('resumeRunBtn');if(r&&r.P){b.style.display='';b.textContent=`Resume run · wave ${r.wave}`;$('startBtn').textContent='New run';$('startBtn').className='alt'}else{b.style.display='none';$('startBtn').textContent='Start run';$('startBtn').className=''}}
 function resumeRun(){const r=loadRun();if(!r)return;runDiff=r.diff||0;reset();
- P=Object.assign(newPlayer(),r.P);P.x=W/2;P.y=AY1-140;P.inv=1;P.webT=0;P.shellOn=0;P.shootT=0;
+ P=Object.assign(newPlayer(),r.P);P.cls=r.P.cls||'archer';P.x=W/2;P.y=AY1-140;P.inv=1;P.webT=0;P.shellOn=0;P.shootT=0;
  enemies=[];pending=[];spawnQ=[];endless=r.endless;run=r.run||{coins:0,gems:0};
  stats={kills:r.stats.kills,dmg:r.stats.dmg,taken:r.stats.taken,bosses:r.stats.bosses,start:performance.now()-r.stats.el};
  wave=r.wave-1;nextWave();state='play';['menu','over','pause','upg'].forEach(i=>$(i).classList.remove('on'))}
