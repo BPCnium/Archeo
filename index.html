@@ -77,7 +77,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 .obtn button{margin:0;font-size:14px;padding:6px 2px;min-height:52px;display:grid;justify-items:center;line-height:1.15}
 .obtn small{display:inline-flex;align-items:center;gap:2px;font-size:11px}.obtn small svg{width:12px;height:12px}
 #luck{background:#0f1a0f;border:2px solid #3f7a3a;border-radius:12px;padding:10px 12px;margin:12px 0 0;text-align:left;display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center}
-#luck button{margin:0;font-size:14px;padding:8px 12px}
+#luck button{margin:0;font-size:14px;padding:8px 12px}#luck .lbtn{display:flex;gap:6px}#luck [data-luckdn]{font-size:18px;padding:6px 12px;background:#1a2a1a;color:#bfe8b8;box-shadow:none;border:2px solid #3f7a3a}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:46vh;overflow:auto;margin:10px 0;text-align:center}
 .rc{background:#120d09;border:2px solid var(--rc);border-radius:10px;padding:8px 6px;display:grid;justify-items:center;gap:2px;font-size:13px}
 .rc small{color:#b9a68a;font-size:12px}.new{color:#7dff9a;font-weight:800}
@@ -264,7 +264,7 @@ const CR={
  god:{n:'God Crate',cost:150,gem:true,odds:[0,0,0,65,35],pity:4,pr:4,pt:'Mythic'},
 };
 const DUP=[1,2,3,5,8];
-S.pity=Object.assign({iron:0,royal:0,god:0},S.pity||{});S.luckLv=S.luckLv||0;
+S.pity=Object.assign({iron:0,royal:0,god:0},S.pity||{});S.luckLv=S.luckLv||0;S.luckMax=Math.max(S.luckMax||0,S.luckLv);
 if(!S.grant1){S.grant1=1;S.coins=100000;S.gems=5000;save()}
 const GICON={bow:'M14 6 C34 10 38 30 14 42 M14 6 V42 M8 24 H40 M34 18 L40 24 L34 30',armor:'M12 10 L20 6 H28 L36 10 L40 20 L34 22 V42 H14 V22 L8 20Z',ring:'M24 28 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M18 12 L24 6 L30 12 L24 18Z',boots:'M14 6 H26 V28 L40 34 V42 H12 Z M12 36 H40'};
 function gIcon(g,sz=34,lock){return `<svg viewBox="0 0 48 48" width="${sz}" height="${sz}" fill="none" stroke="${lock?'#4a3a2c':RCOL[g.r]}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${GICON[g.s]}"/></svg>`}
@@ -315,7 +315,7 @@ function renderArmory(){$('armWallet').innerHTML=walletHTML();
    <div class="pity"><span>${c.pt} guaranteed in <b>${left}</b> ${left===1?'open':'opens'}</span><div class="lvbar"><i style="width:${(S.pity[k]||0)/c.pity*100}%;background:${RCOL[c.pr]}"></i></div></div>
    <div class="obtn">${[1,10,50].map(n=>`<button data-open="${k}" data-n="${n}" ${canOpen(k,n)?'':'disabled'}>${n===1?'Open':'×'+n}<small>${(c.cost*n).toLocaleString()} ${c.gem?GEM:COIN}</small></button>`).join('')}</div></div>`}).join('');
  const ll=S.luckLv||0,lc=luckCost(ll);
- $('luck').innerHTML=`<span class="ic"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="#7dff9a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${CLOVER}"/></svg></span><div><b>Luck</b> · level ${ll}/10<br><span class="small">Better crate odds, more Legendary and Mythic upgrade cards, and more coin and gem drops.</span><div class="lvbar"><i style="width:${ll*10}%;background:#7dff9a"></i></div></div><button data-luck ${ll>=10||S.coins<lc?'disabled':''}>${ll>=10?'Maxed':`Upgrade · ${lc.toLocaleString()} ${COIN}`}</button>`;
+ $('luck').innerHTML=`<span class="ic"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="#7dff9a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${CLOVER}"/></svg></span><div><b>Luck</b> · level ${ll}/10${S.luckMax>ll?` <small style="color:#9fbf9a">(bought ${S.luckMax})</small>`:''}<br><span class="small">Better crate odds, more Legendary and Mythic upgrade cards, and more coin and gem drops.</span><div class="lvbar"><i style="width:${ll*10}%;background:#7dff9a"></i></div></div><div class="lbtn"><button data-luckdn aria-label="Lower luck" ${ll<=0?'disabled':''}>−</button><button data-luck ${ll>=10||(ll>=S.luckMax&&S.coins<lc)?'disabled':''}>${ll>=10?'Maxed':ll<S.luckMax?'Raise · free':`Upgrade · ${lc.toLocaleString()} ${COIN}`}</button></div>`;
  $('tabs').innerHTML=SLOTS.map(([k,n])=>{const all=GEAR.filter(g=>g.s===k),own=all.filter(g=>S.owned.includes(g.id)).length;return `<button class="tab${k===armTab?' on':''}" role="tab" aria-selected="${k===armTab}" data-tab="${k}">${n} <small>${own}/${all.length}</small></button>`}).join('');
  const eq=G[S.eq[armTab]],lv=S.lv[eq.id]||0,[stat,per]=FORGE[armTab],cost=forgeCost(lv),max=lv>=10,pc=v=>+(v*100).toFixed(1);
  $('forge').innerHTML=`<div><b style="color:${RCOL[eq.r]}">${eq.n}</b> · forge level ${lv}/10<br><span class="small">Forge bonus: +${pc(per*lv)}% ${stat}${max?'':` (next: +${pc(per*(lv+1))}%)`}</span><div class="lvbar"><i style="width:${lv*10}%"></i></div></div>
@@ -325,7 +325,8 @@ function renderArmory(){$('armWallet').innerHTML=walletHTML();
   return `<div class="gi${on?' eq':''}${own?'':' lock'}${g.r===4&&own?' mg':''}" style="--rc:${RCOL[g.r]}"><span class="ic">${gIcon(g,34,!own)}</span><span><b>${g.n}${lv?` <small>+${lv}</small>`:''}</b><small><span style="color:${RCOL[g.r]}">${RAR[g.r]}</span> · ${g.d}</small></span>${btn}</div>`}).join('')}
 $('armory').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.open){openCrate(b.dataset.open,+b.dataset.n||1);return}
- if('luck' in b.dataset){const l=S.luckLv||0,c=luckCost(l);if(l<10&&S.coins>=c){S.coins-=c;S.luckLv=l+1;save();renderArmory()}return}
+ if('luckdn' in b.dataset){if(S.luckLv>0){S.luckLv--;save();renderArmory()}return}
+ if('luck' in b.dataset){const l=S.luckLv||0,c=luckCost(l);if(l<S.luckMax){S.luckLv=l+1;save();renderArmory()}else if(l<10&&S.coins>=c){S.coins-=c;S.luckLv=l+1;S.luckMax=l+1;save();renderArmory()}return}
  if(b.dataset.tab)armTab=b.dataset.tab;
  else if(b.dataset.eq)S.eq[armTab]=b.dataset.eq;
  else if('forge' in b.dataset){const id=S.eq[armTab],lv=S.lv[id]||0,c=forgeCost(lv);if(lv>=10||S.coins<c)return;S.coins-=c;S.lv[id]=lv+1}

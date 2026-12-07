@@ -133,6 +133,7 @@ After you win you can continue in endless mode, where random pairs of any of the
 
 Luck improves crate odds, makes rare upgrade cards show up more often, and raises coin, gem and heart drop rates.
 - **Permanent:** raise your Luck level (up to 10) in the Armory with coins.
+- **Lowering it:** tap the − button next to Luck in the Armory to turn it down, for a tougher run. Levels you have paid for are remembered, so raising it back up to that level is free.
 - **In a run:** pick up Four-Leaf Clover (Rare, +2 luck, can be taken 3 times), Midas Touch (Epic, +3 luck and double-value coins) or Fortune's Favor (Legendary, +6 luck and a gem for every wave you clear).
 
 ## Legendary upgrades
