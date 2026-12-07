@@ -49,6 +49,20 @@ Pick a class on the main menu. Each has its own attack, its own upgrade cards an
 | **Whip Wielder** | A long lash that hits every foe along a line | Long Lash, Snap, Binding Lash, Thorn Whip, Twin Lash, Sweeping Lash, Lightning Whip, Whirling Chain, Serpent Queen (mythic) | Hundred Lashes, Endless Whip |
 | **Wizard** | Slow homing magic orbs. 15% less HP, +25% damage | Split Bolt, Arcane Haste, Mana Shield, Fireball, Arcane Missiles, Frost Nova, Meteor, Thunderstorm, Archmage (mythic) | Arcane Barrage, Prismatic Bolt |
 
+**Mythic evolutions (Ascended):** from wave 30, any mythic you own can Ascend. Its gold Ascended card is guaranteed to appear in your next pick, with an even bigger burst of light when you take it.
+
+| Mythic | Ascends into |
+|---|---|
+| Solar Lance | **Heart of the Sun**: 3 bigger lances every 2.5 s for 800% damage each |
+| Eternal Quiver | **Infinite Armory**: +1 front arrow and +1 multishot; the ghost arrows launch at enemies every 1.5 s |
+| Void Rift | **Event Horizon**: rifts open twice as often (up to 5), are bigger, deal double damage and explode for 500% when they collapse |
+| Avatar of the Hunt | **Spirit of the Wild**: +40% attack speed; the spirit wisps strike enemies on their own |
+| Divine Shell | **Ascension**: shell every 8 s for 4 s; double damage and 2% HP per second while it is up |
+| Doom Mark | **Apocalypse**: detonates after 5 hits for 1500% damage (450% on bosses) and spreads marks |
+| Excalibur (Sword) | **Sword of Dawn**: +30% damage; every attack also fires a ring of 8 golden sword beams |
+| Serpent Queen (Whip) | **World Serpent**: +3 lashes, 25% stronger lashes, and stronger poison that spreads |
+| Archmage (Wizard) | **Astral Sage**: +30% cast speed, +2 orbs, and every orb hit sets off an arcane blast |
+
 **Mythic effects:** every mythic upgrade has its own visual effect. Solar Lance charges a sun at your bow and fires a flaming spear. Void Rift opens a swirling black hole. Divine Shell adds golden wings and a pillar of light. Doom Mark puts sigils with stack counters on enemies and detonates in a pentagram. Avatar of the Hunt adds spirit wisps and arrow trails. Eternal Quiver adds orbiting ghost arrows. Excalibur adds radiant golden slashes. Serpent Queen turns the lash into a striking snake. Archmage draws a rune circle under the Wizard and gives the orbs comet trails. Picking any mythic card sets off a burst of light.
 
 **Skill evolutions:** once you max out a skill, from wave 15 its evolved form is guaranteed to appear as a glowing card in your next pick. Evolutions never appear at random.
