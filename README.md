@@ -23,13 +23,20 @@ Bosses:
 - Waves 55–95: earlier bosses return as twin and triple fights
 - Wave 100: **The Hollow King**, a three-phase final boss with orbiting blades, volleys, cross-shaped beams, teleports, shadow clones and a bullet storm
 
-**Difficulty:**
-- **From wave 21:** enemies and bosses grow exponentially, with +4% HP and +3% damage compounding every wave.
-- **After wave 50:** this speeds up to +9% HP and +6% damage per wave. By wave 100 that's about 240× HP and 45× damage on top of normal growth.
-- **Speed:** enemies get faster, and from wave 26 their bullets fly faster.
-- **Elite enemies** (gold rings) appear from wave 25 and get more common. They have 3× HP and 1.4× damage, and drop extra coins.
-- **More enemies:** late waves have more enemies, and more of them can be on screen at once.
-- A red *Threat ×N* number in the top bar shows the current HP bonus.
+**Difficulty modes** (chosen on the main menu):
+
+| Mode | Enemy HP | Enemy damage | Other | Rewards |
+|---|---|---|---|---|
+| Normal | 1× | 1× | Boss waves heal 30% | 1× |
+| Hard | 2.5× | 1.6× | Elites from wave 10, faster bullets, 20% boss heal | 1.5× |
+| Nightmare | 6× | 2.5× | More elites, faster foes and bullets, 10% boss heal | 2.5× |
+| Inferno | 15× | 4× | Most elites, fastest foes, no boss heal, shorter safety after a hit | 4× |
+
+**Scaling in every mode:**
+- From wave 11, enemies and bosses gain +5% HP and +3.5% damage per wave, compounding.
+- After wave 50 this rises to +10% HP and +7% damage per wave.
+- Elite enemies (gold rings, 3× HP) appear from wave 25 on Normal.
+- The red *Threat ×N* number shows the total HP multiplier.
 
 New enemies appear as the waves climb: Bombers (wave 12), Totems (18), Wraiths (26), Golems (36), Necromancers (46) and Snipers (56).
 

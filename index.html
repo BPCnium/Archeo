@@ -81,6 +81,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 .pity{width:100%;font-size:13px;color:#d9c9ad}.pity .lvbar{margin-top:4px}
 .tab small{color:#a8977c;font-size:12px}
 .gi.lock{opacity:.6}.gi.lock b{color:#a8977c}
+#diffRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#diffRow button{margin:0;padding:8px 2px;font-size:14px;min-height:44px;background:#120d09;color:#d9c9ad;box-shadow:none;border:2px solid #3d2f22}#diffRow button.on{border-color:var(--dc);color:var(--dc)}
 #spdRow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}#spdRow button{margin:0;min-width:64px;padding:8px 12px}
 #reveal{z-index:7}#guide,#confirmAb{z-index:8}
 #gtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
@@ -109,6 +110,9 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
     <b>Speed</b><span>F or the ▶▶ button: 1×, 1.5×, 2× or 3×</span>
   </div>
   <p class="small">After every wave, choose an upgrade. A boss every 5 waves, with twin and triple boss fights later on, and the Hollow King waiting at wave 100.</p>
+  <p class="small" style="margin:10px 0 4px">Difficulty</p>
+  <div id="diffRow"></div>
+  <p class="small" id="diffDesc"></p>
   <p class="wal" id="wallet"></p>
   <p class="small" id="best"></p>
   <button id="resumeRunBtn" style="display:none">Resume run</button><button id="startBtn">Start run</button><br><button class="alt" id="armBtn">Armory</button><button class="alt" id="guideBtn">Guide</button>
@@ -312,8 +316,8 @@ $('armory').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  else if(b.id==='armBack'){$('armory').classList.remove('on');$(armFrom).classList.add('on');showBest();return}
  save();renderArmory()});
 let run={coins:0,gems:0};
-function addCoins(n){n=Math.round(n);S.coins+=n;run.coins+=n}
-function addGems(n){S.gems+=n;run.gems+=n}
+function addCoins(n){n=Math.round(n*D().rew);S.coins+=n;run.coins+=n}
+function addGems(n){const g=n*D().rew;n=Math.floor(g)+(Math.random()<g%1?1:0);S.gems+=n;run.gems+=n}
 showBest();
 
 /* ---------- floor texture ---------- */
@@ -456,16 +460,22 @@ const BOSS={
  sentinel:{name:'Iron Sentinel',hp:50000,r:38,sp:30,dmg:30,col:'#8a96a8'},
  kraken:{name:'Abyssal Kraken',hp:60000,r:44,sp:40,dmg:30,col:'#2a6a7a'},
  seraph:{name:'Celestial Seraph',hp:70000,r:34,sp:80,dmg:32,col:'#ffe8a0'},
- hollow:{name:'The Hollow King',hp:40000,r:40,sp:55,dmg:28,col:'#4a3a6a'},
+ hollow:{name:'The Hollow King',hp:15000,r:40,sp:55,dmg:28,col:'#4a3a6a'},
 };
 // past wave 50, enemies grow exponentially: +6% HP, +4% damage and up to +40% speed, compounding every wave
-const EXP0=20,EXPW=50,ex=(n,a,b)=>n<=EXP0?1:a**(Math.min(n,EXPW)-EXP0)*(n>EXPW?b**(n-EXPW):1),exH=n=>ex(n,1.04,1.09),exD=n=>ex(n,1.03,1.06),exS=n=>n>EXP0?Math.min(1.5,1.006**(n-EXP0)):1,
- bSpd=()=>1+Math.min(.6,Math.max(0,wave-25)*.012),eliteP=()=>wave<25?0:Math.min(.4,.05+(wave-25)*.008);
-const hpBase=n=>1+.22*(n-1)+.012*(n-1)**2,hpMul=n=>hpBase(n)*exH(n),dmgMul=n=>(1+.07*(n-1))*exD(n);
+const DIFFS=[
+ {n:'Normal',hp:1,dmg:1,spd:1,bs:1,el:0,heal:.3,rew:1,inv:.7,c:'#7dff9a',d:'The intended challenge.'},
+ {n:'Hard',hp:2.5,dmg:1.6,spd:1.1,bs:1.15,el:.1,heal:.2,rew:1.5,inv:.6,c:'#ffcf3a',d:'2.5× enemy HP, 1.6× damage. Elites from wave 10. Rewards ×1.5.'},
+ {n:'Nightmare',hp:6,dmg:2.5,spd:1.2,bs:1.3,el:.2,heal:.1,rew:2.5,inv:.5,c:'#ff7a3a',d:'6× enemy HP, 2.5× damage, faster foes and bullets. Rewards ×2.5.'},
+ {n:'Inferno',hp:15,dmg:4,spd:1.3,bs:1.45,el:.3,heal:0,rew:4,inv:.4,c:'#ff3a4a',d:'15× enemy HP, 4× damage, no boss healing, shorter safety after hits. Rewards ×4.'}];
+let runDiff=0;const D=()=>DIFFS[runDiff]||DIFFS[0];
+const EXP0=10,EXPW=50,ex=(n,a,b)=>n<=EXP0?1:a**(Math.min(n,EXPW)-EXP0)*(n>EXPW?b**(n-EXPW):1),exH=n=>ex(n,1.05,1.10),exD=n=>ex(n,1.035,1.07),exS=n=>n>EXP0?Math.min(1.5,1.006**(n-EXP0)):1,
+ bSpd=()=>(1+Math.min(.6,Math.max(0,wave-20)*.012))*D().bs,eliteP=()=>Math.min(.6,(wave<25?0:Math.min(.4,.05+(wave-25)*.008))+(wave>=10?D().el:0));
+const hpBase=n=>1+.22*(n-1)+.012*(n-1)**2,hpMul=n=>hpBase(n)*exH(n)*D().hp,dmgMul=n=>(1+.07*(n-1))*exD(n)*D().dmg;
 
 function spawnPos(minD){for(let k=0;k<30;k++){const p={x:rnd(AX0+30,AX1-30),y:rnd(AY0+30,AY1-30)};if(dist(p,P)>minD)return p}return{x:W/2,y:AY0+60}}
-function mkEnemy(type,x,y){const t=ET[type];const e={type,x,y,r:t.r,hp:t.hp*hpMul(wave),dmg:t.dmg*dmgMul(wave),sp:t.sp*(1+Math.min(.3,wave*.012))*exS(wave),col:t.col,t:rnd(1,2.5),st:'move',a:0,flash:0,slow:0,burn:0,burnD:0,poi:0,poiS:0,dot:0,dotT:0,bc:0,ph:Math.random()*TAU,boss:false};if(!['mini','spider','tentacle','shade'].includes(type)&&Math.random()<eliteP()){e.elite=true;e.hp*=3;e.dmg*=1.4;e.r*=1.25;e.sp*=1.15}e.maxHp=e.hp;return e}
-function mkBoss(id,x,y,scale){const b=BOSS[id];const e={type:id,boss:true,name:b.name,x,y,r:b.r,hp:b.hp*scale,dmg:b.dmg*dmgMul(wave),sp:b.sp,col:b.col,t:1.5,st:'idle',a:0,flash:0,slow:0,burn:0,burnD:0,poi:0,poiS:0,dot:0,dotT:0,bc:0,ph:0,cyc:0,sub:0,enr:false,rage:1};e.maxHp=e.hp;return e}
+function mkEnemy(type,x,y){const t=ET[type];const e={type,x,y,r:t.r,hp:t.hp*hpMul(wave),dmg:t.dmg*dmgMul(wave),sp:t.sp*(1+Math.min(.3,wave*.012))*exS(wave)*D().spd,col:t.col,t:rnd(1,2.5),st:'move',a:0,flash:0,slow:0,burn:0,burnD:0,poi:0,poiS:0,dot:0,dotT:0,bc:0,ph:Math.random()*TAU,boss:false};if(!['mini','spider','tentacle','shade'].includes(type)&&Math.random()<eliteP()){e.elite=true;e.hp*=3;e.dmg*=1.4;e.r*=1.25;e.sp*=1.15}e.maxHp=e.hp;return e}
+function mkBoss(id,x,y,scale){const b=BOSS[id];const e={type:id,boss:true,name:b.name,x,y,r:b.r,hp:b.hp*scale*D().hp,dmg:b.dmg*dmgMul(wave),sp:b.sp,col:b.col,t:1.5,st:'idle',a:0,flash:0,slow:0,burn:0,burnD:0,poi:0,poiS:0,dot:0,dotT:0,bc:0,ph:0,cyc:0,sub:0,enr:false,rage:1};e.maxHp=e.hp;return e}
 
 const FINAL=100,BW={5:['gore'],10:['hex'],15:['titan'],20:['sol','luna'],25:['venom'],30:['roc','warden'],35:['wyrm'],40:['sentinel'],45:['kraken'],50:['seraph'],
  55:['titan','venom'],60:['wyrm','roc'],65:['sentinel','warden'],70:['kraken','hex'],75:['sol','luna','seraph'],80:['kraken','sentinel'],85:['wyrm','venom','gore'],90:['seraph','warden','roc'],95:['titan','sentinel','wyrm'],100:['hollow']};
@@ -517,7 +527,7 @@ function onHit(e,ar){let dd=ar.d;if(P.berserk)dd*=1+(1-P.hp/P.maxHp)*.8;if(P.sla
 function hitPlayer(d,src){if(P.inv>0||state!=='play'||P.shellOn>0)return;
  if(Math.random()<P.dodge){txt(P.x,P.y-24,'Dodge','#a0f0e0');P.inv=.25;return}
  if(P.shieldUp){P.shieldUp=false;P.shieldT=0;txt(P.x,P.y-24,'Blocked','#6fb8ff');P.inv=.5;burst(P.x,P.y,'#6fb8ff',14);return}
- d*=1-P.armor;P.hp-=d;stats.taken+=d;P.inv=.7;shake=Math.max(shake,8);burst(P.x,P.y,'#ff4a4a',12);txt(P.x,P.y-24,'-'+Math.round(d),'#ff5a5a');
+ d*=1-P.armor;P.hp-=d;stats.taken+=d;P.inv=D().inv;shake=Math.max(shake,8);burst(P.x,P.y,'#ff4a4a',12);txt(P.x,P.y-24,'-'+Math.round(d),'#ff5a5a');
  if(P.hp<=0){if(P.revive>0){P.revive--;P.hp=P.maxHp*.5;P.inv=2.5;bullets.length=0;shake=14;burst(P.x,P.y,'#ffb04a',50,320,4);txt(P.x,P.y-40,'Phoenix rises!','#ffb04a',true)}else{P.hp=0;gameOver(false)}}}
 
 function eShot(x,y,a,sp,d,r=7,c='#ff5a3d',extra){sp*=bSpd();bullets.push(Object.assign({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r,d,c,l:8},extra||{}))}
@@ -750,7 +760,7 @@ function update(dt){time+=dt;
  shake=Math.max(0,shake-dt*30);
  // wave clear
  if(clearT<0&&!spawnQ.length&&!pending.length&&!enemies.length&&!banner){clearT=1.3;bullets.length=0;hazards.length=0;
-  const bw=wave%5===0;picks=bw?2:1;const wc=Math.round((10+wave*4)*(bw?3:1));addCoins(wc);txt(P.x,P.y-48,'+'+wc+' coins','#f4c64a',true);if(!bw&&(P.fortune||Math.random()<.25+.03*((S.luckLv||0)+P.luck))){addGems(1);txt(P.x,P.y-70,'+1 gem','#5fe0ff')}save();if(bw){P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.3);txt(P.x,P.y-30,'Boss slain: +30% HP','#7dff9a',true)}}
+  const bw=wave%5===0;picks=bw?2:1;const wc=Math.round((10+wave*4)*(bw?3:1));addCoins(wc);txt(P.x,P.y-48,'+'+wc+' coins','#f4c64a',true);if(!bw&&(P.fortune||Math.random()<.25+.03*((S.luckLv||0)+P.luck))){addGems(1);txt(P.x,P.y-70,'+1 gem','#5fe0ff')}save();if(bw&&D().heal){P.hp=Math.min(P.maxHp,P.hp+P.maxHp*D().heal);txt(P.x,P.y-30,'Boss slain: +'+Math.round(D().heal*100)+'% HP','#7dff9a',true)}}
  if(clearT>=0){clearT-=dt;if(clearT<=0&&!pickups.length){clearT=-1;
   if(wave===FINAL&&!endless){gameOver(true);return}openUpgrade()}else if(clearT<=0)clearT=.01}}
 
@@ -890,7 +900,7 @@ function bar(x,y,w,h,k,c,bg='#0009'){ctx.fillStyle=bg;ctx.beginPath();ctx.roundR
 function drawHUD(){ctx.textAlign='left';
  ctx.fillStyle='#f3e9d6';ctx.font='900 20px Cinzel';ctx.fillText(endless?'Wave '+wave+' · endless':'Wave '+wave+' / '+FINAL,20,30);
  bar(20,42,220,16,P.hp/P.maxHp,P.hp/P.maxHp<.3?'#ff4a3a':'#5fd45a');ctx.fillStyle='#fff';ctx.font='800 12px Nunito';ctx.fillText(Math.ceil(P.hp)+' / '+Math.round(P.maxHp),28,54);
- ctx.fillStyle='#d9c9ad';ctx.font='700 13px Nunito';ctx.fillText('Kills '+stats.kills,250,55);if(wave>EXP0){ctx.fillStyle='#ff6a5a';ctx.font='800 12px Nunito';ctx.fillText('Threat ×'+exH(wave).toFixed(1),250,74)}ctx.textAlign='right';ctx.font='800 15px Nunito';ctx.fillStyle='#f3e9d6';ctx.fillText(S.gems,W-128,32);drawGem(W-128-ctx.measureText(S.gems).width-12,27,7);ctx.fillText(S.coins.toLocaleString(),W-128,56);drawCoin(W-128-ctx.measureText(S.coins.toLocaleString()).width-12,51,6);ctx.textAlign='left';
+ ctx.fillStyle='#d9c9ad';ctx.font='700 13px Nunito';ctx.fillText('Kills '+stats.kills,250,55);ctx.font='800 12px Nunito';if(runDiff){ctx.fillStyle=D().c;ctx.fillText(D().n,20,74)}if(wave>EXP0){ctx.fillStyle='#ff6a5a';ctx.fillText('Threat ×'+(exH(wave)*D().hp).toFixed(1),250,74)}ctx.textAlign='right';ctx.font='800 15px Nunito';ctx.fillStyle='#f3e9d6';ctx.fillText(S.gems,W-128,32);drawGem(W-128-ctx.measureText(S.gems).width-12,27,7);ctx.fillText(S.coins.toLocaleString(),W-128,56);drawCoin(W-128-ctx.measureText(S.coins.toLocaleString()).width-12,51,6);ctx.textAlign='left';
  if(P.shield){ctx.fillStyle=P.shieldUp?'#6fb8ff':'#6fb8ff55';ctx.beginPath();ctx.arc(254,26,7,0,TAU);ctx.fill()}
  // speed button
  {const sp=SPEEDS[spdI],on=sp>1;ctx.fillStyle=on?'#f4c64acc':'#0007';ctx.beginPath();ctx.roundRect(W-116,14,46,44,10);ctx.fill();ctx.fillStyle=on?'#1b1206':'#f3e9d6';ctx.beginPath();for(const o of[0,9]){ctx.moveTo(W-106+o,26);ctx.lineTo(W-97+o,33);ctx.lineTo(W-106+o,40);}ctx.fill();ctx.font='800 12px Nunito';ctx.textAlign='center';ctx.fillText(sp+'×',W-93,53);ctx.textAlign='left'}
@@ -923,10 +933,11 @@ function renderGuide(){const inRun=!!P&&gFrom==='pause',tabs=[['run','Your run']
   for(let r=4;r>=0;r--){h+=`<h3 style="color:${RC[r]}">${RN[r]}</h3>`+UP.filter(u=>u.r===r).map(u=>{const have=P&&gFrom==='pause'&&P.lv[u.id];return `<div class="gi"><span class="ic">${icon(u)}</span><span><b>${u.n}</b><small>${u.d} · ${u.m>=99?'no limit':'max '+u.m}${r===4?' · from wave 8':''}${have?` · <span class="have">you have ${u.m>1?'level '+P.lv[u.id]:'it'}</span>`:''}</small></span></div>`}).join('')}}
  else if(gTab==='foes'){h+='<h3>Bosses</h3>'+Object.entries(BOSS).map(([k,b])=>`<div class="gi"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="${b.col}"/><circle cx="12" cy="15" r="3" fill="#fff"/><circle cx="22" cy="15" r="3" fill="#fff"/></svg></span><span><b>${b.name}</b><small>First at wave ${BINTRO[k]} · ${BDESC[k][1]}</small></span></div>`).join('');
   h+='<h3>Enemies</h3>'+Object.entries(ET).map(([k,t])=>`<div class="gi"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="18" r="${Math.min(14,t.r*.7)}" fill="${t.col}"/></svg></span><span><b>${ENAME[k]}</b><small>${t.from<99?'From wave '+t.from+' · ':''}${EDESC[k]}</small></span></div>`).join('');
-  h+='<p class="small">Enemies gain health and damage every wave. From wave 21 they grow exponentially: +4% HP and +3% damage compounding every wave. After wave 50 this speeds up to +9% HP and +6% damage per wave. They also get faster, and from wave 26 their bullets speed up too. The Threat number in the top bar shows the HP bonus. From wave 25, elite enemies with gold rings appear more and more often: 3× HP, 1.4× damage, faster, and they drop extra coins. Spawn points flash red just before an enemy appears.</p>'}
+  h+='<p class="small">Enemies gain health and damage every wave. From wave 11 they grow exponentially: +5% HP and +3.5% damage compounding every wave. After wave 50 this speeds up to +10% HP and +7% damage per wave. They also get faster, and from wave 26 their bullets speed up too. The Threat number in the top bar shows the HP bonus. From wave 25, elite enemies with gold rings appear more and more often: 3× HP, 1.4× damage, faster, and they drop extra coins. Spawn points flash red just before an enemy appears.</p>'}
  else{h+=`<h3>Goal</h3><ul><li>Survive ${FINAL} waves. A boss fight comes every 5 waves. New bosses arrive up to wave 50, then they return as twin and triple fights, with the Hollow King at wave ${FINAL}.</li><li>After winning you can keep going in endless mode, with a random pair of bosses every 5 waves.</li></ul>
+  <h3>Difficulty</h3><ul>${DIFFS.map(d=>`<li><b style="color:${d.c}">${d.n}</b>: ${d.d}</li>`).join('')}<li>Pick it on the main menu before starting a run. A run keeps its difficulty when resumed.</li></ul>
   <h3>Controls</h3><ul><li>Move with WASD or the arrow keys, or drag anywhere on a touch screen.</li><li>You shoot automatically at the nearest enemy, even while moving, and lead moving targets.</li><li>F or the ▶▶ button in the top bar switches game speed between 1×, 1.5×, 2× and 3×. You can also set it in the pause menu, and your choice is remembered.</li><li>P or Esc pauses. In the upgrade screen, keys 1, 2 and 3 pick a card.</li></ul>
-  <h3>Upgrades</h3><ul><li>Clearing a wave gives 1 upgrade pick. A boss wave gives 2 picks and heals 30% HP.</li><li>Rarities: Common, Rare, Epic, Legendary, Mythic. Mythics appear from wave 8.</li><li>The first pick after a boss always offers a Legendary. From wave 10, the second pick always offers a Mythic.</li></ul>
+  <h3>Upgrades</h3><ul><li>Clearing a wave gives 1 upgrade pick. A boss wave gives 2 picks and heals 30% HP on Normal (20% on Hard, 10% on Nightmare, none on Inferno).</li><li>Rarities: Common, Rare, Epic, Legendary, Mythic. Mythics appear from wave 8.</li><li>The first pick after a boss always offers a Legendary. From wave 10, the second pick always offers a Mythic.</li></ul>
   <h3>Health</h3><ul><li>Being hit gives you a moment of safety while your archer flashes.</li><li>Enemies sometimes drop hearts that heal 15% HP. Bosses drop 3.</li></ul>
   <h3>Coins and gems</h3><ul><li>Enemies drop coins, and every cleared wave pays a coin bonus (3× on boss waves). Coins and gems fly to you when you get close, and all drops are pulled in when a wave ends.</li><li>Gems are rare: bosses drop a few, and normal waves sometimes give one.</li><li>Coins and gems stay in your wallet even if you lose the run.</li></ul>
   <h3>Armory</h3><ul><li>Gear only comes from crates. Iron Crates cost ${CR.iron.cost} coins. Royal Crates cost ${CR.royal.cost} gems and have better odds. God Crates cost ${CR.god.cost} gems and hold only Legendary and Mythic gear. Mythic gear is found nowhere else. You can open 1, 10 or 50 at once.</li><li>Pity: an Iron Crate guarantees Epic or better by the ${CR.iron.pity}th open, a Royal Crate guarantees a Legendary by the ${CR.royal.pity}th, and a God Crate guarantees a Mythic by the ${CR.god.pity}th. The counter resets when you get that rarity.</li><li>Duplicates add forge levels (+1, +2, +3 or +5 by rarity). Past level 10 they turn into coins.</li><li>Equip one piece per slot. Forge the equipped piece with coins, up to level 10.</li><li>Luck (Armory level plus in-run clovers) improves crate odds, rare upgrade cards and drop rates.</li></ul>
@@ -936,11 +947,11 @@ $('guide').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('guideBtn').onclick=()=>openGuide('menu');$('guideBtn2').onclick=()=>openGuide('pause');
 
 /* ---------- run save / resume ---------- */
-function saveRun(){if(!P)return;try{localStorage.setItem('qf_run',JSON.stringify({P,wave,endless,run,stats:{kills:stats.kills,dmg:stats.dmg,taken:stats.taken,bosses:stats.bosses,el:performance.now()-stats.start}}))}catch(e){}}
+function saveRun(){if(!P)return;try{localStorage.setItem('qf_run',JSON.stringify({P,wave,endless,run,diff:runDiff,stats:{kills:stats.kills,dmg:stats.dmg,taken:stats.taken,bosses:stats.bosses,el:performance.now()-stats.start}}))}catch(e){}}
 function loadRun(){try{return JSON.parse(localStorage.getItem('qf_run'))}catch(e){return null}}
 function clearRun(){try{localStorage.removeItem('qf_run')}catch(e){}}
 function showResume(){const r=loadRun();const b=$('resumeRunBtn');if(r&&r.P){b.style.display='';b.textContent=`Resume run · wave ${r.wave}`;$('startBtn').textContent='New run';$('startBtn').className='alt'}else{b.style.display='none';$('startBtn').textContent='Start run';$('startBtn').className=''}}
-function resumeRun(){const r=loadRun();if(!r)return;reset();
+function resumeRun(){const r=loadRun();if(!r)return;runDiff=r.diff||0;reset();
  P=Object.assign(newPlayer(),r.P);P.x=W/2;P.y=AY1-140;P.inv=1;P.webT=0;P.shellOn=0;P.shootT=0;
  enemies=[];pending=[];spawnQ=[];endless=r.endless;run=r.run||{coins:0,gems:0};
  stats={kills:r.stats.kills,dmg:r.stats.dmg,taken:r.stats.taken,bosses:r.stats.bosses,start:performance.now()-r.stats.el};
@@ -954,7 +965,7 @@ function gameOver(win){state='over';save();clearRun();$('earned').innerHTML=`Thi
  $('overSub').textContent=win?'The Hollow King is defeated and the ring is yours.':`You fell on wave ${wave}${wave%5===0?' to the boss':''}.`;
  $('overStats').innerHTML=[['Wave',wave],['Kills',stats.kills],['Bosses slain',stats.bosses],['Damage dealt',Math.round(stats.dmg).toLocaleString()],['Upgrades',Object.values(P.lv).reduce((a,b)=>a+b,0)],['Time',`${secs/60|0}:${String(secs%60).padStart(2,'0')}`]].map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('');
  $('endlessBtn').style.display=win?'':'none';$('over').classList.add('on');showBest()}
-function start(){clearRun();reset();state='play';['menu','over','pause','upg'].forEach(i=>$(i).classList.remove('on'))}
+function start(){clearRun();runDiff=S.diff||0;reset();state='play';['menu','over','pause','upg'].forEach(i=>$(i).classList.remove('on'))}
 function pause(on){if(on&&state==='play'){state='paused';$('owned').innerHTML=UP.filter(u=>P.lv[u.id]).map(u=>`<span style="color:${u.c}">${u.n} ${P.lv[u.id]>1?'×'+P.lv[u.id]:''}</span>`).join('')||'<span>No upgrades yet</span>';$('pause').classList.add('on')}
  else if(!on&&state==='paused'){state='play';$('pause').classList.remove('on')}}
 $('startBtn').onclick=start;$('againBtn').onclick=start;$('armBtn').onclick=()=>openArmory('menu');$('armBtn2').onclick=()=>openArmory('over');addEventListener('pagehide',save);
@@ -981,6 +992,8 @@ const SPEEDS=[1,1.5,2,3];let spdI=Math.max(0,SPEEDS.indexOf(S.speed||1));
 function cycleSpeed(i){spdI=i===undefined?(spdI+1)%SPEEDS.length:i;S.speed=SPEEDS[spdI];save();renderSpeedBtns();if(P&&state==='play')txt(P.x,P.y-40,'Speed '+SPEEDS[spdI]+'×','#f4c64a',true)}
 function renderSpeedBtns(){$('spdRow').innerHTML=SPEEDS.map((v,i)=>`<button class="${i===spdI?'':'alt'}" data-spd="${i}" aria-pressed="${i===spdI}">${v}×</button>`).join('')}
 $('spdRow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cycleSpeed(+b.dataset.spd)});renderSpeedBtns();
+function renderDiff(){const i=S.diff||0;$('diffRow').innerHTML=DIFFS.map((d,k)=>`<button class="${k===i?'on':''}" style="--dc:${d.c}" data-d="${k}" aria-pressed="${k===i}">${d.n}</button>`).join('');$('diffDesc').textContent=DIFFS[i].d}
+$('diffRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.diff=+b.dataset.d;save();renderDiff()});renderDiff();
 let last=performance.now();
 function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;requestAnimationFrame(loop);try{const sp=SPEEDS[spdI],n=Math.ceil(sp);for(let i=0;i<n&&state==='play';i++)update(dt*sp/n);render()}catch(err){console.error(err)}}
 requestAnimationFrame(loop);
