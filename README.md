@@ -129,6 +129,28 @@ New enemies appear as the waves climb: Bombers (wave 12), Totems (18), Wraiths (
 
 After you win you can continue in endless mode, where random pairs of any of the 14 bosses appear every 5 waves.
 
+### 15 more free classes
+
+These are unlocked for everyone from the start. Each has its own attack, signature ability, look, starting weapon, 16-card upgrade set, multi-attack card, two legendary evolutions and an evolved form.
+
+| Class | Attack | Signature | Look | Evolved form |
+|---|---|---|---|---|
+| **Mist Ninja** | A fan of spinning shuriken that bounce once | **Smoke Bomb**: 2 s of invulnerability, and foes in the smoke are stunned (every 10 s) | Black hood and mask, red headband and scarf | Shadow Master |
+| **Iron Monk** | Full-circle staff spin; every 3rd attack fires a chi wave | **Chi Burst**: a 200% shockwave that pushes foes away and heals you 5% (every 8 s) | Shaved head, prayer marks, bead necklace, orange robe | Grandmaster |
+| **Grove Druid** | Homing thorn seeds that poison | **Overgrowth**: roots hold every nearby foe and you heal 10% (every 10 s) | Antlers, leaf hood and cape, leafy staff | Archdruid |
+| **Wandering Bard** | Two homing notes that pierce | **Battle Hymn**: +30% damage and attack speed for 5 s (every 12 s) | Feathered purple cap, lute | Maestro |
+| **Sea Rover** | Flintlock shots; every 4th is an exploding cannonball | **Broadside**: 8 cannonballs crash onto foes (every 11 s) | Tricorn with skull, eyepatch, red coat | Dread Captain |
+| **Northern Raider** | Heavy spinning axes that cut through 2 foes | **Berserker Rage**: +50% damage and +40% attack speed for 5 s, and heal 15% (every 12 s) | Horned helm, orange braided beard, fur cape | Berserker King |
+| **Alchemist** | Flasks that shatter into a poison splash | **Transmutation**: the weakest normal foe turns to gold and drops coins (every 10 s) | Goggles, wild hair, apron of vials, satchel | Grand Alchemist |
+| **Bone Caller** | Piercing bone spears | **Raise Dead**: 2 skeleton warriors fight for you for 12 s (every 10 s) | Skull mask with green eyes, black robe, skull staff | Lord of Bones |
+| **Sun Cleric** | Homing holy orbs | **Sanctuary**: heal 20% and smite 4 foes (every 12 s) | White and gold mitre, sun emblem, sun mace | High Priest |
+| **Wandering Ronin** | Crescent katana slashes; every 4th is an arena-wide Iaido draw for 300% | **Moonlight Draw**: a full-circle 250% slash that causes bleeding (every 10 s) | Topknot, red headband, red armour plates, katana | Sword Saint of the East |
+| **Frost Witch** | Piercing icicles that chill | **Blizzard**: freezes every foe for 2 s and hits all of them for 150% (every 12 s) | Tall blue witch hat, pale blue hair, ice wand | Winter Empress |
+| **Tinkerer** | Bursts of 2 quick nails | **Turret**: build a turret that fires twice a second for 20 s, up to 3 (every 9 s) | Hard hat, goggles, overalls, steaming backpack | Master Engineer |
+| **Falconer** | Arrows, while a falcon dives at a foe every 3 s for 200% | **Hunting Call**: 6 falcon dives in a row (every 12 s) | Green hood with a red feather, quiver, falcon | Sky Warden |
+| **Chakram Thief** | A chakram that bounces between up to 4 foes | **Whirling Rings**: 8 chakrams burst out in every direction (every 10 s) | Purple bandana and face scarf | Ringmaster Thief |
+| **Vampire Noble** | 3 homing bats that heal you on every hit | **Blood Moon**: drain every nearby foe for 150% and heal 15% (every 14 s) | Slicked black hair, red eyes, fangs, high-collared cape | Vampire Lord |
+
 ## Cursed Arts expansion (500 gems)
 
 Seven extra classes, unlocked together for 500 gems from the class picker on the main menu. Tap a 🔒 class to read about it and buy the pack. Each account buys it separately. They are original characters inspired by sorcery-battle anime archetypes:
