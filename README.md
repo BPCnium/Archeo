@@ -327,6 +327,26 @@ The Boundless Sorcerer and the Rending Monarch fused into one body. It is an ori
 - **Look:** split hair (white spikes and red spikes), one glowing blue eye and one glowing red eye, cursed markings, a shadow cape with clawed arms, a faint galaxy ring, and a blue orb and a red orb orbiting.
 - **Evolved form, Sovereign of the Void Shrine:** kills have a 25% chance to rain cursed blades, and every 5 s nearby foes are dragged together.
 
+## Omega characters (10,000 gems each)
+
+Omegas are a new tier above Ultras: the strongest characters in the game. Each is unlocked separately in the **Ω Omega characters** section of the class menu. They are original characters inspired by the top sorcery-battle anime fighters.
+
+Every Omega has:
+- about 3× base damage and 3× max HP, plus 20% damage reduction;
+- **Omega Rebirth:** once per run, a lethal hit brings you back at full HP instead;
+- an **Omega Ultimate** that charges for 25 s of battle and fires by itself. A small Ω gauge under your character shows the charge;
+- a signature move, its own attack and look, a 16-card upgrade set, a multi-attack card, 2 legendary evolutions and an evolved form.
+
+| Omega | Attack | Signature | Omega Ultimate | Look |
+|---|---|---|---|---|
+| **Limitless Sovereign** | Homing Blue orbs that drag foes together. Every 3rd attack detonates Red on the nearest foe for 350%. Infinity erases enemy shots near you | **Hollow Purple**: every 9 s, a giant purple beam for 1400% | **Domain: Endless Void**: every foe freezes for 5 s and takes 120% every half second | White spiky hair, black blindfold (glowing blue eyes in the domain or when evolved), dark uniform, blue and red orbs |
+| **Cursed Sovereign** | Dismantle cuts up to 3 foes each attack. Every 3rd attack Cleaves the nearest foe for 300% plus 6% of its max HP | **Flame Arrow**: every 12 s, a fire beam for 1600% that sets foes alight | **Domain: Shrine of Endless Cuts**: for 6 s, cuts rain on every foe in the arena | Pink spiky hair, four red eyes, face markings, four arms, white kimono; a fanged shrine appears behind you |
+| **Heavenless Breaker** | Wide chain-blade sweeps. Every 4th attack throws a piercing spear. 35% faster with +15% dodge | **Blitz**: every 8 s, flash through up to 6 foes for 500% each | **Heavenly Pact Unbound**: for 6 s, double attack speed, double damage and no damage taken | Black hair, mouth scar, black shirt, a purple curse coiled around your shoulders |
+| **Black Spark Vessel** | Rapid punches. Each hit has a 15% chance of a **Black Flash** for +400%. Each one gives +2% damage for the run (up to 25) and doubles the chance for 4 s | **Divergent Fist**: every 10 s, a delayed second impact for 600% | **Soul Strike Barrage**: for 6 s, pummel every foe near you, with a guaranteed Black Flash every 5th blow | Pink hair with a dark undercut, red hood, navy hoodie, scars under the eyes |
+| **Eight-Spoke Divine General** | Huge sword swings. Every 6 s in battle the wheel turns: +8% damage, +3% damage reduction, a 5% heal and a 300% shockwave (up to 10 turns per run) | **Wheel Turn** | **Total Adaptation**: for 6 s, no damage taken, double damage and a 30% heal | Giant white body, head wings, a golden eight-spoked wheel over the head, a glowing sword |
+
+Evolved forms: Sovereign Beyond Limits, Heian Calamity, Unbound Breaker, Awakened Vessel and Wheel of Totality.
+
 ## Evolving your character
 
 Every class you own can be evolved once from the class menu for 400 gems, and stays evolved on that account. An evolved class gets:
@@ -412,7 +432,7 @@ Mythic is the rarest tier: 6 upgrades shown on shimmering cards with shifting co
 
 ## Coins, gems and the Armory
 
-Enemies drop coins, and every cleared wave pays a coin bonus. Gems are rarer: bosses drop a few, and normal waves sometimes give one. Your coins and gems are kept between runs, saved in your browser.
+Enemies drop coins, and every cleared wave pays a coin bonus. Gems are rarer: bosses drop a few, and normal waves sometimes give one. Your coins and gems are kept between runs, saved in your browser. Accounts that existed before the Omega update get a one-time gift of 50,000 gems, shown in a message on the menu.
 
 Spend them in the **Armory**, which you can open from the main menu or the game-over screen. You can't buy gear directly. Every item comes from a crate:
 
