@@ -254,6 +254,24 @@ Every class you own can be evolved once from the class menu for 400 gems, and st
 | Jackpot Gambler | High Roller | Kills can spin a random blast, ring, chain or strike |
 | Null Hunter | Apex Hunter | +25% damage while moving, +10% move speed |
 
+### Evolved character designs
+
+Each evolved form has its own look. The class menu shows an animated preview of the class next to its evolved form.
+
+- **Sky Marksman:** white-and-gold feathered wings, a laurel circlet, light arrows rising behind, golden eyes.
+- **Paladin King:** a flowing red cape, gold pauldrons, a jewelled crown and a giant spectral sword hovering behind.
+- **Beast Queen:** a spiky plum fur mane, cat ears with a gem tiara, amber eyes and orbiting lightning.
+- **Dragoon Lord:** blue dragon wings, a horned helm with a red plume and a glowing visor.
+- **Walking Arsenal:** a jetpack with flickering thrusters, a shoulder rocket pod, a cyan visor and a blinking antenna.
+- **Archmage:** a rotating rune circle, a tall starry hat, a long white beard and orbiting spell orbs.
+- **The Boundless Apex:** the blindfold comes off to show glowing blue eyes, with white hair, a starry galaxy ring and orbiting blue and red orbs.
+- **Demon Sovereign:** curved demon horns, a dark crimson cape, four clawed shadow arms, red eyes and rising embers.
+- **Spark Master:** a red headband with flowing tails, black-red lightning crackling around the body and glowing fists.
+- **Night Sovereign:** a hood with violet eyes, a crescent moon behind and two shadow wolves at the sides.
+- **Ascended Beast:** a huge rotating golden eight-spoked wheel, and a white mask with four eye slits and fins.
+- **High Roller:** a top hat with a tucked card, a gold monocle that glints, and orbiting cards and coins.
+- **Apex Hunter:** a trailing red scarf, green eyes, rising green aura and an orbiting chain blade.
+
 ### Domain Expansion: Boundless Infinity
 
 The evolved Boundless Sorcerer's eyes blaze and a domain meter appears under the health bar.
