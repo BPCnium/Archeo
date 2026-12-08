@@ -383,6 +383,7 @@ const DUP=[1,2,3,5,8];
 S.pity=Object.assign({iron:0,royal:0,god:0},S.pity||{});S.luckLv=S.luckLv||0;S.luckMax=Math.max(S.luckMax||0,S.luckLv);
 if(!S.grant1){S.grant1=1;S.coins=100000;S.gems=5000;save()}
 if(!S.grant3){S.grant3=1;if(ACC.cur===''||parseInt(ACC.cur.slice(1),36)<1796608181714){S.gems+=1000;S.gift=1000}save()}
+if(!S.grant4){S.grant4=1;if(ACC.cur===''||parseInt(ACC.cur.slice(1),36)<1796694288613){S.gems+=10000;S.gift=(S.gift||0)+10000}save()}
 const GICON={bow:'M14 6 C34 10 38 30 14 42 M14 6 V42 M8 24 H40 M34 18 L40 24 L34 30',armor:'M12 10 L20 6 H28 L36 10 L40 20 L34 22 V42 H14 V22 L8 20Z',ring:'M24 28 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M18 12 L24 6 L30 12 L24 18Z',boots:'M14 6 H26 V28 L40 34 V42 H12 Z M12 36 H40'};
 function gIcon(g,sz=34,lock){return `<svg viewBox="0 0 48 48" width="${sz}" height="${sz}" fill="none" stroke="${lock?'#4a3a2c':RCOL[g.r]}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${GICON[g.s]}"/></svg>`}
 function crateSVG(k,sz=70){if(k==='god')return godSVG(sz);
