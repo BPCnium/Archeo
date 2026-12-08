@@ -230,6 +230,19 @@ Other cards give extra damage only in some situations: against bosses, or burnin
 
 **Null Hunter:** Tracker (Rare), Snare Trap (Rare), Pounce (Rare), Sixth Sense (Rare), Serrated Chain (Rare), Apex Predator (Epic), Throwing Knives (Epic), Bloodhound (Epic), Silent Ambush (Epic), Smoke Bomb (Legendary), Soul Splitter (Legendary), Body Unbound (Mythic).
 
+## Ultra characters (3,000 gems each)
+
+Four brand-new standalone characters, each unlocked separately from the class menu. Each is far stronger than a normal class: about double the base damage and health. Each has its own attack, signature ability, look, 16-card upgrade set, multi-attack card and legendary evolutions, and can also be evolved.
+
+| Ultra | Attack | Signature | Look |
+|---|---|---|---|
+| **Starborn Emperor** | 3 piercing homing star orbs; every 5th attack opens a Black Hole that drags foes in and erupts | **Big Bang**: every 14 s, a supernova hits everything near you for 800% | Starry night cape, rotating star wheel, crown of light rays, star scepter |
+| **Dragon God** | A wide cone of dragonfire that burns everything in it | **Dragon Dive**: every 10 s, a blazing dive into the biggest group for 400%, setting them alight | Red dragon wings and swishing tail, horns, scales, claws |
+| **Chrono Reaper** | A huge scythe sweep for 120% that reaps normal foes below 12% HP | **Time Stop**: every 12 s, time freezes for 3 s; foes stop, their shots vanish and you deal 50% more damage | Hooded black cloak, floating hourglass, glowing scythe |
+| **Storm Titan** | Lightning that chains through 5 foes and can stun | **Tempest**: lightning strikes a random foe every 1.2 s, and every wave starts with a 30% max-HP barrier | Storm clouds overhead, horned helm, braided beard, armour, thunder hammer |
+
+Evolved forms: Cosmic Sovereign, Elder Dragon God, Lord of Endings and Primordial Titan.
+
 ## Evolving your character
 
 Every class you own can be evolved once from the class menu for 400 gems, and stays evolved on that account. An evolved class gets:
