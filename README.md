@@ -185,10 +185,17 @@ On this map, curse spirits replace the usual monsters:
 | Bloated Curse | 32 | Huge tank that bursts into a ring of shots |
 | Watching Eye | 48 | Long-range sniper with a laser sight |
 
-It also has three new bosses, mixed in with the normal ones later on (wave 100 is the Hollow King together with the Thousand-Hand Calamity):
+It has its own set of 10 cursed bosses. Every boss wave (every 5 waves) uses only cursed bosses, so no normal-map bosses appear, and each of the first 9 boss waves brings a new one. Later boss waves pair and triple them up in different mixes. Endless mode past wave 100 also draws only from cursed bosses.
 - **Plague Mother** (wave 5): births swarms of curses and spits globs that become poison pools.
 - **The Veilwalker** (wave 10): fades out, reappears beside you, then sprays rings and spirals.
 - **Thousand-Hand Calamity** (wave 15): calls down telegraphed cutting lines across the arena. At half HP it opens a domain that rains cuts on you for 5 s.
+- **The Ashen Crown** (wave 20): a volcano-headed curse. Calls telegraphed meteors down around you, scatters embers that leave burning pools and erupts in rings of fire.
+- **The Bloom Warden** (wave 25): a masked tree curse with branch horns and flowers. Sends lines of roots bursting up toward you, fires seed volleys and thorn rings. At half HP it opens a Flower Field: it heals 8% and roots erupt all around.
+- **The Tide Abyss** (wave 30): an octopus-like sea curse. Fires schools of fish, sends out tidal waves and calls curses to its side. At half HP it opens **Domain: Endless Shore**, and fish rain down from the top of the arena for 5 s.
+- **The Grave Pox Deity** (wave 35): a gravestone-headed plague curse. Drops a coffin on your position (move out before it lands), raises Grudge Dolls, Shrouds and Maws, and spits rot pools. At half HP it drops extra coffins around you.
+- **The Bloodbound Brother** (wave 40): a cursed-blood fighter with blood orbs circling him. Fires piercing blood beams (shown first as a warning line), accelerating blood orbs, and a Supernova of blood bursts around you.
+- **The Adapting Wheel General** (wave 45): a giant with an eight-spoked wheel over its head. Every 7 s the wheel turns and it adapts, taking 12% less damage (up to 60%) and healing 3%. Kill it fast. Attacks with sword cuts, dashes and ground slams.
+- **The Four-Armed Tyrant** (wave 100, final boss): a four-armed, four-eyed king of curses. Fires cut barrages, a cross-shaped Cleave, a huge flame beam and dash rings. At half HP it opens **Domain: Shrine of Ruin**, raining cuts on you for 7 s.
 
 ### Cursed chests
 
