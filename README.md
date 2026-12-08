@@ -230,6 +230,42 @@ Other cards give extra damage only in some situations: against bosses, or burnin
 
 **Null Hunter:** Tracker (Rare), Snare Trap (Rare), Pounce (Rare), Sixth Sense (Rare), Serrated Chain (Rare), Apex Predator (Epic), Throwing Knives (Epic), Bloodhound (Epic), Silent Ambush (Epic), Smoke Bomb (Legendary), Soul Splitter (Legendary), Body Unbound (Mythic).
 
+## Evolving your character
+
+Every class you own can be evolved once from the class menu for 400 gems, and stays evolved on that account. An evolved class gets:
+
+- +25% damage and +25% max HP;
+- a glowing aura and a halo;
+- a new signature ability:
+
+| Class | Evolved form | Ability |
+|---|---|---|
+| Archer | Sky Marksman | Every 5 s, a ring of 8 arrows |
+| Sword Fighter | Paladin King | Holy lightning every 6 s, 5% less damage taken |
+| Whip Wielder | Beast Queen | Every 5th attack chains lightning through 4 foes |
+| Spear Lancer | Dragoon Lord | A meteor every 5 s |
+| Gunner | Walking Arsenal | A homing rocket every 3 s |
+| Wizard | Archmage | 4 meteors every 6 s |
+| Boundless Sorcerer | The Boundless Apex | **Domain Expansion: Boundless Infinity** (below) |
+| Rending Monarch | Demon Sovereign | Kills can strike 6 random foes |
+| Iron Fist | Spark Master | Critical hits explode |
+| Shade Summoner | Night Sovereign | Shadow pulls every 6 s, dart volleys every 4th attack |
+| The Adapter | Ascended Beast | Getting hit gives you a barrier |
+| Jackpot Gambler | High Roller | Kills can spin a random blast, ring, chain or strike |
+| Null Hunter | Apex Hunter | +25% damage while moving, +10% move speed |
+
+### Domain Expansion: Boundless Infinity
+
+The evolved Boundless Sorcerer's eyes blaze and a domain meter appears under the health bar.
+
+- **Charging:** the meter fills in 30 s, and faster with kills.
+- **Casting:** it casts by itself when 4 or more foes or a boss are out. You can also press E.
+- **What happens:** space folds into an endless starry void, with nebulae, spiralling stars, streams of information and a great eye opening at its centre.
+  - Every foe, bosses included, is held in place and their shots vanish.
+  - You are untouchable.
+  - Every foe takes 90% damage every 0.4 s.
+  - After about 5.5 s the domain collapses for 500% damage to everything.
+
 ## Legendary evolutions
 
 Every legendary upgrade now has an evolution, 49 in all. As with other evolutions, once you own a legendary at its max level its evolution is guaranteed to appear as a card from wave 15.
