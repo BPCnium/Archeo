@@ -294,6 +294,19 @@ Four brand-new standalone characters, each unlocked separately from the class me
 
 Evolved forms: Cosmic Sovereign, Elder Dragon God, Lord of Endings and Primordial Titan.
 
+### More cursed ultras (3,000 gems each)
+
+These are four original characters inspired by other famous cursed-energy fighters. Like the other Ultras, each has its own attack, signature, look, 16-card upgrade set, multi-attack card, 2 legendary evolutions and an evolved form.
+
+| Ultra | Attack | Signature | Look |
+|---|---|---|---|
+| **Queen-Bound Swordsman** | Katana slashes. The Cursed Queen spirit claws a foe every 1.4 s for 150%, and every 5th slash she slams the ground for 300% | **Pure Love**: every 14 s, the Queen fires a huge pink beam through the biggest group for 900% | White uniform, katana, and a giant pale spirit with long black hair, a toothy grin and clawed arms |
+| **Curse Shepherd** | Homing curse-spirit orbs. Each normal foe you kill has a 35% chance to be absorbed as a curse, up to 12, and more curses fire more orbs | **Maelstrom**: every 12 s, a black spiral drags foes in and hits for 250% plus 60% per stored curse | Black monk robe with a gold sash, hair bun, earrings, curses circling you |
+| **Soul Sculptor** | Palm strikes. A normal foe below 35% HP is reshaped: it dies and bursts, hurting the foes around it. Every 4th strike fires a piercing spike arm | **Domain: Perfect Form**: every 16 s, a 4 s domain freezes every foe. Each one takes 60% every half second, and normal foes below 50% HP are reshaped | Stitched face, long blue-grey hair, mismatched eyes |
+| **Deadly Judge** | Gavel blows that can stun, with a shockwave every 4th hit. A puppet judge floats beside you | **Domain: Deadly Sentencing**: every 15 s, a courtroom finds the strongest foe (or the boss) GUILTY. It is frozen and takes 50% more damage for 8 s, and you get the Executioner's Sword: it kills normal foes outright and deals double damage to bosses | Dark suit, red tie, gold badge, gavel; the gavel becomes a glowing sword |
+
+Evolved forms: Queen Fully Unleashed, Master of Curses, Perfected Soul Body and Judge of the Final Court.
+
 ### Fusion ultra: Boundless Monarch (5,000 gems)
 
 The Boundless Sorcerer and the Rending Monarch fused into one body. It is an original character inspired by that pairing.
