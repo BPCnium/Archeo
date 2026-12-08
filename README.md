@@ -230,7 +230,7 @@ Other cards give extra damage only in some situations: against bosses, or burnin
 
 **Null Hunter:** Tracker (Rare), Snare Trap (Rare), Pounce (Rare), Sixth Sense (Rare), Serrated Chain (Rare), Apex Predator (Epic), Throwing Knives (Epic), Bloodhound (Epic), Silent Ambush (Epic), Smoke Bomb (Legendary), Soul Splitter (Legendary), Body Unbound (Mythic).
 
-## Ultra characters (3,000 gems each)
+## Ultra characters (3,000 gems each, fusion 5,000)
 
 Four brand-new standalone characters, each unlocked separately from the class menu. Each is far stronger than a normal class: about double the base damage and health. Each has its own attack, signature ability, look, 16-card upgrade set, multi-attack card and legendary evolutions, and can also be evolved.
 
@@ -242,6 +242,19 @@ Four brand-new standalone characters, each unlocked separately from the class me
 | **Storm Titan** | Lightning that chains through 5 foes and can stun | **Tempest**: lightning strikes a random foe every 1.2 s, and every wave starts with a 30% max-HP barrier | Storm clouds overhead, horned helm, braided beard, armour, thunder hammer |
 
 Evolved forms: Cosmic Sovereign, Elder Dragon God, Lord of Endings and Primordial Titan.
+
+### Fusion ultra: Boundless Monarch (5,000 gems)
+
+The Boundless Sorcerer and the Rending Monarch fused into one body. It is an original character inspired by that pairing.
+
+- **Stats:** base damage ×2.4 and max HP ×2.2, on top of both classes' bonuses.
+- **Weapon:** Twin Seals gives +10% crit chance, a wider Infinity and longer cuts.
+- **Attack:** every attack fires the blue and red void orbs *and* carves cursed cuts into the nearest foe. The Violet Rift still opens every 8 attacks.
+- **Kept from both classes:** Infinity slows enemy shots around you. The Shrine domain fires every 14 s. The Boundless Infinity domain (key E or automatic) is available without evolving.
+- **Upgrades:** draws from both upgrade pools, including both multi-attack cards and all legendary evolutions.
+- **Signature, Violet Cleave:** every 12 s, a giant violet beam tears through the biggest group for 600% and leaves cuts on everything it hits.
+- **Look:** split hair (white spikes and red spikes), one glowing blue eye and one glowing red eye, cursed markings, a shadow cape with clawed arms, a faint galaxy ring, and a blue orb and a red orb orbiting.
+- **Evolved form, Sovereign of the Void Shrine:** kills have a 25% chance to rain cursed blades, and every 5 s nearby foes are dragged together.
 
 ## Evolving your character
 
