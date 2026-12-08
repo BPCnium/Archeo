@@ -214,11 +214,11 @@ Other cards give extra damage only in some situations: against bosses, or burnin
 
 **Gunner:** Incendiary Rounds (Rare), Cryo Rounds (Rare), Laser Sight (Rare), Bounty Hunter (Rare), Tactical Roll (Rare), Frag Rounds (Epic), Tesla Coil (Epic), Support Drone (Epic), Adrenaline (Epic), Airstrike (Legendary), Executioner Rounds (Legendary), Orbital Cannon (Mythic).
 
-**Wizard:** Hex (Rare), Ember Glyph (Rare), Rime Glyph (Rare), Arcane Study (Rare), Familiar (Rare), Mirror Image (Epic), Soul Siphon (Epic), Gravity Well (Epic), Arcane Burst (Epic), Ball Lightning (Legendary), Time Warp (Legendary), Starfall (Mythic).
+**Wizard:** Hex (Rare), Ember Glyph (Rare), Rime Glyph (Rare), Arcane Study (Rare), Familiar (Rare), Mirror Image (Epic), Soul Siphon (Epic), Gravity Snare (Epic), Arcane Burst (Epic), Ball Lightning (Legendary), Stopped Clock (Legendary), Astral Rain (Mythic).
 
-**Boundless Sorcerer:** Inward Pull (Rare), Outward Burst (Rare), Null Step (Rare), Infinite Distance (Rare), Sight Lock (Rare), Collapse (Epic), Absolute Stillness (Epic), Event Horizon (Epic), Echo Orb (Epic), Violet Void (Legendary), Untouchable (Legendary), Boundless Expanse (Mythic).
+**Boundless Sorcerer:** Inward Pull (Rare), Outward Burst (Rare), Null Step (Rare), Infinite Distance (Rare), Sight Lock (Rare), Collapse (Epic), Absolute Stillness (Epic), Ripple Field (Epic), Echo Orb (Epic), Violet Void (Legendary), Untouchable (Legendary), Boundless Expanse (Mythic).
 
-**Rending Monarch:** Deep Gash (Rare), Flay (Rare), Carnage (Rare), Dread Wave (Rare), Hunger (Rare), Crown of Spite (Epic), Cleaving Net (Epic), Blood Price (Epic), Dismantle (Epic), Thousand Cuts (Legendary), Abyssal Flame (Legendary), Sovereign Malevolence (Mythic).
+**Rending Monarch:** Deep Gash (Rare), Flay (Rare), Carnage (Rare), Dread Wave (Rare), Hunger (Rare), Crown of Spite (Epic), Cleaving Net (Epic), Blood Price (Epic), Dismantle (Epic), Rain of Blades (Legendary), Abyssal Flame (Legendary), Sovereign Malevolence (Mythic).
 
 **Iron Fist:** Dazing Blow (Rare), Counterpunch (Rare), In Your Face (Rare), Combo Meter (Rare), Grit (Rare), Ground Pound (Epic), Flow State (Epic), Bruiser (Epic), Shockwave Knuckle (Epic), Champion's Heart (Legendary), Thunder Fist (Legendary), Hundred Fists (Mythic).
 
@@ -229,6 +229,20 @@ Other cards give extra damage only in some situations: against bosses, or burnin
 **Jackpot Gambler:** Loaded Dice (Rare), Double Down (Rare), Coin Shower (Rare), Wild Card (Rare), All In (Rare), Slot Spin (Epic), Lucky Break (Epic), Insurance (Epic), Roulette (Epic), Chain Reaction (Legendary), The House Always Wins (Legendary), Mega Jackpot (Mythic).
 
 **Null Hunter:** Tracker (Rare), Snare Trap (Rare), Pounce (Rare), Sixth Sense (Rare), Serrated Chain (Rare), Apex Predator (Epic), Throwing Knives (Epic), Bloodhound (Epic), Silent Ambush (Epic), Smoke Bomb (Legendary), Soul Splitter (Legendary), Body Unbound (Mythic).
+
+## Legendary evolutions
+
+Every legendary upgrade now has an evolution, 49 in all. As with other evolutions, once you own a legendary at its max level its evolution is guaranteed to appear as a card from wave 15.
+
+- **Legendaries from the class sets** (2 per class): the evolution makes the original effect 60% stronger and makes it trigger more often (twice as often for timed and every-few-attacks effects). It also adds a new effect. For example:
+  - Airstrike becomes **Carpet Bomb**: kills can drop meteors.
+  - Eight-Fold Wheel becomes **Perfect Wheel**: also heals you and gives you barriers.
+- **Older legendaries:** each gets its own evolution. For example:
+  - Arrow Storm becomes **Tempest of Arrows**: the ring fires every 2nd attack.
+  - Dragoon Leap becomes **Skyfall**: you leap every 3 s.
+  - Sentry Turret becomes **Rocket Sentry**: a faster turret, plus homing rockets.
+  - Meteor becomes **Armageddon**: extra meteor showers.
+  - Phoenix Heart becomes **Eternal Flame**: a second revive and health regeneration.
 
 ## Luck
 
