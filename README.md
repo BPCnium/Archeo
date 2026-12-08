@@ -202,6 +202,8 @@ Some of the effects:
 - rings of your class's own projectiles, homing shots, spins, pushes and pulls;
 - barriers, healing, short bursts of extra damage or attack speed, bonus coins, finishing off weak foes, and growing stronger every wave.
 
+Every class also has a **multi-attack** card that repeats its whole attack right after each attack, with one more repeat per level (max 3). The Archer has Multishot, the Sword Fighter Combo Strike and the Spear Lancer Twin Thrust. The others have Double Crack (Whip Wielder), Double Tap (Gunner), Echo Cast (Wizard), Afterimage (Boundless Sorcerer), Relentless Cuts (Rending Monarch), One-Two (Iron Fist), Twin Shadows (Shade Summoner), Second Swing (The Adapter), Let It Ride (Jackpot Gambler) and Flurry (Null Hunter).
+
 Other cards give extra damage only in some situations: against bosses, or burning, wounded or full-health foes; while moving, while standing still, or while low on HP.
 
 **Sword Fighter:** Riposte (Rare), Serrated Edge (Rare), Duelist's Honour (Rare), Lion Crest (Rare), Squire's Cheer (Rare), Shield Bash (Epic), Rally (Epic), Crusader's Zeal (Epic), Sundering Blow (Epic), Judgement (Legendary), Last Stand (Legendary), Sunsteel Oath (Mythic).

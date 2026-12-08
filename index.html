@@ -749,6 +749,16 @@ function icon(u){return `<svg viewBox="0 0 48 48" width="38" height="38" fill="n
 
 Object.assign(ICONS,{v_inf:ICONS.shield,v_eyes:ICONS.star,v_twin:ICONS.void,v_grav:ICONS.void,v_dom:ICONS.doom,r_multi:ICONS.blade,r_arms:ICONS.storm,r_cleave:ICONS.blade,r_fur:ICONS.fire,r_shrine:ICONS.doom,f_div:ICONS.boom,f_rush:ICONS.move,f_spark:ICONS.bolt,f_body:ICONS.hp,f_soul:ICONS.nova,s_pack:ICONS.hunt,s_fang:ICONS.vamp,s_dart:ICONS.hunt,s_serp:ICONS.poison,s_col:ICONS.shell,a_cleave:ICONS.giant,a_study:ICONS.star,a_heal:ICONS.heal,a_ret:ICONS.nova,a_perf:ICONS.shell,g_hot:ICONS.clover,g_balls:ICONS.boom,g_fever:ICONS.fortune,g_sure:ICONS.midas,g_end:ICONS.solar,h_rest:ICONS.move,h_chain:ICONS.giant,h_null:ICONS.shield,h_soul:ICONS.hunt,h_zero:ICONS.dodge});
 for(const id in KICON)ICONS[id]=ICONS[KICON[id]];
+UP.push({id:'wh_multi',cls:'whip',n:'Double Crack',d:'Crack the whip again right after each attack. One more each level.',m:3,r:2,c:'#ffd36b',a:()=>P.kMulti=(P.kMulti||0)+1});ICONS.wh_multi=ICONS.multi;
+UP.push({id:'gu_multi',cls:'gun',n:'Double Tap',d:'Fire again right after each shot. One more each level.',m:3,r:2,c:'#ffd36b',a:()=>P.kMulti=(P.kMulti||0)+1});ICONS.gu_multi=ICONS.multi;
+UP.push({id:'wz_multi',cls:'wizard',n:'Echo Cast',d:'Cast again right after each spell. One more each level.',m:3,r:2,c:'#c49aff',a:()=>P.kMulti=(P.kMulti||0)+1});ICONS.wz_multi=ICONS.multi;
+UP.push({id:'vd_multi',cls:'void',n:'Afterimage',d:'Attack again right after each attack. One more each level.',m:3,r:2,c:'#5fb0ff',a:()=>P.kMulti=(P.kMulti||0)+1});ICONS.vd_multi=ICONS.multi;
+UP.push({id:'rd_multi',cls:'rend',n:'Relentless Cuts',d:'Cut again right after each attack. One more each level.',m:3,r:2,c:'#ff8a9a',a:()=>P.kMulti=(P.kMulti||0)+1});ICONS.rd_multi=ICONS.multi;
+UP.push({id:'fi_multi',cls:'fist',n:'One-Two',d:'Punch again right after each attack. One more each level.',m:3,r:2,c:'#ff9ab0',a:()=>P.kMulti=(P.kMulti||0)+1});ICONS.fi_multi=ICONS.multi;
+UP.push({id:'sh_multi',cls:'shade',n:'Twin Shadows',d:'Throw darts again right after each attack. One more each level.',m:3,r:2,c:'#9a8aff',a:()=>P.kMulti=(P.kMulti||0)+1});ICONS.sh_multi=ICONS.multi;
+UP.push({id:'ad_multi',cls:'adapt',n:'Second Swing',d:'Swing again right after each attack. One more each level.',m:3,r:2,c:'#f0d890',a:()=>P.kMulti=(P.kMulti||0)+1});ICONS.ad_multi=ICONS.multi;
+UP.push({id:'ga_multi',cls:'gamble',n:'Let It Ride',d:'Flick again right after each attack. One more each level.',m:3,r:2,c:'#e8eef8',a:()=>P.kMulti=(P.kMulti||0)+1});ICONS.ga_multi=ICONS.multi;
+UP.push({id:'hu_multi',cls:'hunter',n:'Flurry',d:'Strike once more after each attack (on top of your usual double strike). One more each level.',m:3,r:2,c:'#a0a0b0',a:()=>P.kMulti=(P.kMulti||0)+1});ICONS.hu_multi=ICONS.multi;
 function rollCards(forceL){const pool=UP.filter(u=>!u.evo&&clsOK(u)&&(P.lv[u.id]||0)<u.m&&(!u.ok||u.ok()));const out=[];
  const ev=UP.filter(evoReady);if(ev.length)out.push(ev[Math.random()*ev.length|0]);
  if(forceL){const L=pool.filter(u=>u.r===forceL);if(L.length){const u=L[Math.random()*L.length|0];out.push(u);pool.splice(pool.indexOf(u),1)}}
@@ -1235,7 +1245,7 @@ function update(dt){time+=dt;
  if(P.shield&&!P.shieldUp){P.shieldT+=dt;if(P.shieldT>=(12-P.shield*2.5)*(P.eShield?.5:1)){P.shieldUp=true;burst(P.x,P.y,'#6fb8ff',10)}}
  // shooting
  const target=nearest(P.x,P.y);
- if(target){P.aim=P.cls==='sword'||P.cls==='whip'||P.cls==='spear'||MR[P.cls]||P.cls==='rend'?ang(P,target):leadAng(target);P.shootT+=dt;const iv=1/(P.rate*kRate()*(P.cls==='archer'?1+.5*P.focus:P.cls==='whip'?1+.06*P.combo:P.cls==='gun'&&P.gMini?1+.6*(1-P.ammo/P.magMax):P.cls==='gamble'&&P.jpT>0?1.8:P.cls==='fist'&&P.bsT>0?1.2:1));if(P.shootT>=iv&&!inReach(target))P.shootT=iv;else if(P.shootT>=iv){P.shootT=0;attack(P.aim);const reps=P.cls==='hunter'?1:P.cls==='spear'?P.pTwin:P.cls==='sword'?P.sCombo:P.cls==='archer'?P.multi:0;for(let i=1;i<=reps;i++)volleyQ.push({t:i*(P.eMulti?.055:P.cls==='sword'?.14:.11)});P.atkN++;kAtk();if(P.storm&&P.atkN%4===0){classRing(12,.8);burst(P.x,P.y,CL().c,12,200)}}}
+ if(target){P.aim=P.cls==='sword'||P.cls==='whip'||P.cls==='spear'||MR[P.cls]||P.cls==='rend'?ang(P,target):leadAng(target);P.shootT+=dt;const iv=1/(P.rate*kRate()*(P.cls==='archer'?1+.5*P.focus:P.cls==='whip'?1+.06*P.combo:P.cls==='gun'&&P.gMini?1+.6*(1-P.ammo/P.magMax):P.cls==='gamble'&&P.jpT>0?1.8:P.cls==='fist'&&P.bsT>0?1.2:1));if(P.shootT>=iv&&!inReach(target))P.shootT=iv;else if(P.shootT>=iv){P.shootT=0;attack(P.aim);const reps=(P.cls==='hunter'?1:P.cls==='spear'?P.pTwin:P.cls==='sword'?P.sCombo:P.cls==='archer'?P.multi:0)+(P.kMulti||0);for(let i=1;i<=reps;i++)volleyQ.push({t:i*(P.eMulti?.055:P.cls==='sword'?.14:.11)});P.atkN++;kAtk();if(P.storm&&P.atkN%4===0){classRing(12,.8);burst(P.x,P.y,CL().c,12,200)}}}
  else P.shootT=Math.min(P.shootT+dt,1/P.rate*.7);
  for(const v of volleyQ){v.t-=dt;if(v.t<=0){const t=nearest(P.x,P.y);attack(t?(P.cls==='archer'||P.cls==='gun'?leadAng(t):ang(P,t)):P.aim,1);v.done=1}}volleyQ=volleyQ.filter(v=>!v.done);
  // blades
