@@ -182,6 +182,35 @@ The expansion also adds two chests to the Armory. They drop only a new set of 16
 | Ring | Oathbound Ring | Prayer Beads | Ember-Spark Ring (10% chance on every hit to spark for 250%) | **Ring of a Thousand Hands:** +25% damage, +20% crit chance, +100% crit damage, and Doom Mark |
 | Boots | Straw Sandals | Shadow-Step Geta | Veilwalker Boots | **Boundless Stride:** +30% speed, +20% dodge, and an Infinity field that slows enemy shots near you |
 
+## Gate Hunters expansion (800 gems)
+
+An original expansion inspired by solo dungeon-hunter stories. It adds four hunter classes, the Shadow Gate map and the System's Hunter Rank. Unlock it once from the class list or the map picker.
+
+| Class | Attack | Signature | Evolved form |
+|---|---|---|---|
+| **Shadow Sovereign** | Twin-dagger slashes. Every 4th attack throws a piercing shadow dagger. | Kills have a 30% chance to rise as your shadow soldiers (up to 3; every 5th is a big shadow knight). **Rise**: every 15 s, 3 more shadows rise and the whole army goes into a frenzy for 5 s. | Monarch of Shadows: a shadow knight rises every 8 s, and kills can burst into shadow blades. |
+| **Flame Magus** | Fireballs that explode for 60% around the target. Every 5th cast drops a meteor. | **Firestorm**: every 10 s, 5 fire pillars erupt under random foes for 300% and set them burning. | Archmage of Flame: fire rains on 4 foes every 4 s. |
+| **Blade Dancer** | Long, fast slashes that hit everything in a narrow line. Every 3rd slash sends out a piercing sword wave. | **Sword Dance**: every 12 s, 10 lightning-quick slashes hit random foes for 220% each. | Sword Saintess: crits can unleash a fan of sword waves. |
+| **Iron Vanguard** | A wide shield bash that knocks foes back. Takes 20% less damage. | **Bulwark**: every 10 s, gain a barrier worth 35% of max HP and send out a 250% shockwave that pushes foes away. | Unbreakable Wall: a barrier every 5 s, and getting hit shakes the ground. |
+
+Each class has its own 16-card upgrade set, a multi-attack card, two legendary evolutions and extra class cards:
+
+- **Shadow Sovereign:** Shadow Legion (+2 soldiers) and Shadow Extraction (higher rise chance and stronger soldiers).
+- **Flame Magus:** Greater Fireball.
+- **Blade Dancer:** Longsword Form.
+- **Iron Vanguard:** Reinforced Bulwark.
+
+### Shadow Gate map
+
+The arena is a dark blue dungeon behind a Gate, with a glowing rune circle and a slowly swirling portal at its centre.
+
+- **Gate monsters:** Gate Goblins, Steel-Fang Hounds, Soldier Ants, Frost Elves, High Orcs, Goblin Shamans, Cursed Knights, Stone Gatekeepers and Naga Spearcasters.
+- **New bosses:**
+  - **The Smiling Colossus** fires telegraphed eye lasers and stomps out rings of shots.
+  - **The Crimson Knight Commander** makes chained dashes and fires sword-wave fans.
+  - **The Ant Tyrant** lunges, sprays acid that leaves pools, and calls swarms of Soldier Ants.
+- **The System:** entering a Gate shows a System message. Every 10 waves, your **Hunter Rank** rises (E → D → C → B → A → S → National → Monarch I–III → Absolute) for +8% damage and max HP and a 30% heal. Your current rank is shown in the corner of the arena.
+
 ## Every class has its own upgrades
 
 Each class has its own set of upgrade cards. No two classes share a card.
