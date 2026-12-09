@@ -422,6 +422,58 @@ Luck improves crate odds, makes rare upgrade cards show up more often, and raise
 - **Lowering it:** tap the − button next to Luck in the Armory to turn it down, for a tougher run. Levels you have paid for are remembered, so raising it back up to that level is free.
 - **In a run:** pick up Four-Leaf Clover (Rare, +2 luck, can be taken 3 times), Midas Touch (Epic, +3 luck and double-value coins) or Fortune's Favor (Legendary, +6 luck and a gem for every wave you clear).
 
+## Shared upgrades for every class
+
+On top of each class's own cards, 47 more upgrades can show up for **every** character, including the expansion classes, Ultras and Omegas.
+
+- **Common (stack up to 5):** Honing Stone (crit damage), Leather Padding (damage reduction), Lucky Coin (luck), Steady Mending (regeneration), Focused Mind (crit chance), Long Stride (speed and dodge).
+- **Rare:** Static Charge, Jagged Barbs, Cinder Touch, Frostbite, Viper Fang and Hexing Strike (hits can zap, bleed, burn, slow, poison or curse). Also:
+  - Fight or Flight: attack speed when hit.
+  - Bloodrush: damage on kills.
+  - Scavenger: heals on kills.
+  - Bounty Board: bonus coins.
+  - Thornmail: shards when hit.
+  - Big Game Hunter: more damage to elites.
+  - Momentum: more damage while moving.
+  - Anchored Stance: more damage while standing still.
+  - First Blood: more damage to healthy foes.
+- **Epic:**
+  - Echo Volley: extra bolts every 5th attack.
+  - Orbiting Shards: a ring of bolts every 4 s.
+  - Skyward Strike: lightning strikes.
+  - Aftershock: kills can explode.
+  - Gale Burst: knocks foes back when you are hit.
+  - Runic Ward: a barrier every 9 s.
+  - Pocket Vortex: drags foes together.
+  - Cyclone Spin: a spin attack.
+  - Giant Slayer: more damage to bosses.
+  - Culling Blow: finishes weak foes.
+  - Second Strike: crits strike twice.
+  - War Cry: damage and attack speed at the start of each wave.
+  - Back to the Wall: more damage below half HP.
+  - Crowd Breaker: more damage while surrounded.
+- **Legendary:**
+  - Meteor Call: meteors.
+  - Blade Monsoon: strikes 6 foes at once.
+  - Prism Beam: a huge beam.
+  - Wild Magic: random effects.
+  - Frozen Moment: freezes the arena.
+  - Crown of Thorns: armour, and a blast when hit.
+  - Soul Hoarder: kills permanently grow your damage.
+- **Mythic:**
+  - Omnistrike: damage, attack speed and exploding kills.
+  - Eternal Engine: a homing bolt every 3 s and regeneration.
+  - Grim Harvest: finishes weak foes and hits them harder.
+  - Avatar of War: damage, HP, crit and a barrier every wave.
+  - Living Tempest: chain lightning and meteor barrages.
+- **New evolutions** (fully level the matching legendary to unlock them):
+  - Endless Cataclysm, from Meteor Call
+  - Thousand Blade Storm, from Blade Monsoon
+  - Prism Cannon, from Prism Beam
+  - Chaos Incarnate, from Wild Magic
+  - Crown of the Undying, from Crown of Thorns
+  - Soul Devourer, from Soul Hoarder
+
 ## Legendary upgrades
 
 There are 9 rare, powerful upgrades, shown as glowing gold cards: Arrow Storm, Starfall, Dragon's Breath, Hydra Arrows, Holy Aura, Time Warp, Berserker Soul, Godslayer and Phoenix Heart. Each can be picked once per run. They rarely appear after a normal wave. The first pick after every boss always offers one.
