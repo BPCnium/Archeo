@@ -477,6 +477,15 @@ The top tier, above the Omegas. Gods have ×4.3 to ×4.6 damage and ×4 to ×4.4
 
 **Nothing is lost while the cloud save connects.** Connecting can take a few seconds. Anything you do in that time (opening crates, forging, equipping, buying, spending or earning coins and gems) is merged into your cloud progress when it arrives, instead of being replaced by it.
 
+## Performance
+
+- At most 250 projectiles are in flight at once. Extra shots add their damage to an arrow already in flight, so huge builds keep their damage without flooding the screen.
+- Effects (at most 180), particles (300 to 400) and ground marks (100) are capped, and particles over the limit are skipped instead of being shuffled out of a list.
+- Glows are drawn once per colour and reused, instead of building a new gradient every frame.
+- If frames stay slow for a few seconds on a high-resolution screen, the game switches to standard resolution automatically.
+
+In testing, a maxed-out archer at wave 60 went from about 1,100 ms per frame to about 40 ms in a test browser without a graphics card, and the God and Omega characters run at 60 fps.
+
 ## Admin commands
 
 The owner's **Player 1** account, and only when signed in with the owner's Claude login, sees a red 🛠 Admin box. Other accounts and other people never see it.
