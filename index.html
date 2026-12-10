@@ -2619,7 +2619,7 @@ function renderAcc(){$('acctBtn').textContent='👤 '+accName()+' · switch';
   const mine=on&&!fromLock;
   return `<div class="ac${on?' on':''}"><div><b>${a.h?'🔒 ':''}${esc(a.n)}</b>${on?' <small style="display:inline;color:#ffd36b">playing</small>':''}<small>${a.h&&!mine?'Password protected':acSum(a.id)}</small></div><div class="acb">${mine?'':`<button data-acuse="${a.id}">${on?'Unlock':'Play'}</button>`}${mine||!a.h?`<button class="alt" data-acren="${a.id}">Rename</button>`:''}${mine?`<button class="alt" data-acset="${a.id}">${a.h?'Password':'Add password'}</button>`:''}${ACC.list.length>1&&(mine||!a.h)?`<button class="alt" data-acdel="${a.id}">${acDel===a.id?'Sure?':'Delete'}</button>`:''}</div></div>`}).join('');
  $('acNew').style.display=ACC.list.length>=8?'none':'flex'}
-function useAcc(id,keep=true){if(keep)save();acSw=true;ACC.cur=id;saveAcc();location.reload()}
+async function useAcc(id,keep=true){if(keep)save();if(CS.ready){try{await Promise.race([clFlush(true),new Promise(r=>setTimeout(r,4000))])}catch(e){}}acSw=true;const old=ACC.cur;ACC.cur=id;saveAcc();if(CS.ready){try{await Promise.race([CS.db.doc(clBase()+'meta').set({accts:JSON.stringify(ACC),t:Date.now()}),new Promise(r=>setTimeout(r,4000))])}catch(e){}}location.reload()}
 $('acctBtn').onclick=()=>{fromLock=false;acEdit=acDel=acPw=acSet=null;acErr='';renderAcc();$('menu').classList.remove('on');$('accts').classList.add('on')};
 $('acBack').onclick=()=>{$('accts').classList.remove('on');if(fromLock&&accOf(ACC.cur).h&&unlockedId()!==ACC.cur)return showLock();$('menu').classList.add('on');renderAcc()};
 $('acAdd').onclick=async()=>{const n=$('acName').value.trim().slice(0,16)||'Player '+(ACC.list.length+1),pw=$('acNewPw').value;const id='a'+Date.now().toString(36),a={id,n};if(pw)a.h=await hashPw(id,pw);ACC.list.push(a);$('acName').value=$('acNewPw').value='';markUnlocked(id);useAcc(id,!fromLock)};
@@ -2639,9 +2639,9 @@ renderAcc();if(accOf(ACC.cur).h&&unlockedId()!==ACC.cur)showLock();
 $('guideBtn').onclick=()=>openGuide('menu');$('guideBtn2').onclick=()=>openGuide('pause');
 
 /* ---------- run save / resume ---------- */
-function saveRun(){if(!P||acSw)return;try{localStorage.setItem(K('qf_run'),JSON.stringify({P,wave,endless,run,diff:runDiff,map:runMap,stats:{kills:stats.kills,dmg:stats.dmg,taken:stats.taken,bosses:stats.bosses,el:performance.now()-stats.start}}))}catch(e){}}
-function loadRun(){try{return JSON.parse(localStorage.getItem(K('qf_run')))}catch(e){return null}}
-function clearRun(){try{localStorage.removeItem(K('qf_run'))}catch(e){}}
+function saveRun(){if(!P||acSw)return;try{localStorage.setItem(K('qf_run'),JSON.stringify({t:Date.now(),P,wave,endless,run,diff:runDiff,map:runMap,stats:{kills:stats.kills,dmg:stats.dmg,taken:stats.taken,bosses:stats.bosses,el:performance.now()-stats.start}}))}catch(e){}clRun()}
+function loadRun(){let v=null;try{v=localStorage.getItem(K('qf_run'))}catch(e){}if(!v&&CS.run)v=CS.run;try{return JSON.parse(v)}catch(e){return null}}
+function clearRun(){try{localStorage.removeItem(K('qf_run'))}catch(e){}CS.run=null;clRun(true)}
 function showResume(){const r=loadRun();const b=$('resumeRunBtn');if(r&&r.P){b.style.display='';b.textContent=`Resume run · wave ${r.wave}`;$('startBtn').textContent='New run';$('startBtn').className='alt'}else{b.style.display='none';$('startBtn').textContent='Start run';$('startBtn').className=''}}
 function resumeRun(){const r=loadRun();if(!r)return;runDiff=r.diff||0;runMap=r.map||'stone';reset();
  P=Object.assign(newPlayer(),r.P);P.cls=r.P.cls||'archer';P.x=W/2;P.y=AY1-140;P.inv=1;P.webT=0;P.shellOn=0;P.shootT=0;
@@ -2716,8 +2716,9 @@ showResume();
 const clKey=id=>'acc_'+(id||'main'),clBase=()=>'data/users/'+CS.uid+'/';
 function clStat(m){const e=$('cloud');if(e)e.textContent=m}
 function clProg(o,b){if(!o)return -1;return (o.gems||0)+(o.coins||0)/50+(o.owned||[]).length*100+Object.keys(o.ult||{}).length*5000+(o.exp1?500:0)+(o.exp2?800:0)+Object.keys(o.awk||{}).length*400+(+b||0)*20}
-function clPush(){if(!CS.ready||acSw)return;clearTimeout(CS.tm);CS.tm=setTimeout(clFlush,1500)}
-async function clFlush(){clearTimeout(CS.tm);if(!CS.ready||acSw)return;if(CS.busy){CS.pend=true;return}CS.busy=true;
+function clPush(){if(!CS.ready||acSw)return;clearTimeout(CS.tm);CS.tm=setTimeout(clFlush,600)}
+function clRun(clear){if(!CS.ready||acSw)return;clearTimeout(CS.rtm);const go=async()=>{let v=null;try{v=clear?null:localStorage.getItem(K('qf_run'))}catch(e){}if(!clear&&!v&&P)return;try{await CS.db.doc(clBase()+'run_'+(ACC.cur||'main')).set(clear||!v?{none:1,t:Date.now()}:{r:v,t:Date.now()})}catch(e){}};if(clear)go();else CS.rtm=setTimeout(go,800)}
+async function clFlush(force){clearTimeout(CS.tm);if(!CS.ready||(acSw&&!force))return;if(CS.busy){CS.pend=true;return}CS.busy=true;
  try{await CS.db.doc(clBase()+clKey(ACC.cur)).set({s:JSON.stringify(S),best,t:S.svT||Date.now()});await CS.db.doc(clBase()+'meta').set({accts:JSON.stringify(ACC),t:Date.now()});clStat('☁ Cloud save on: progress is kept with your Claude account.')}
  catch(e){clStat('☁ Cloud save could not save just now. It will try again.')}
  CS.busy=false;if(CS.pend){CS.pend=false;clFlush()}}
@@ -2730,14 +2731,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&CS.ready){
  let db=null,us=null;try{[db,us]=await wait(Promise.all([claude.use('db'),claude.use('user')]),70000)}catch(e){}
  if(!db||!us)return fail('☁ Cloud save is not available here. Progress is saved in this browser only.');
  try{CS.uid=await wait(us.id());if(!CS.uid)throw 0}catch(e){return fail('☁ Cloud save is not available here. Progress is saved in this browser only.')}
- CS.db=db;let curChanged=false;
+ CS.db=db;let curChanged=false,restored=0;
  try{
   const ms=await wait(db.doc(clBase()+'meta').get());
   if(ms.exists){let ca=null;try{ca=JSON.parse(ms.data().accts)}catch(e){}
    if(ca&&Array.isArray(ca.list)){for(const x of ca.list)if(x&&typeof x.id==='string'&&!ACC.list.some(y=>y.id===x.id))ACC.list.push(Object.assign({},x));
     if(!hadAcc0&&ca.list.some(x=>x.id===ca.cur)&&ca.cur!==ACC.cur){ACC.cur=ca.cur;curChanged=true}saveAcc()}}
-  let restored=0;
-  for(const a of ACC.list.slice()){const k=n=>a.id?n+'_'+a.id:n,mem=a.id===ACC.cur&&!curChanged;let lo=null,lb=0;
+  const DEF=()=>({coins:0,gems:0,owned:['oak','tunic','band','worn'],eq:{bow:'oak',armor:'tunic',ring:'band',boots:'worn'},lv:{},grant1:1,grant3:1,grant4:1,grant5:1});
+  if(curChanged){let lo=null,lb=0;try{lo=JSON.parse(localStorage.getItem(K('qf_save')));lb=+localStorage.getItem(K('qf_best'))||0}catch(e){}for(const key of Object.keys(S))delete S[key];Object.assign(S,DEF(),lo&&lo.eq?lo:{});best=lb;hadLocal=!!(lo&&lo.eq);restored=1}
+  for(const a of ACC.list.slice()){const k=n=>a.id?n+'_'+a.id:n,mem=a.id===ACC.cur;let lo=null,lb=0;
    try{lo=JSON.parse(localStorage.getItem(k('qf_save')));lb=+localStorage.getItem(k('qf_best'))||0}catch(e){}
    if(mem){lo=hadLocal?S:null;lb=best}else if(!(lo&&lo.eq))lo=null;
    const cs=await wait(db.doc(clBase()+clKey(a.id)).get());let c=cs.exists?cs.data():null,co=null;try{co=c&&JSON.parse(c.s)}catch(e){}if(!(co&&co.eq))co=null;
@@ -2745,15 +2747,16 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&CS.ready){
    if(co&&!lo)win='c';else if(lo&&!co)win=cs.metadata&&cs.metadata.fromCache?'-':'l';
    else if(co&&lo)win=(lo.svT&&co.svT)?(co.svT>lo.svT?'c':lo.svT>co.svT?'l':'-'):(clProg(co,c.best)>clProg(lo,lb)?'c':'l');
    if(win==='c'){const cb=Math.max(+c.best||0,lb);try{localStorage.setItem(k('qf_save'),JSON.stringify(co));localStorage.setItem(k('qf_best'),cb)}catch(e){}
-    if(mem){for(const key of Object.keys(S))delete S[key];Object.assign(S,{coins:0,gems:0,owned:['oak','tunic','band','worn'],eq:{bow:'oak',armor:'tunic',ring:'band',boots:'worn'},lv:{}},co);best=cb;restored=1}}
+    if(mem){for(const key of Object.keys(S))delete S[key];Object.assign(S,DEF(),co);best=cb;restored=1}}
    else if(win==='l'){const lw=mem?S:lo;if(!lw.svT)lw.svT=Date.now();await wait(db.doc(clBase()+clKey(a.id)).set({s:JSON.stringify(lw),best:Math.max(lb,mem?best:0),t:lw.svT}))}}
+  try{const rs=await wait(db.doc(clBase()+'run_'+(ACC.cur||'main')).get());if(rs.exists){const rd=rs.data();let lr=null;try{lr=JSON.parse(localStorage.getItem(K('qf_run')))}catch(e){}
+   if(rd.r&&(!lr||(lr.t||0)<rd.t)&&state!=='play'){try{localStorage.setItem(K('qf_run'),rd.r)}catch(e){}CS.run=rd.r;restored=1}}}catch(e){}
   await wait(db.doc(clBase()+'meta').set({accts:JSON.stringify(ACC),t:Date.now()}));
   CS.init=true;CS.ready=true;
-  if(curChanged){let ok=false;try{ok=!sessionStorage.getItem('qf_clrl');sessionStorage.setItem('qf_clrl','1')}catch(e){}if(ok){acSw=true;location.reload();return}}
-  if(restored){try{renderCls()}catch(e){}try{showBest()}catch(e){}try{renderAcc()}catch(e){}clStat('☁ Cloud save on: your progress was restored from your Claude account.')}
+  if(restored){try{renderCls()}catch(e){}try{showBest()}catch(e){}try{renderAcc()}catch(e){}try{showResume()}catch(e){}try{if(curChanged&&accOf(ACC.cur).h&&unlockedId()!==ACC.cur)showLock()}catch(e){}clStat('☁ Cloud save on: your progress was restored from your Claude account.')}
   else clStat('☁ Cloud save on: progress is kept with your Claude account.')}
  catch(e){CS.ready=false;fail('☁ Cloud save could not connect. Progress is saved in this browser for now.')}})();
-window.__qf={rollCards,UP,nm,dsc,pick:u=>{state='upgrade';picks=99;choose(u)},kRun,KF,resume:()=>{picks=0;state='play';$('upg').classList.remove('on')},get stats(){return stats},get P(){return P},get shadows(){return shadows},get wave(){return wave},get enemies(){return enemies},get counts(){return {fx:fx.length,parts:parts.length,decals:decals.length,arrows:arrows.length,bullets:bullets.length,ghosts:ghosts.length,hazards:hazards.length,allies:allies.length,enemies:enemies.length}},get state(){return state},start,nextWave:()=>{enemies.forEach(e=>e.dead=true);spawnQ=[]},setWave:n=>{wave=n-1;enemies=[];spawnQ=[];pending=[];nextWave()}};
+window.__qf={get S(){return S},save,rollCards,UP,nm,dsc,pick:u=>{state='upgrade';picks=99;choose(u)},kRun,KF,resume:()=>{picks=0;state='play';$('upg').classList.remove('on')},get stats(){return stats},get P(){return P},get shadows(){return shadows},get wave(){return wave},get enemies(){return enemies},get counts(){return {fx:fx.length,parts:parts.length,decals:decals.length,arrows:arrows.length,bullets:bullets.length,ghosts:ghosts.length,hazards:hazards.length,allies:allies.length,enemies:enemies.length}},get state(){return state},start,nextWave:()=>{enemies.forEach(e=>e.dead=true);spawnQ=[]},setWave:n=>{wave=n-1;enemies=[];spawnQ=[];pending=[];nextWave()}};
 }
 </script>
 </body>
