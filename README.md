@@ -452,6 +452,13 @@ Every effect-based upgrade card (about 2,200 cards, evolutions included) got a b
 
 Card descriptions show the new numbers.
 
+## Admin commands
+
+The owner's **Player 1** account, and only when signed in with the owner's Claude login, sees a red 🛠 Admin box. Other accounts and other people never see it.
+
+- **Main menu:** +100,000 coins, +10,000 gems, unlock all characters (including expansions, Ultras and Omegas), awaken all characters, unlock all gear, max forge all gear, max luck.
+- **Pause menu during a run:** god mode, full heal, clear the wave, pick a bonus upgrade without ending the wave, ×2 damage, and jump to any wave.
+
 ## Every upgrade can evolve
 
 Every upgrade above Common (Rare, Epic, Legendary and Mythic, for every class and the shared pool, including multi-attack cards) has an evolution: about 1,140 in all.
