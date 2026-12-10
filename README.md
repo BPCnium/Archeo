@@ -401,9 +401,30 @@ The evolved Boundless Sorcerer's eyes blaze and a domain meter appears under the
   - Every foe takes 90% damage every 0.4 s.
   - After about 5.5 s the domain collapses for 500% damage to everything.
 
+## 9 more upgrades for every character
+
+Every one of the 46 playable characters has 9 extra upgrade cards of its own, 414 in all, each named and themed for that character. All of them have evolutions too.
+
+| Card | Rarity | What it does |
+|---|---|---|
+| Element strike | Rare | Hits can burn, bleed, poison, chill, stun, curse or zap, depending on the character |
+| Range bonus | Rare | +20% damage to nearby foes (melee characters) or distant foes (ranged ones) |
+| Precision | Rare | Crit chance and crit damage |
+| Momentum | Rare | Kills can grant attack speed, plus move speed |
+| Shard burst | Epic | Kills can fire a ring of the character's projectiles |
+| Signature strike | Epic | Every 6 s: lightning, a meteor, a gravity pull or a blade rain, depending on the character |
+| Guard | Epic | A barrier when hit, plus damage reduction |
+| Fifth-strike special | Legendary | Every 5th attack: a beam, a spin or a fan of projectiles |
+| Mythic | Mythic | +20% damage, +10% max HP, and kills can permanently add 1% damage |
+
+Examples:
+- **Sword Fighter:** Edge of Dawn, Thunder Oath, Crescent Cyclone, Saint of Blades.
+- **Frost Witch:** Frost Kiss, Frozen Squall, Icicle Fan, Eternal Winter Queen.
+- **Cursed Sovereign:** Shrine Cut, Rain of Dismantles, Fire Arrow Ray, King of Calamity.
+
 ## Every upgrade can evolve
 
-Every upgrade above Common (Rare, Epic, Legendary and Mythic, for every class and the shared pool, including multi-attack cards) now has an evolution: 570 new ones, about 720 in all.
+Every upgrade above Common (Rare, Epic, Legendary and Mythic, for every class and the shared pool, including multi-attack cards) has an evolution: about 1,140 in all.
 
 - **How to get one:** max out the upgrade, and from wave 15 its evolution is guaranteed to appear in your next pick. Mythic upgrades **Ascend** instead, from wave 30.
 - **What an evolution does:** an upgrade with an effect becomes 60% stronger and triggers more often, and gains a new bonus that fits it. For example, Axe Cleave's evolution also makes critical hits cause bleeding. A pure stat upgrade applies its bonus a second time. Multi-attack cards add one more follow-up attack and +10% attack speed.
