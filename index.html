@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Quiverfall</title>
+<meta name="claude:search" content="Quiverfall is an arcade roguelite where you move a hero around a dungeon arena while it attacks automatically, clearing waves of monsters and bosses. After each wave you pick upgrade cards, and between runs you unlock classes, gear, expansion maps, Ultra and Omega characters with coins and gems. It looks like a colourful top-down action game drawn on canvas, in the style of mobile archer survival games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -158,6 +159,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
   <div id="mapRow"></div>
   <p class="small" id="mapDesc"></p>
   <p class="small" id="gift" style="display:none;color:#5fe0ff;font-weight:800"></p>
+  <p class="small" id="cloud" style="opacity:.8"></p>
   <p class="wal" id="wallet"></p>
   <p class="small" id="best"></p>
   <button id="resumeRunBtn" style="display:none">Resume run</button><button id="startBtn">Start run</button><br><button class="alt" id="armBtn">Armory</button><button class="alt" id="guideBtn">Guide</button>
@@ -247,6 +249,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
 const TAU=Math.PI*2;
 // accounts: each one has its own save, run and best wave (keys get a suffix; the first account uses the original keys)
+const hadAcc0=(()=>{try{return !!localStorage.getItem('qf_accts')}catch(e){return false}})();
 const ACC=(()=>{let a=null;try{a=JSON.parse(localStorage.getItem('qf_accts'))}catch(e){}if(!a||!Array.isArray(a.list)||!a.list.length)a={list:[{id:'',n:'Player 1'}],cur:''};if(!a.list.some(x=>x.id===a.cur))a.cur=a.list[0].id;return a})();
 const K=k=>ACC.cur?k+'_'+ACC.cur:k;function saveAcc(){try{localStorage.setItem('qf_accts',JSON.stringify(ACC))}catch(e){}}
 let best=0;try{best=+localStorage.getItem(K('qf_best'))||0}catch(e){}
@@ -254,8 +257,9 @@ function showBest(){$('best').textContent=best?`Best: wave ${best}`:'';$('wallet
 
 /* ---------- save, currency, gear ---------- */
 let S={coins:0,gems:0,owned:['oak','tunic','band','worn'],eq:{bow:'oak',armor:'tunic',ring:'band',boots:'worn'},lv:{}};
-try{const j=JSON.parse(localStorage.getItem(K('qf_save')));if(j&&j.eq)S=Object.assign(S,j)}catch(e){}
-let acSw=false;function save(){if(acSw)return;try{localStorage.setItem(K('qf_save'),JSON.stringify(S))}catch(e){}}
+let hadLocal=false;try{const j=JSON.parse(localStorage.getItem(K('qf_save')));if(j&&j.eq){S=Object.assign(S,j);hadLocal=true}}catch(e){}
+const CS={db:null,uid:'',init:false,ready:false,busy:false,pend:false,tm:0};
+let acSw=false;function save(){if(acSw)return;if(CS.init)S.svT=Date.now();try{localStorage.setItem(K('qf_save'),JSON.stringify(S))}catch(e){}if(typeof clPush==='function')clPush()}
 const COIN='<svg width="20" height="20" viewBox="0 0 20 20" aria-label="coins"><circle cx="10" cy="10" r="8.5" fill="#f4c64a" stroke="#9a6a12" stroke-width="2"/><path d="M10 5v10" stroke="#9a6a12" stroke-width="2"/></svg>';
 const GEM='<svg width="20" height="20" viewBox="0 0 20 20" aria-label="gems"><path d="M10 2 18 8 10 18 2 8Z" fill="#5fe0ff" stroke="#1a6a8a" stroke-width="1.6"/><path d="M2 8h16M10 2 7 8l3 10 3-10Z" fill="none" stroke="#1a6a8a" stroke-width="1"/></svg>';
 function walletHTML(){return `<span>${COIN}${S.coins.toLocaleString()}</span><span>${GEM}${S.gems}</span>`}
@@ -2627,7 +2631,7 @@ $('acList').addEventListener('click',async e=>{const b=e.target.closest('button'
  if(d.acren!==undefined){acEdit=d.acren;acDel=null;renderAcc();const i=$('acRen');i.focus();i.select();i.onkeydown=e=>{if(e.key==='Enter')$('acList').querySelector('[data-acsave]').click()};return}
  if(d.acsave!==undefined){const a=ACC.list.find(x=>x.id===d.acsave),v=$('acRen').value.trim().slice(0,16);if(a&&v)a.n=v;saveAcc();acEdit=null;renderAcc();return}
  if(d.acdel!==undefined){if(acDel!==d.acdel){acDel=d.acdel;renderAcc();return}const id=d.acdel,k=n=>id?n+'_'+id:n;try{['qf_save','qf_run','qf_best'].forEach(n=>localStorage.removeItem(k(n)))}catch(e){}
-  ACC.list=ACC.list.filter(x=>x.id!==id);acDel=null;if(id===ACC.cur)return useAcc(ACC.list[0].id,false);saveAcc();renderAcc()}});
+  ACC.list=ACC.list.filter(x=>x.id!==id);acDel=null;clDel(id);if(id===ACC.cur)return useAcc(ACC.list[0].id,false);saveAcc();renderAcc()}});
 if(S.gift){$('gift').textContent=`🎁 ${S.gift.toLocaleString()} bonus gems were added to this account!`;$('gift').style.display='';delete S.gift;save()}
 renderAcc();if(accOf(ACC.cur).h&&unlockedId()!==ACC.cur)showLock();
 $('guideBtn').onclick=()=>openGuide('menu');$('guideBtn2').onclick=()=>openGuide('pause');
@@ -2646,7 +2650,7 @@ $('resumeRunBtn').onclick=resumeRun;
 
 /* ---------- game flow ---------- */
 function gameOver(win){state='over';save();clearRun();$('earned').innerHTML=`This run: +${run.coins.toLocaleString()} ${COIN} +${run.gems} ${GEM}`;const secs=(performance.now()-stats.start)/1000|0;
- if(wave>best){best=wave;try{localStorage.setItem(K('qf_best'),best)}catch(e){}}
+ if(wave>best){best=wave;try{localStorage.setItem(K('qf_best'),best)}catch(e){}clPush();}
  $('overTitle').textContent=win?'Victory!':'Fallen';
  $('overSub').textContent=win?'The Hollow King is defeated and the ring is yours.':`You fell on wave ${wave}${wave%5===0?' to the boss':''}.`;
  $('overStats').innerHTML=[['Wave',wave],['Kills',stats.kills],['Bosses slain',stats.bosses],['Damage dealt',Math.round(stats.dmg).toLocaleString()],['Upgrades',Object.values(P.lv).reduce((a,b)=>a+b,0)],['Time',`${secs/60|0}:${String(secs%60).padStart(2,'0')}`]].map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('');
@@ -2705,6 +2709,48 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;requestAnimationFrame(loop);try{const sp=SPEEDS[spdI],n=Math.ceil(sp);for(let i=0;i<n&&state==='play';i++)update(dt*sp/n);render()}catch(err){console.error(err)}}
 requestAnimationFrame(loop);
 showResume();
+
+/* ---------- cloud save: a private copy of every account's progress, kept with the player's Claude account ---------- */
+const clKey=id=>'acc_'+(id||'main'),clBase=()=>'data/users/'+CS.uid+'/';
+function clStat(m){const e=$('cloud');if(e)e.textContent=m}
+function clProg(o,b){if(!o)return -1;return (o.gems||0)+(o.coins||0)/50+(o.owned||[]).length*100+Object.keys(o.ult||{}).length*5000+(o.exp1?500:0)+(o.exp2?800:0)+Object.keys(o.awk||{}).length*400+(+b||0)*20}
+function clPush(){if(!CS.ready||acSw)return;clearTimeout(CS.tm);CS.tm=setTimeout(clFlush,1500)}
+async function clFlush(){clearTimeout(CS.tm);if(!CS.ready||acSw)return;if(CS.busy){CS.pend=true;return}CS.busy=true;
+ try{await CS.db.doc(clBase()+clKey(ACC.cur)).set({s:JSON.stringify(S),best,t:S.svT||Date.now()});await CS.db.doc(clBase()+'meta').set({accts:JSON.stringify(ACC),t:Date.now()});clStat('☁ Cloud save on: progress is kept with your Claude account.')}
+ catch(e){clStat('☁ Cloud save could not save just now. It will try again.')}
+ CS.busy=false;if(CS.pend){CS.pend=false;clFlush()}}
+function clDel(id){if(!CS.ready)return;CS.db.doc(clBase()+clKey(id)).delete().catch(()=>{});clPush()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&CS.ready){save();clFlush()}});
+(async()=>{const wait=(pr,ms=10000)=>Promise.race([pr,new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms))]);
+ const fail=m=>{CS.init=true;clStat(m)};
+ if(!window.claude||typeof claude.use!=='function')return fail('Progress is saved in this browser.');
+ clStat('☁ Connecting cloud save…');
+ let db=null,us=null;try{[db,us]=await wait(Promise.all([claude.use('db'),claude.use('user')]),70000)}catch(e){}
+ if(!db||!us)return fail('☁ Cloud save is not available here. Progress is saved in this browser only.');
+ try{CS.uid=await wait(us.id());if(!CS.uid)throw 0}catch(e){return fail('☁ Cloud save is not available here. Progress is saved in this browser only.')}
+ CS.db=db;let curChanged=false;
+ try{
+  const ms=await wait(db.doc(clBase()+'meta').get());
+  if(ms.exists){let ca=null;try{ca=JSON.parse(ms.data().accts)}catch(e){}
+   if(ca&&Array.isArray(ca.list)){for(const x of ca.list)if(x&&typeof x.id==='string'&&!ACC.list.some(y=>y.id===x.id))ACC.list.push(Object.assign({},x));
+    if(!hadAcc0&&ca.list.some(x=>x.id===ca.cur)&&ca.cur!==ACC.cur){ACC.cur=ca.cur;curChanged=true}saveAcc()}}
+  let restored=0;
+  for(const a of ACC.list.slice()){const k=n=>a.id?n+'_'+a.id:n,mem=a.id===ACC.cur&&!curChanged;let lo=null,lb=0;
+   try{lo=JSON.parse(localStorage.getItem(k('qf_save')));lb=+localStorage.getItem(k('qf_best'))||0}catch(e){}
+   if(mem){lo=hadLocal?S:null;lb=best}else if(!(lo&&lo.eq))lo=null;
+   const cs=await wait(db.doc(clBase()+clKey(a.id)).get());let c=cs.exists?cs.data():null,co=null;try{co=c&&JSON.parse(c.s)}catch(e){}if(!(co&&co.eq))co=null;
+   let win='-';
+   if(co&&!lo)win='c';else if(lo&&!co)win=cs.metadata&&cs.metadata.fromCache?'-':'l';
+   else if(co&&lo)win=(lo.svT&&co.svT)?(co.svT>lo.svT?'c':lo.svT>co.svT?'l':'-'):(clProg(co,c.best)>clProg(lo,lb)?'c':'l');
+   if(win==='c'){const cb=Math.max(+c.best||0,lb);try{localStorage.setItem(k('qf_save'),JSON.stringify(co));localStorage.setItem(k('qf_best'),cb)}catch(e){}
+    if(mem){for(const key of Object.keys(S))delete S[key];Object.assign(S,{coins:0,gems:0,owned:['oak','tunic','band','worn'],eq:{bow:'oak',armor:'tunic',ring:'band',boots:'worn'},lv:{}},co);best=cb;restored=1}}
+   else if(win==='l'){const lw=mem?S:lo;if(!lw.svT)lw.svT=Date.now();await wait(db.doc(clBase()+clKey(a.id)).set({s:JSON.stringify(lw),best:Math.max(lb,mem?best:0),t:lw.svT}))}}
+  await wait(db.doc(clBase()+'meta').set({accts:JSON.stringify(ACC),t:Date.now()}));
+  CS.init=true;CS.ready=true;
+  if(curChanged){let ok=false;try{ok=!sessionStorage.getItem('qf_clrl');sessionStorage.setItem('qf_clrl','1')}catch(e){}if(ok){acSw=true;location.reload();return}}
+  if(restored){try{renderCls()}catch(e){}try{showBest()}catch(e){}try{renderAcc()}catch(e){}clStat('☁ Cloud save on: your progress was restored from your Claude account.')}
+  else clStat('☁ Cloud save on: progress is kept with your Claude account.')}
+ catch(e){CS.ready=false;fail('☁ Cloud save could not connect. Progress is saved in this browser for now.')}})();
 window.__qf={rollCards,UP,nm,dsc,pick:u=>{state='upgrade';picks=99;choose(u)},kRun,KF,resume:()=>{picks=0;state='play';$('upg').classList.remove('on')},get stats(){return stats},get P(){return P},get shadows(){return shadows},get wave(){return wave},get enemies(){return enemies},get counts(){return {fx:fx.length,parts:parts.length,decals:decals.length,arrows:arrows.length,bullets:bullets.length,ghosts:ghosts.length,hazards:hazards.length,allies:allies.length,enemies:enemies.length}},get state(){return state},start,nextWave:()=>{enemies.forEach(e=>e.dead=true);spawnQ=[]},setWave:n=>{wave=n-1;enemies=[];spawnQ=[];pending=[];nextWave()}};
 }
 </script>
