@@ -72,6 +72,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 @keyframes godglow{from{box-shadow:0 0 10px #ff4d6d44}to{box-shadow:0 0 26px #ffcf5a77}}
 .gi.mg{border-color:#ff4d6d;box-shadow:0 0 12px #ff4d6d44}
 .crate{background:#120d09;border:2px solid #6a5236;border-radius:14px;padding:12px 10px;display:grid;justify-items:center;gap:4px}
+#clrBox{margin:10px 0;padding:12px;border:2px solid #ffd23f;border-radius:12px;background:linear-gradient(#2a2008,#140f06);box-shadow:0 0 24px #ffd23f66;animation:relglow 2.6s ease-in-out infinite alternate}#clrBox h3{margin:0 0 4px;color:#ffe08a;text-shadow:0 0 10px #ffb03a}#clrBox p{margin:4px 0}.clrg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.clrg span{background:#0006;border:1px solid #6a5420;border-radius:8px;padding:4px 8px;font-weight:800;font-size:13px}.clrg .my{color:#ff6a8a;border-color:#ff6a8a}.dclr{display:block;margin-top:4px;font-size:12px}
 .adm{margin:12px 0 4px;padding:10px;border:1px dashed #ff5a5a;border-radius:10px;background:#1a0c0c}.adm h3{margin:0 0 6px;font-size:14px;color:#ff8a7a;letter-spacing:.05em}.adm button{margin:3px;padding:6px 10px;font-size:13px}.adm input{width:70px;padding:5px;border-radius:6px;border:1px solid #6a3a3a;background:#120808;color:#fff}.adm .on{outline:2px solid #7dff9a}
 .crate.gsup{border-color:#3a8aff;background:linear-gradient(#0e1a2e,#090d16)}.crate.gcache{grid-column:1/-1;border-color:#6a4aff;background:linear-gradient(#120f30,#07071a);animation:gateglow 2.6s ease-in-out infinite alternate}@keyframes gateglow{from{box-shadow:0 0 8px #6a4aff44}to{box-shadow:0 0 22px #6a4affaa}}.crate .xn.gn{color:#8ab8ff}
 .crate.coffer{border-color:#a82a3a;background:linear-gradient(#241016,#120d09)}.crate.reliq{grid-column:1/-1;border-color:#8a4aff;background:linear-gradient(#1a1028,#0e0a12);animation:relglow 2.6s ease-in-out infinite alternate}@keyframes relglow{from{box-shadow:0 0 10px #8a4aff33}to{box-shadow:0 0 26px #b82a5a66}}.crate.lk{opacity:.6}.evoBox canvas{display:block;width:220px;height:110px;margin:0 auto}.evoBox .pvl{display:flex;justify-content:space-around;font-size:12px;font-weight:800;margin:-4px 0 6px}.xh.uh{color:#ffd86a;text-shadow:0 0 8px #ffb04a}
@@ -189,6 +190,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
   <h2 id="overTitle">Fallen</h2>
   <p id="overSub"></p>
   <div class="stats" id="overStats"></div>
+  <div id="clrBox" hidden></div>
   <p class="wal" id="earned"></p>
   <button id="againBtn">Play again</button><button class="alt" id="armBtn2">Armory</button>
   <button class="alt" id="endlessBtn" style="display:none">Continue: endless</button>
@@ -549,7 +551,7 @@ function newPlayer(){return{x:W/2,y:AY1-140,r:14,hp:120,maxHp:120,speed:200,dmg:
  front:1,diag:0,side:0,rear:0,multi:0,pierce:0,ric:0,wall:0,fire:0,frost:0,poison:0,bolt:0,blade:0,nova:0,vamp:0,dodge:0,shield:0,giant:0,
  armor:0,revive:0,webT:0,luck:0,midas:0,fortune:0,solar:0,solarT:0,voidR:0,hunt:0,shell:0,shellT:0,shellOn:0,doom:0,storm:0,star:0,starT:0,boom:0,hydra:0,aura:0,auraT:0,warp:0,berserk:0,slayer:0,atkN:0,shieldUp:false,shieldT:0,inv:0,aim:-Math.PI/2,shootT:0,moving:false,lv:{},bladeA:0,walk:0,focus:0,lungeT:0,dash:null,combo:0,comboT:0,elem:0,blinkT:0,swingT:0,swingA:0,javN:0,ammo:12,magMax:12,reloadT:0,shotN:0,tur:null,turT:0,turM:0,pLeapT:0,flashT:0,pReach:0,pTwin:0,pFan:0,pJav:0,pPin:0,pSpin:0,pLeap:0,pSky:0,gMag:0,gReload:0,gPellet:0,gAP:0,gExp:0,gNade:0,gTur:0,gMini:0,gRail:0,cls:S.cls||'archer',reach:0,sWide:0,sCombo:0,sBeam:0,sParry:0,sWhirl:0,sBlood:0,sEx:0,wLen:0,wLash:0,wSnap:0,wBind:0,wThorn:0,wSweep:0,wBolt:0,wSpin:0,wQueen:0,zSplit:0,zFire:0,zMiss:0,zNova:0,zNovaT:0,zMet:0,zMetT:0,zStorm:0,zStormT:0,zArch:0}}
 
-function reset(){decals=[];chains=[];allies=[];shadows=[];turrets=[];fDel=[];kDel=[];P=newPlayer();CL().f(P);CL().w.f(P);applyGear(P);applyAwk(P);dom=null;run={coins:0,gems:0};wave=0;enemies=[];arrows=[];bullets=[];parts=[];texts=[];hazards=[];pickups=[];fx=[];spawnQ=[];pending=[];volleyQ=[];
+function reset(){decals=[];chains=[];allies=[];shadows=[];turrets=[];fDel=[];kDel=[];P=newPlayer();CL().f(P);CL().w.f(P);applyGear(P);applyAwk(P);applyClr(P);dom=null;run={coins:0,gems:0};wave=0;enemies=[];arrows=[];bullets=[];parts=[];texts=[];hazards=[];pickups=[];fx=[];spawnQ=[];pending=[];volleyQ=[];
  spawnT=0;banner=null;clearT=-1;shake=0;picks=0;endless=false;time=0;stats={kills:0,dmg:0,taken:0,bosses:0,start:performance.now()};nextWave()}
 
 /* ---------- upgrades ---------- */
@@ -2782,12 +2784,25 @@ function resumeRun(){const r=loadRun();if(!r)return;runDiff=r.diff||0;runMap=r.m
 $('resumeRunBtn').onclick=resumeRun;
 
 /* ---------- game flow ---------- */
-function gameOver(win){state='over';save();clearRun();$('earned').innerHTML=`This run: +${run.coins.toLocaleString()} ${COIN} +${run.gems} ${GEM}`;const secs=(performance.now()-stats.start)/1000|0;
+// ---------------- first-clear rewards for each difficulty ----------------
+const CLR=[
+ {gems:10000,coins:250000,b:.10,t:'Ring Conqueror'},
+ {gems:25000,coins:500000,b:.15,t:'Hardened Champion',myth:1},
+ {gems:40000,coins:1000000,b:.25,t:'Nightmare Slayer',myth:3},
+ {gems:75000,coins:2500000,b:.40,t:'Inferno Sovereign',myth:3,gods:1}];
+const clrB=()=>CLR.reduce((a,c,i)=>a+(S.clr&&S.clr[i]?c.b:0),0);
+function applyClr(P){const b=clrB();if(!b)return;P.dmg*=1+b;P.maxHp*=1+b;P.hp=P.maxHp}
+const clrTxt=i=>{const c=CLR[i];return `${c.gems.toLocaleString()} gems, ${c.coins.toLocaleString()} coins, permanent +${Math.round(c.b*100)}% damage and max HP in every run`+(c.myth?`, ${c.myth} Mythic gear piece${c.myth>1?'s':''}`:'')+(c.gods?', and every God character':'')+` · title “${c.t}”`};
+function claimClr(i){S.clr=S.clr||{};if(S.clr[i])return null;const c=CLR[i],got=[];S.clr[i]=1;S.gems+=c.gems;S.coins+=c.coins;
+ if(c.myth){const pool=GEAR.filter(g=>g.r===4&&!g.st&&!S.owned.includes(g.id));for(let k=0;k<c.myth&&pool.length;k++){const g=pool.splice(Math.random()*pool.length|0,1)[0];S.owned.push(g.id);got.push(g.n)}}
+ if(c.gods){S.ult=S.ult||{};for(const k in CLASSES)if(CLASSES[k].gd)S.ult[k]=1}
+ save();return got}
+function gameOver(win){state='over';const fc=win&&!endless?claimClr(runDiff):null;save();clearRun();$('earned').innerHTML=`This run: +${run.coins.toLocaleString()} ${COIN} +${run.gems} ${GEM}`;const secs=(performance.now()-stats.start)/1000|0;
  if(wave>best){best=wave;try{localStorage.setItem(K('qf_best'),best)}catch(e){}clPush();}
  $('overTitle').textContent=win?'Victory!':'Fallen';
  $('overSub').textContent=win?'The Hollow King is defeated and the ring is yours.':`You fell on wave ${wave}${wave%5===0?' to the boss':''}.`;
  $('overStats').innerHTML=[['Wave',wave],['Kills',stats.kills],['Bosses slain',stats.bosses],['Damage dealt',Math.round(stats.dmg).toLocaleString()],['Upgrades',Object.values(P.lv).reduce((a,b)=>a+b,0)],['Time',`${secs/60|0}:${String(secs%60).padStart(2,'0')}`]].map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('');
- $('endlessBtn').style.display=win?'':'none';$('over').classList.add('on');showBest()}
+ $('endlessBtn').style.display=win?'':'none';$('clrBox').hidden=!fc;if(fc){const c=CLR[runDiff];$('clrBox').innerHTML=`<h3>🏆 FIRST ${DIFFS[runDiff].n.toUpperCase()} CLEAR!</h3><p>Title earned: <b>${c.t}</b></p><div class="clrg"><span>+${c.gems.toLocaleString()} ${GEM}</span><span>+${c.coins.toLocaleString()} ${COIN}</span><span>+${Math.round(c.b*100)}% damage & max HP forever</span>${fc.map(n=>`<span class="my">Mythic: ${n}</span>`).join('')}${c.gods?'<span class="my">✦ All God characters unlocked</span>':''}</div><p class="small">Your permanent bonus from first clears is now +${Math.round(clrB()*100)}%.</p>`;mflash=1}$('over').classList.add('on');showBest();try{renderDiff();renderCls()}catch(e){}}
 function start(){if(!ownCls(S.cls||'archer')){S.cls='archer';clsView=null;renderCls()}clearRun();runDiff=S.diff||0;runMap=S.map&&mapOK(S.map)?S.map:'stone';reset();sysMsg=null;if(runMap==='gate')sysMsg={t:3.2,a:'[SYSTEM] You have entered a Gate.',b:'Clear 10 waves to raise your Hunter Rank.'};state='play';['menu','over','pause','upg'].forEach(i=>$(i).classList.remove('on'))}
 function pause(on){if(on&&state==='play'){state='paused';$('owned').innerHTML=UP.filter(u=>P.lv[u.id]).map(u=>`<span style="color:${u.c}">${nm(u)} ${P.lv[u.id]>1?'×'+P.lv[u.id]:''}</span>`).join('')||'<span>No upgrades yet</span>';$('pause').classList.add('on');try{renderAdm()}catch(e){}}
  else if(!on&&state==='paused'){state='play';$('pause').classList.remove('on')}}
@@ -2815,7 +2830,7 @@ const SPEEDS=[1,1.5,2,3];let spdI=Math.max(0,SPEEDS.indexOf(S.speed||1));
 function cycleSpeed(i){spdI=i===undefined?(spdI+1)%SPEEDS.length:i;S.speed=SPEEDS[spdI];save();renderSpeedBtns();if(P&&state==='play')txt(P.x,P.y-40,'Speed '+SPEEDS[spdI]+'×','#f4c64a',true)}
 function renderSpeedBtns(){$('spdRow').innerHTML=SPEEDS.map((v,i)=>`<button class="${i===spdI?'':'alt'}" data-spd="${i}" aria-pressed="${i===spdI}">${v}×</button>`).join('')}
 $('spdRow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cycleSpeed(+b.dataset.spd)});renderSpeedBtns();
-function renderDiff(){const i=S.diff||0;$('diffRow').innerHTML=DIFFS.map((d,k)=>`<button class="${k===i?'on':''}" style="--dc:${d.c}" data-d="${k}" aria-pressed="${k===i}">${d.n}</button>`).join('');$('diffDesc').textContent=DIFFS[i].d}
+function renderDiff(){const i=S.diff||0;$('diffRow').innerHTML=DIFFS.map((d,k)=>`<button class="${k===i?'on':''}" style="--dc:${d.c}" data-d="${k}" aria-pressed="${k===i}">${S.clr&&S.clr[k]?'🏆 ':''}${d.n}</button>`).join('');$('diffDesc').innerHTML=DIFFS[i].d+`<span class="dclr" style="color:${S.clr&&S.clr[i]?'#7dff9a':'#ffd23f'}">${S.clr&&S.clr[i]?'✓ Beaten: “'+CLR[i].t+'” (+'+Math.round(CLR[i].b*100)+'% forever)':'🏆 First clear (beat wave 100): '+clrTxt(i)}</span>`+(clrB()?`<span class="dclr" style="color:#9fbf9a">Permanent first-clear bonus: +${Math.round(clrB()*100)}% damage and max HP</span>`:'')}
 const XCOST=500;let clsView=null;const ownCls=k=>CLASSES[k]&&(CLASSES[k].u?!!(S.ult&&S.ult[k]):CLASSES[k].g?!!S.exp2:(!CLASSES[k].x||S.exp1));
 function renderCls(){if(!ownCls(S.cls||'archer'))S.cls='archer';const c=S.cls||'archer',v=clsView||c,btn=([k,d])=>`<button class="${k===v?'on':''}${ownCls(k)?'':' lk'}" style="--dc:${d.c}" data-c="${k}" aria-pressed="${k===c}">${ownCls(k)?'':'🔒 '}${d.n}</button>`,E=Object.entries(CLASSES);
  $('clsRow').innerHTML=E.filter(([k,d])=>!d.x&&!d.u&&!d.g).map(btn).join('')+`<div class="xh">Cursed Arts expansion${S.exp1?'':` · ${XCOST} gems · includes the Cursed Shrine map`}</div>`+E.filter(([k,d])=>d.x).map(btn).join('')+`<div class="xh" style="color:#8ab8ff;text-shadow:0 0 8px #3a6aff">Gate Hunters expansion${S.exp2?'':` · ${GCOST} gems · includes the Shadow Gate map`}</div>`+E.filter(([k,d])=>d.g).map(btn).join('')+`<div class="xh uh" style="color:#ffd86a;text-shadow:0 0 8px #ffb04a">⚡ Ultra characters · ${UCOST}+ gems each</div>`+E.filter(([k,d])=>d.u&&!d.om&&!d.gd).map(btn).join('')+`<div class="xh oh">Ω Omega characters · ${OCOST.toLocaleString()} gems each</div>`+E.filter(([k,d])=>d.om).map(btn).join('')+`<div class="xh gdh">✦ God characters · ${GDCOST.toLocaleString()} gems each</div>`+E.filter(([k,d])=>d.gd).map(btn).join('');
@@ -2858,7 +2873,7 @@ function clMerge(co,b0){let o;try{o=JSON.parse(b0)}catch(e){return 0}let ch=0;
  co.owned=Array.isArray(co.owned)?co.owned.slice():[];for(const id of S.owned||[])if(!(o.owned||[]).includes(id)&&!co.owned.includes(id)){co.owned.push(id);ch=1}
  co.lv=Object.assign({},co.lv);for(const id in S.lv||{}){const inc=(S.lv[id]||0)-((o.lv||{})[id]||0);if(inc>0){co.lv[id]=Math.min(FMAX,(co.lv[id]||0)+inc);ch=1}}
  co.eq=Object.assign({},co.eq);for(const k in S.eq||{})if(S.eq[k]!==(o.eq||{})[k]&&co.owned.includes(S.eq[k])){co.eq[k]=S.eq[k];ch=1}
- for(const f of['ult','awk'])for(const k in S[f]||{})if(S[f][k]&&!(o[f]||{})[k]){co[f]=Object.assign({},co[f]);co[f][k]=1;ch=1}
+ for(const f of['ult','awk','clr'])for(const k in S[f]||{})if(S[f][k]&&!(o[f]||{})[k]){co[f]=Object.assign({},co[f]);co[f][k]=1;ch=1}
  for(const f of['exp1','exp2'])if(S[f]&&!o[f]&&!co[f]){co[f]=1;ch=1}
  if((S.luckMax||0)>(o.luckMax||0)){co.luckMax=Math.max(co.luckMax||0,S.luckMax);ch=1}
  if((S.luckLv||0)!==(o.luckLv||0)){co.luckLv=Math.min(S.luckLv||0,Math.max(co.luckMax||0,S.luckLv||0));ch=1}

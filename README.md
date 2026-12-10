@@ -34,6 +34,17 @@ Bosses:
 
 **Lower damage in later and harder levels:** enemy damage now grows much more slowly. Compared with before, you take about 27% less damage at wave 30, 42% less at wave 50 and 86% less at wave 100 on Normal. Harder modes get bigger cuts: on Inferno it's 60% less at wave 30, 73% less at wave 50 and 97% less at wave 100. Enemy HP is unchanged.
 
+**First-clear rewards:** beating wave 100 on a difficulty for the first time gives a one-time reward on a gold victory panel. The permanent bonuses stack, up to +90% damage and max HP in every run:
+
+| Difficulty | Gems | Coins | Permanent bonus | Extra | Title |
+|---|---|---|---|---|---|
+| Normal | 10,000 | 250,000 | +10% damage and max HP | | Ring Conqueror |
+| Hard | 25,000 | 500,000 | +15% | 1 Mythic gear piece | Hardened Champion |
+| Nightmare | 40,000 | 1,000,000 | +25% | 3 Mythic gear pieces | Nightmare Slayer |
+| Inferno | 75,000 | 2,500,000 | +40% | 3 Mythic gear pieces and every God character | Inferno Sovereign |
+
+The difficulty buttons show 🏆 once beaten, and the description shows the reward or your title. Endless mode doesn't count.
+
 **Scaling in every mode:**
 - From wave 11, enemies and bosses gain +5% HP and +2.4% damage per wave, compounding.
 - After wave 50 this rises to +12% HP and +5% damage per wave.
