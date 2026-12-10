@@ -15,6 +15,7 @@
    LAYOUT: portrait arena centered, overlays for menus and upgrade cards */
 :root{color-scheme:dark;--bg:#120f0d;--ink:#f3e9d6;--gold:#f4c64a;--moss:#6fcf5b;--ember:#ff6a3d}
 *{box-sizing:border-box;min-width:0}
+input,select,textarea{font-size:16px!important}button,.ov,.panel,canvas,a{touch-action:manipulation}
 html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 40%,#2a1f18,#0b0908 75%);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{display:block;border-radius:10px;box-shadow:0 0 0 3px #3a2c20,0 20px 60px #000c}
@@ -2949,6 +2950,16 @@ function admDo(k){if(!isAdm())return;let msg='';
  save();try{renderCls()}catch(e){}try{renderMap&&renderMap()}catch(e){}renderAdm();const e=document.querySelector(k in{god:1,heal:1,clear:1,dmg:1}?'#admRun .amsg':'#admMenu .amsg');if(e)e.textContent=msg}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(b)admDo(b.dataset.adm)});
 setInterval(()=>{const m=$('admMenu');if(m&&m.hidden===isAdm())renderAdm()},1000);
+
+// ---------------- stop the phone browser from zooming the page ----------------
+(()=>{const vp=document.querySelector('meta[name=viewport]'),base='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';
+ const unzoom=()=>{if(!vp)return;vp.setAttribute('content',base+',minimum-scale=1');requestAnimationFrame(()=>vp.setAttribute('content',base))};
+ for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+ document.addEventListener('focusout',e=>{if(e.target&&e.target.tagName==='INPUT')setTimeout(unzoom,50)});
+ window.addEventListener('orientationchange',()=>setTimeout(unzoom,200));
+ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.scale>1.01&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))unzoom()})})();
 window.__qf={KU,get S(){return S},save,rollCards,UP,nm,dsc,pick:u=>{state='upgrade';picks=99;choose(u)},kRun,KF,resume:()=>{picks=0;state='play';$('upg').classList.remove('on')},get stats(){return stats},get P(){return P},get shadows(){return shadows},get wave(){return wave},get enemies(){return enemies},get counts(){return {fx:fx.length,parts:parts.length,decals:decals.length,arrows:arrows.length,bullets:bullets.length,ghosts:ghosts.length,hazards:hazards.length,allies:allies.length,enemies:enemies.length}},get state(){return state},start,nextWave:()=>{enemies.forEach(e=>e.dead=true);spawnQ=[]},setWave:n=>{wave=n-1;enemies=[];spawnQ=[];pending=[];nextWave()}};
 }
 </script>

@@ -484,6 +484,8 @@ The top tier, above the Omegas. Gods have ×4.3 to ×4.6 damage and ×4 to ×4.4
 - Glows are drawn once per colour and reused, instead of building a new gradient every frame.
 - If frames stay slow for a few seconds on a high-resolution screen, the game switches to standard resolution automatically.
 
+- **No more page zoom on phones:** text boxes use 16px text, so tapping them doesn't zoom in. Double-tap and pinch zoom are blocked, and the page snaps back to normal size when you leave a text box.
+
 In testing, a maxed-out archer at wave 60 went from about 1,100 ms per frame to about 40 ms in a test browser without a graphics card, and the God and Omega characters run at 60 fps.
 
 ## Admin commands
