@@ -74,6 +74,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
 .gi.mg{border-color:#ff4d6d;box-shadow:0 0 12px #ff4d6d44}
 .crate{background:#120d09;border:2px solid #6a5236;border-radius:14px;padding:12px 10px;display:grid;justify-items:center;gap:4px}
 #clrBox{margin:10px 0;padding:12px;border:2px solid #ffd23f;border-radius:12px;background:linear-gradient(#2a2008,#140f06);box-shadow:0 0 24px #ffd23f66;animation:relglow 2.6s ease-in-out infinite alternate}#clrBox h3{margin:0 0 4px;color:#ffe08a;text-shadow:0 0 10px #ffb03a}#clrBox p{margin:4px 0}.clrg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.clrg span{background:#0006;border:1px solid #6a5420;border-radius:8px;padding:4px 8px;font-weight:800;font-size:13px}.clrg .my{color:#ff6a8a;border-color:#ff6a8a}.dclr{display:block;margin-top:4px;font-size:12px}
+.admAcc{margin:4px 0;font-size:13px}.admAcc input{width:80px}
 .adm{margin:12px 0 4px;padding:10px;border:1px dashed #ff5a5a;border-radius:10px;background:#1a0c0c}.adm h3{margin:0 0 6px;font-size:14px;color:#ff8a7a;letter-spacing:.05em}.adm button{margin:3px;padding:6px 10px;font-size:13px}.adm input{width:70px;padding:5px;border-radius:6px;border:1px solid #6a3a3a;background:#120808;color:#fff}.adm .on{outline:2px solid #7dff9a}
 .crate.gsup{border-color:#3a8aff;background:linear-gradient(#0e1a2e,#090d16)}.crate.gcache{grid-column:1/-1;border-color:#6a4aff;background:linear-gradient(#120f30,#07071a);animation:gateglow 2.6s ease-in-out infinite alternate}@keyframes gateglow{from{box-shadow:0 0 8px #6a4aff44}to{box-shadow:0 0 22px #6a4affaa}}.crate .xn.gn{color:#8ab8ff}
 .crate.coffer{border-color:#a82a3a;background:linear-gradient(#241016,#120d09)}.crate.reliq{grid-column:1/-1;border-color:#8a4aff;background:linear-gradient(#1a1028,#0e0a12);animation:relglow 2.6s ease-in-out infinite alternate}@keyframes relglow{from{box-shadow:0 0 10px #8a4aff33}to{box-shadow:0 0 26px #b82a5a66}}.crate.lk{opacity:.6}.evoBox canvas{display:block;width:220px;height:110px;margin:0 auto}.evoBox .pvl{display:flex;justify-content:space-around;font-size:12px;font-weight:800;margin:-4px 0 6px}.xh.uh{color:#ffd86a;text-shadow:0 0 8px #ffb04a}
@@ -2927,7 +2928,7 @@ function renderAdm(){const m=$('admMenu'),r=$('admRun');if(!m||!r)return;const o
   <button class="alt" data-adm="coins">+100,000 coins</button><button class="alt" data-adm="gems">+10,000 gems</button>
   <button class="alt" data-adm="chars">Unlock all characters</button><button class="alt" data-adm="awk">Awaken all characters</button>
   <button class="alt" data-adm="gear">Unlock all gear</button><button class="alt" data-adm="forge">Max forge all gear</button><button class="alt" data-adm="luck">Max luck</button>
-  <p class="small amsg"></p>`;
+  <p class="small amsg"></p><div id="admAccs"></div>`;admAccs();
  if(P&&state!=='menu')r.innerHTML=`<h3>🛠 ADMIN · run</h3>
   <button class="alt${P.admGod?' on':''}" data-adm="god">God mode: ${P.admGod?'ON':'off'}</button><button class="alt" data-adm="heal">Full heal</button>
   <button class="alt" data-adm="clear">Clear this wave</button><button class="alt" data-adm="pick">Pick a bonus upgrade</button>
@@ -2949,6 +2950,19 @@ function admDo(k){if(!isAdm())return;let msg='';
   else if(k==='wave'){const n=Math.max(1,Math.min(999,parseInt($('admW').value)||1));pause(false);wave=n-1;enemies=[];spawnQ=[];pending=[];nextWave();renderAdm();return}
   else if(k==='pick'){pause(false);admPk=1;picks=1;openUpgrade();return}}
  save();try{renderCls()}catch(e){}try{renderMap&&renderMap()}catch(e){}renderAdm();const e=document.querySelector(k in{god:1,heal:1,clear:1,dmg:1}?'#admRun .amsg':'#admMenu .amsg');if(e)e.textContent=msg}
+// other accounts: read and change their gems
+async function admRead(id){let o=null,t=0;try{o=JSON.parse(localStorage.getItem('qf_save_'+id))}catch(e){}
+ if(CS.ready){try{const d=await CS.db.doc(clBase()+clKey(id)).get();if(d.exists){const c=JSON.parse(d.data().s);if(c&&(!o||(c.svT||0)>=(o.svT||0)))o=c}}catch(e){}}return o}
+async function admWrite(id,o){o.svT=Date.now();try{localStorage.setItem('qf_save_'+id,JSON.stringify(o))}catch(e){}
+ if(CS.ready){let b=0;try{b=+localStorage.getItem('qf_best_'+id)||0}catch(e){}await CS.db.doc(clBase()+clKey(id)).set({s:JSON.stringify(o),best:b,t:o.svT})}}
+async function admAccs(){const box=$('admAccs');if(!box||!isAdm())return;const L=ACC.list.filter(a=>a.id!=='');
+ if(!L.length){box.innerHTML='<p class="small">No other accounts.</p>';return}
+ box.innerHTML='<h3 style="margin-top:8px">Other accounts</h3>'+L.map(a=>`<div class="admAcc" data-id="${a.id}"><b>${esc(a.n)}</b> · <span class="ag">…</span> ${GEM} <input type="number" min="1" placeholder="Gems" aria-label="Gems to remove from ${esc(a.n)}"> <button class="alt" data-agrm="${a.id}">Remove gems</button><button class="alt" data-agzero="${a.id}">Set to 0</button></div>`).join('');
+ for(const a of L){const o=await admRead(a.id),el=box.querySelector(`[data-id="${a.id}"] .ag`);if(el)el.textContent=o?(o.gems||0).toLocaleString():'no save yet'}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-agrm],[data-agzero]');if(!b||!isAdm())return;const id=b.dataset.agrm||b.dataset.agzero,row=b.closest('.admAcc'),a=ACC.list.find(x=>x.id===id);
+ const o=await admRead(id);const msg=$('admMenu').querySelector('.amsg');if(!o){if(msg)msg.textContent=a.n+' has no save yet.';return}
+ const before=o.gems||0,n=b.dataset.agzero?before:Math.max(0,parseInt(row.querySelector('input').value)||0);if(!n){if(msg)msg.textContent='Type how many gems to remove.';return}
+ o.gems=Math.max(0,before-n);b.disabled=true;try{await admWrite(id,o);if(msg)msg.textContent=`Removed ${(before-o.gems).toLocaleString()} gems from ${a.n}. They now have ${o.gems.toLocaleString()}.`}catch(err){if(msg)msg.textContent='Could not save to the cloud. Try again.'}b.disabled=false;admAccs()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(b)admDo(b.dataset.adm)});
 setInterval(()=>{const m=$('admMenu');if(m&&m.hidden===isAdm())renderAdm()},1000);
 

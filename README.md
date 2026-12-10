@@ -493,6 +493,7 @@ In testing, a maxed-out archer at wave 60 went from about 1,100 ms per frame to 
 The owner's **Player 1** account, and only when signed in with the owner's Claude login, sees a red 🛠 Admin box. Other accounts and other people never see it.
 
 - **Main menu:** +100,000 coins, +10,000 gems, unlock all characters (including expansions, Ultras and Omegas), awaken all characters, unlock all gear, max forge all gear, max luck.
+- **Other accounts:** the admin box lists your other accounts with their gem counts. You can remove any number of gems, or set an account to 0. The change is saved to that account's cloud save and wins the next time it loads.
 - **Pause menu during a run:** god mode, full heal, clear the wave, pick a bonus upgrade without ending the wave, ×2 damage, and jump to any wave.
 
 ## Every upgrade can evolve
