@@ -240,6 +240,20 @@ The arena is a dark blue dungeon behind a Gate, with a glowing rune circle and a
   - **The Ant Tyrant** lunges, sprays acid that leaves pools, and calls swarms of Soldier Ants.
 - **The System:** entering a Gate shows a System message. Every 10 waves, your **Hunter Rank** rises (E → D → C → B → A → S → National → Monarch I–III → Absolute) for +8% damage and max HP and a 30% heal. Your current rank is shown in the corner of the arena.
 
+### Gate crates
+
+The expansion adds two crates to the Armory. They drop only a new set of 16 hunter gear pieces (4 per slot), which can't come from any other crate. Without the expansion, they show a 🔒 and can't be opened.
+
+- **Gate Supply Crate:** 1,800 coins. 60% Rare, 31% Epic, 9% Legendary, with a Legendary guaranteed within 12 opens.
+- **S-Rank Gate Cache:** 140 gems. 66% Legendary, 34% Mythic, with a Mythic guaranteed within 5 opens.
+
+| Slot | Rare | Epic | Legendary | Mythic |
+|---|---|---|---|---|
+| Weapon | Hunter's Steel Dagger | Venom Fang Dagger | Knight-Killer Blade | **Fang of the Hell Lord:** +55% damage, +12% crit chance, and a 12% chance on every hit to strike again with black lightning for 250% |
+| Armor | E-Rank Hunter Coat | Guild Raid Plate | Crimson Knight's Mail | **Mantle of the Shadow Sovereign:** +85% HP, −20% damage taken, +10% dodge, and a shadow barrier that blocks a hit every 7 s |
+| Ring | Mana Stone Ring | Ring of the Reawakened | Dungeon Core Band | **Sovereign's Signet:** +30% damage, +20% crit chance, +100% crit damage, and a shadow blade on the nearest enemy every 2 s for 300% |
+| Boots | Raid Boots | Stealth Treads | Wolf-Hide Greaves | **Swift Shadow Striders:** +32% speed, +22% dodge, and a field that slows enemy shots near you |
+
 ## Every class has its own upgrades
 
 Each class has its own set of upgrade cards. No two classes share a card.
