@@ -419,22 +419,36 @@ The evolved Boundless Sorcerer's eyes blaze and a domain meter appears under the
 
 Every one of the 46 playable characters has 9 extra upgrade cards of its own, 414 in all, each named and themed for that character. All of them have evolutions too.
 
-| Card | Rarity | What it does |
+**No repeats within a character.** Each card picks its effect from a pool of options and skips any trigger and effect pair (or damage condition) that the character already has. No character has two upgrades that do the same thing, and neighbouring characters get different versions. There are 81 different designs across the 414 cards.
+
+| Card | Rarity | Options it picks from |
 |---|---|---|
-| Element strike | Rare | Hits can burn, bleed, poison, chill, stun, curse or zap, depending on the character |
-| Range bonus | Rare | +20% damage to nearby foes (melee characters) or distant foes (ranged ones) |
-| Precision | Rare | Crit chance and crit damage |
-| Momentum | Rare | Kills can grant attack speed, plus move speed |
-| Shard burst | Epic | Kills can fire a ring of the character's projectiles |
-| Signature strike | Epic | Every 6 s: lightning, a meteor, a gravity pull or a blade rain, depending on the character |
-| Guard | Epic | A barrier when hit, plus damage reduction |
-| Fifth-strike special | Legendary | Every 5th attack: a beam, a spin or a fan of projectiles |
-| Mythic | Mythic | +20% damage, +10% max HP, and kills can permanently add 1% damage |
+| Element strike | Rare | The character's element (burn, bleed, poison, chill, stun, curse or zap) on hits, on crits, every 4th attack, when hit, or every 4 s |
+| Edge | Rare | Bonus damage to near or far foes, crowds, wounded or healthy foes, elites, while moving or still, at full HP or below half HP |
+| Precision | Rare | Crit stats, or crits that strike again, curse, chain lightning or grant attack speed |
+| Momentum | Rare | Attack speed on kills, untouchable on hits, rage on kills, haste each wave, or damage while moving |
+| Burst | Epic | Kills or crits that fire a ring, explode, chain lightning, drop a meteor or spin a random effect |
+| Signature strike | Epic | A timed lightning strike, meteor, pull or blade rain, or another strike if the character already has that one |
+| Guard | Epic | Barriers, knockback, regeneration, healing or a freeze when hit |
+| Fifth-strike special | Legendary | Every 5th attack: a beam, spin, fan, blast, smite or chain lightning |
+| Mythic | Mythic | Big damage and HP, plus permanent growth, random effects, crit blasts, meteor showers, freezes or a beam |
 
 Examples:
 - **Sword Fighter:** Edge of Dawn, Thunder Oath, Crescent Cyclone, Saint of Blades.
 - **Frost Witch:** Frost Kiss, Frozen Squall, Icicle Fan, Eternal Winter Queen.
 - **Cursed Sovereign:** Shrine Cut, Rain of Dismantles, Fire Arrow Ray, King of Calamity.
+
+## Stronger upgrades
+
+Every effect-based upgrade card (about 2,200 cards, evolutions included) got a boost:
+
+- Stat bonuses are 25% bigger. For example, Whetstone went from +20% to +25% damage.
+- Bonus damage against foes (burning, bosses, far away and so on) is 25% bigger.
+- Trigger chances are 20% higher, up to 75%.
+- Timed effects fire about 15% more often.
+- Every triggered effect hits 30% harder.
+
+Card descriptions show the new numbers.
 
 ## Every upgrade can evolve
 
