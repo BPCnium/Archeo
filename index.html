@@ -974,11 +974,13 @@ UP.push({id:'sh_multi',cls:'shade',n:'Twin Shadows',d:'Throw darts again right a
 UP.push({id:'ad_multi',cls:'adapt',n:'Second Swing',d:'Swing again right after each attack. One more each level.',m:3,r:2,c:'#f0d890',a:()=>P.kMulti=(P.kMulti||0)+1});ICONS.ad_multi=ICONS.multi;
 UP.push({id:'ga_multi',cls:'gamble',n:'Let It Ride',d:'Flick again right after each attack. One more each level.',m:3,r:2,c:'#e8eef8',a:()=>P.kMulti=(P.kMulti||0)+1});ICONS.ga_multi=ICONS.multi;
 UP.push({id:'hu_multi',cls:'hunter',n:'Flurry',d:'Strike once more after each attack (on top of your usual double strike). One more each level.',m:3,r:2,c:'#a0a0b0',a:()=>P.kMulti=(P.kMulti||0)+1});ICONS.hu_multi=ICONS.multi;
+// upgrades you already have are a little more likely to come up again
+const OWNW=u=>P.lv[u.id]?1.5:1;
 function rollCards(forceL){const pool=UP.filter(u=>!u.evo&&clsOK(u)&&(P.lv[u.id]||0)<u.m&&(!u.ok||u.ok()));const out=[];
  const ev=UP.filter(evoReady);if(ev.length)out.push(ev[Math.random()*ev.length|0]);
  if(forceL){const L=pool.filter(u=>u.r===forceL);if(L.length){const u=L[Math.random()*L.length|0];out.push(u);pool.splice(pool.indexOf(u),1)}}
- {const cp=pool.filter(u=>u.cls&&u.cls===P.cls);if(cp.length&&out.length<3&&!out.some(u=>u.cls===P.cls)){const L=(S.luckLv||0)+P.luck,w=u=>RW[u.r]*(1+.15*L*u.r);let t=cp.reduce((a,u)=>a+w(u),0),x=Math.random()*t,i=0;for(;i<cp.length;i++){x-=w(cp[i]);if(x<=0)break}const u=cp[Math.min(i,cp.length-1)];out.push(u);pool.splice(pool.indexOf(u),1)}}
- while(out.length<3&&pool.length){const L=(S.luckLv||0)+P.luck,wt=u=>RW[u.r]*(1+.15*L*u.r)*(u.cls&&u.cls!=='archer'?2.5:1);let tot=pool.reduce((s,u)=>s+wt(u),0),x=Math.random()*tot,i=0;for(;i<pool.length;i++){x-=wt(pool[i]);if(x<=0)break}out.push(pool.splice(Math.min(i,pool.length-1),1)[0])}return out}
+ {const cp=pool.filter(u=>u.cls&&u.cls===P.cls);if(cp.length&&out.length<3&&!out.some(u=>u.cls===P.cls)){const L=(S.luckLv||0)+P.luck,w=u=>RW[u.r]*(1+.15*L*u.r)*OWNW(u);let t=cp.reduce((a,u)=>a+w(u),0),x=Math.random()*t,i=0;for(;i<cp.length;i++){x-=w(cp[i]);if(x<=0)break}const u=cp[Math.min(i,cp.length-1)];out.push(u);pool.splice(pool.indexOf(u),1)}}
+ while(out.length<3&&pool.length){const L=(S.luckLv||0)+P.luck,wt=u=>RW[u.r]*(1+.15*L*u.r)*(u.cls&&u.cls!=='archer'?2.5:1)*OWNW(u);let tot=pool.reduce((s,u)=>s+wt(u),0),x=Math.random()*tot,i=0;for(;i<pool.length;i++){x-=wt(pool[i]);if(x<=0)break}out.push(pool.splice(Math.min(i,pool.length-1),1)[0])}return out}
 function openUpgrade(){
  if(picks<=0){nextWave();return}
  state='upgrade';const force=wave%5===0?(picks===2?3:picks===1&&wave>=10?4:0):0;const cards=rollCards(force);

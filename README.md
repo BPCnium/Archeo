@@ -447,6 +447,8 @@ Every legendary upgrade now has an evolution, 49 in all. As with other evolution
 
 ## Luck
 
+Upgrades you already have (but haven't maxed) are 1.5× as likely to be offered again, so it's a little easier to level up and evolve the cards you've picked.
+
 Luck improves crate odds, makes rare upgrade cards show up more often, and raises coin, gem and heart drop rates.
 - **Permanent:** raise your Luck level (up to 10) in the Armory with coins.
 - **Lowering it:** tap the − button next to Luck in the Armory to turn it down, for a tougher run. Levels you have paid for are remembered, so raising it back up to that level is free.
