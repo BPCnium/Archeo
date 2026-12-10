@@ -401,6 +401,15 @@ The evolved Boundless Sorcerer's eyes blaze and a domain meter appears under the
   - Every foe takes 90% damage every 0.4 s.
   - After about 5.5 s the domain collapses for 500% damage to everything.
 
+## Every upgrade can evolve
+
+Every upgrade above Common (Rare, Epic, Legendary and Mythic, for every class and the shared pool, including multi-attack cards) now has an evolution: 570 new ones, about 720 in all.
+
+- **How to get one:** max out the upgrade, and from wave 15 its evolution is guaranteed to appear in your next pick. Mythic upgrades **Ascend** instead, from wave 30.
+- **What an evolution does:** an upgrade with an effect becomes 60% stronger and triggers more often, and gains a new bonus that fits it. For example, Axe Cleave's evolution also makes critical hits cause bleeding. A pure stat upgrade applies its bonus a second time. Multi-attack cards add one more follow-up attack and +10% attack speed.
+- **Hand-made evolutions:** the classic class upgrades got their own, such as Perfect Riposte (Parry), Absolute Infinity (Wider Infinity), Six Arms of Ruin (Four Arms), Inferno Orb (Greater Fireball), Infinite Jackpot (Endless Fever) and Heavenly Body (Zero Energy).
+- **The guide's Evolutions page** now shows the evolutions for your current class plus the ones any class can get.
+
 ## Legendary evolutions
 
 Every legendary upgrade now has an evolution, 49 in all. As with other evolutions, once you own a legendary at its max level its evolution is guaranteed to appear as a card from wave 15.
