@@ -388,6 +388,8 @@ const CR={
 };
 const DUP=[1,2,3,5,8];
 S.pity=Object.assign({iron:0,royal:0,god:0},S.pity||{});S.luckLv=S.luckLv||0;S.luckMax=Math.max(S.luckMax||0,S.luckLv);
+// brand-new saves start from zero: the old gifts only went to saves that already existed
+if(!hadLocal&&!S.grant1){S.grant1=S.grant3=S.grant4=S.grant5=1;S.fresh=1;save()}
 if(!S.grant1){S.grant1=1;S.coins=100000;S.gems=5000;save()}
 if(!S.grant3){S.grant3=1;if(ACC.cur===''||parseInt(ACC.cur.slice(1),36)<1796608181714){S.gems+=1000;S.gift=1000}save()}
 if(!S.grant5){S.grant5=1;if(ACC.cur===''||parseInt(ACC.cur.slice(1),36)<1796698641695){S.gems+=50000;S.gift=(S.gift||0)+50000}save()}

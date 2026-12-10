@@ -520,6 +520,8 @@ Each account keeps its own coins, gems, gear, forge levels, luck, class and diff
 
 ## Guide and saving
 
+**New accounts start from zero.** A brand-new account (or a fresh save) starts with no coins or gems. The bonus gem gifts went only to saves that already existed at the time.
+
 **Cloud save.** When the game runs as a Claude artifact, every account's progress (gems, coins, unlocks, gear, best wave and the account list) is also saved privately with your Claude account. When the game opens, it compares the browser's copy with the cloud copy and keeps the newer one. So if the browser's storage is wiped, or you open the game somewhere else (another device, the app, or the artifact's own page), your progress comes back by itself. A line under the menu shows the cloud save status. A run in progress is still kept only in the browser. Where the cloud isn't available, progress is saved in the browser as before.
 
 - **Guide** (open it from the main menu or the pause screen) has four tabs:
