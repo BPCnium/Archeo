@@ -193,7 +193,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform
   <div class="stats" id="overStats"></div>
   <div id="clrBox" hidden></div>
   <p class="wal" id="earned"></p>
-  <button id="againBtn">Play again</button><button class="alt" id="armBtn2">Armory</button>
+  <button id="againBtn">Play again</button><button class="alt" id="armBtn2">Armory</button><button class="alt" id="menuBtn2">Main menu</button>
   <button class="alt" id="endlessBtn" style="display:none">Continue: endless</button>
 </div></div>
 
@@ -2813,6 +2813,7 @@ $('startBtn').onclick=start;$('againBtn').onclick=start;$('armBtn').onclick=()=>
 $('endlessBtn').onclick=()=>{endless=true;$('over').classList.remove('on');state='play';picks=2;openUpgrade()};
 $('resumeBtn').onclick=()=>pause(false);
 $('abandonBtn').onclick=()=>{$('pause').classList.remove('on');$('confirmAb').classList.add('on')};
+$('menuBtn2').onclick=()=>{save();$('over').classList.remove('on');state='menu';P=null;endless=false;showBest();showResume();try{renderCls();renderDiff();renderMap()}catch(e){}try{renderAdm()}catch(e){}$('menu').classList.add('on')};
 $('abNo').onclick=()=>{$('confirmAb').classList.remove('on');$('pause').classList.add('on')};
 $('abYes').onclick=()=>{clearRun();save();$('confirmAb').classList.remove('on');state='menu';P=null;showBest();showResume();$('menu').classList.add('on')};
 $('quitBtn').onclick=()=>{save();showBest();showResume();$('pause').classList.remove('on');state='menu';P=null;$('menu').classList.add('on')};
