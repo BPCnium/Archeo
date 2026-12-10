@@ -2853,12 +2853,23 @@ async function clFlush(force){clearTimeout(CS.tm);if(!CS.ready||(acSw&&!force))r
  try{await CS.db.doc(clBase()+clKey(ACC.cur)).set({s:JSON.stringify(S),best,t:S.svT||Date.now()});await CS.db.doc(clBase()+'meta').set({accts:JSON.stringify(ACC),t:Date.now()});clStat('☁ Cloud save on: progress is kept with your Claude account.')}
  catch(e){clStat('☁ Cloud save could not save just now. It will try again.')}
  CS.busy=false;if(CS.pend){CS.pend=false;clFlush()}}
+function clMerge(co,b0){let o;try{o=JSON.parse(b0)}catch(e){return 0}let ch=0;
+ const dc=(S.coins||0)-(o.coins||0),dg=(S.gems||0)-(o.gems||0);if(dc||dg){co.coins=Math.max(0,(co.coins||0)+dc);co.gems=Math.max(0,(co.gems||0)+dg);ch=1}
+ co.owned=Array.isArray(co.owned)?co.owned.slice():[];for(const id of S.owned||[])if(!(o.owned||[]).includes(id)&&!co.owned.includes(id)){co.owned.push(id);ch=1}
+ co.lv=Object.assign({},co.lv);for(const id in S.lv||{}){const inc=(S.lv[id]||0)-((o.lv||{})[id]||0);if(inc>0){co.lv[id]=Math.min(FMAX,(co.lv[id]||0)+inc);ch=1}}
+ co.eq=Object.assign({},co.eq);for(const k in S.eq||{})if(S.eq[k]!==(o.eq||{})[k]&&co.owned.includes(S.eq[k])){co.eq[k]=S.eq[k];ch=1}
+ for(const f of['ult','awk'])for(const k in S[f]||{})if(S[f][k]&&!(o[f]||{})[k]){co[f]=Object.assign({},co[f]);co[f][k]=1;ch=1}
+ for(const f of['exp1','exp2'])if(S[f]&&!o[f]&&!co[f]){co[f]=1;ch=1}
+ if((S.luckMax||0)>(o.luckMax||0)){co.luckMax=Math.max(co.luckMax||0,S.luckMax);ch=1}
+ if((S.luckLv||0)!==(o.luckLv||0)){co.luckLv=Math.min(S.luckLv||0,Math.max(co.luckMax||0,S.luckLv||0));ch=1}
+ if(JSON.stringify(S.pity||{})!==JSON.stringify(o.pity||{})){co.pity=Object.assign({},co.pity,S.pity);ch=1}
+ return ch}
 function clDel(id){if(!CS.ready)return;CS.db.doc(clBase()+clKey(id)).delete().catch(()=>{});clPush()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&CS.ready){save();clFlush()}});
 (async()=>{const wait=(pr,ms=10000)=>Promise.race([pr,new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms))]);
  const fail=m=>{CS.init=true;clStat(m)};
  if(!window.claude||typeof claude.use!=='function')return fail('Progress is saved in this browser.');
- clStat('☁ Connecting cloud save…');
+ clStat('☁ Connecting cloud save…');const S0=JSON.stringify(S),cur0=ACC.cur;let merged=0;
  let db=null,us=null;try{[db,us]=await wait(Promise.all([claude.use('db'),claude.use('user')]),70000)}catch(e){}
  if(!db||!us)return fail('☁ Cloud save is not available here. Progress is saved in this browser only.');
  try{CS.uid=await wait(us.id());if(!CS.uid)throw 0}catch(e){return fail('☁ Cloud save is not available here. Progress is saved in this browser only.')}
@@ -2878,12 +2889,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&CS.ready){
    if(co&&!lo)win='c';else if(lo&&!co)win=cs.metadata&&cs.metadata.fromCache?'-':'l';
    else if(co&&lo)win=(lo.svT&&co.svT)?(co.svT>lo.svT?'c':lo.svT>co.svT?'l':'-'):(clProg(co,c.best)>clProg(lo,lb)?'c':'l');
    if(win==='c'){const cb=Math.max(+c.best||0,lb);try{localStorage.setItem(k('qf_save'),JSON.stringify(co));localStorage.setItem(k('qf_best'),cb)}catch(e){}
-    if(mem){for(const key of Object.keys(S))delete S[key];Object.assign(S,DEF(),co);best=cb;restored=1}}
+    if(mem){if(!curChanged&&a.id===cur0&&clMerge(co,S0))merged=1;for(const key of Object.keys(S))delete S[key];Object.assign(S,DEF(),co);best=cb;restored=1}}
    else if(win==='l'){const lw=mem?S:lo;if(!lw.svT)lw.svT=Date.now();await wait(db.doc(clBase()+clKey(a.id)).set({s:JSON.stringify(lw),best:Math.max(lb,mem?best:0),t:lw.svT}))}}
   try{const rs=await wait(db.doc(clBase()+'run_'+(ACC.cur||'main')).get());if(rs.exists){const rd=rs.data();let lr=null;try{lr=JSON.parse(localStorage.getItem(K('qf_run')))}catch(e){}
    if(rd.r&&(!lr||(lr.t||0)<rd.t)&&state!=='play'){try{localStorage.setItem(K('qf_run'),rd.r)}catch(e){}CS.run=rd.r;restored=1}}}catch(e){}
   await wait(db.doc(clBase()+'meta').set({accts:JSON.stringify(ACC),t:Date.now()}));
-  CS.init=true;CS.ready=true;
+  CS.init=true;CS.ready=true;if(merged){save();clFlush()}try{if($('armory').classList.contains('on'))renderArmory()}catch(e){}try{showBest()}catch(e){}
   if(restored){try{renderCls()}catch(e){}try{showBest()}catch(e){}try{renderAcc()}catch(e){}try{showResume()}catch(e){}try{if(curChanged&&accOf(ACC.cur).h&&unlockedId()!==ACC.cur)showLock()}catch(e){}clStat('☁ Cloud save on: your progress was restored from your Claude account.')}
   else clStat('☁ Cloud save on: progress is kept with your Claude account.')}
  catch(e){CS.ready=false;fail('☁ Cloud save could not connect. Progress is saved in this browser for now.')}})();

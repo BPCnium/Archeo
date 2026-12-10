@@ -464,6 +464,8 @@ The top tier, above the Omegas. Gods have ×4.3 to ×4.6 damage and ×4 to ×4.4
 | **Sea God of the Abyss** | Three piercing, slowing tridents; every 4th attack a knockback wave | **Tidal Wave** (9 s): a huge wave for 1500% that hurls foes away | **Maelstrom:** a whirlpool drags every foe to the middle and grinds them |
 | **Time God of Eternity** | Homing clock hands that slow; every 3rd attack a clock bomb | **Time Stop** (12 s): every foe and shot freezes for 3 s | **End of an Era:** time halts for 5 s, every foe takes 100% every 0.25 s, and you rewind to full HP |
 
+**Nothing is lost while the cloud save connects.** Connecting can take a few seconds. Anything you do in that time (opening crates, forging, equipping, buying, spending or earning coins and gems) is merged into your cloud progress when it arrives, instead of being replaced by it.
+
 ## Admin commands
 
 The owner's **Player 1** account, and only when signed in with the owner's Claude login, sees a red 🛠 Admin box. Other accounts and other people never see it.
