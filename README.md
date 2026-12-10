@@ -28,13 +28,15 @@ Bosses:
 | Mode | Enemy HP | Enemy damage | Other | Rewards |
 |---|---|---|---|---|
 | Normal | 1× | 1× | Boss waves heal 30% | 1× |
-| Hard | 2.5× | 1.6× | Elites from wave 10, faster bullets, 20% boss heal | 1.5× |
-| Nightmare | 6× | 2.5× | More elites, faster foes and bullets, 10% boss heal | 2.5× |
-| Inferno | 15× | 4× | Most elites, fastest foes, no boss heal, shorter safety after a hit | 4× |
+| Hard | 2.5× | 1.35× | Elites from wave 10, faster bullets, 20% boss heal | 1.5× |
+| Nightmare | 6× | 1.8× | More elites, faster foes and bullets, 10% boss heal | 2.5× |
+| Inferno | 15× | 2.6× | Most elites, fastest foes, no boss heal, shorter safety after a hit | 4× |
+
+**Lower damage in later and harder levels:** enemy damage now grows much more slowly. Compared with before, you take about 27% less damage at wave 30, 42% less at wave 50 and 86% less at wave 100 on Normal. Harder modes get bigger cuts: on Inferno it's 60% less at wave 30, 73% less at wave 50 and 97% less at wave 100. Enemy HP is unchanged.
 
 **Scaling in every mode:**
-- From wave 11, enemies and bosses gain +5% HP and +3.5% damage per wave, compounding.
-- After wave 50 this rises to +10% HP and +7% damage per wave.
+- From wave 11, enemies and bosses gain +5% HP and +2.4% damage per wave, compounding.
+- After wave 50 this rises to +12% HP and +5% damage per wave.
 - Elite enemies (gold rings, 3× HP) appear from wave 25 on Normal.
 - The red *Threat ×N* number shows the total HP multiplier.
 
@@ -113,14 +115,14 @@ Every upgrade hand now includes at least one card for your class, and class card
 | Giant Arrows | **Colossus Arrows**: even bigger, +40% damage, knockback |
 
 **Late-game dangers (all modes):**
-- Enemy growth per wave is steeper: from wave 11 it is +5% HP and +3.5% damage, and after wave 50 it is +12% HP and +8% damage. Each harder mode adds more on top: Inferno grows by +6.5%/+5% and then +15%/+11%.
+- Enemy growth per wave is steeper: from wave 11 it is +5% HP and +2.4% damage, and after wave 50 it is +12% HP and +5% damage. Each harder mode adds a little more on top: Inferno grows by +6.5%/+3% and then +15%/+6.2%.
 - From wave 31, regular enemies attack faster, up to 2.2× on Normal and more on harder modes.
 - From wave 40, enemies can spawn with modifiers. These are **Armored** (takes half damage), **Volatile** (bursts into bullets on death), **Swift** (+50% speed), **Regen** (heals 3% per second) and **Frenzied** (attacks twice as often). From wave 70 an enemy can have two.
 - After wave 50, all healing is weaker: 1.4% less per wave, down to 30%.
 - Up to 44 enemies can be on screen.
 
 **Late-game bosses:**
-- After wave 15, bosses gain an extra +7% HP and +3.5% damage per wave, compounding. By wave 100 that's about 315× HP and 19× damage on top of everything else.
+- After wave 15, bosses gain an extra +7% HP and +2% damage per wave, compounding. By wave 100 that's about 315× HP and 5× damage on top of everything else.
 - They attack faster (up to 2.5×), move faster and fire up to 2.2× more bullets in their rings.
 - From wave 20: **Enraged** after 45 seconds (1.5× attack speed) and **Berserk** after 90 seconds (2.2×).
 - From wave 35: **Shielded** and immune at 66% and 33% HP. Each time, the boss fires a huge bullet ring and summons 3 elite guards (4 from wave 70).
