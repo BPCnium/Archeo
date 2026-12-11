@@ -636,3 +636,15 @@ Each account keeps its own coins, gems, gear, forge levels, luck, class and diff
   - Foes: every enemy and boss
   - Rules
 - **Resuming:** your run is saved at the start of every wave. Use *Save & quit* in the pause menu, or just close the game, then press *Resume run* on the main menu to continue from the start of that wave. *Abandon run* (after a confirmation) deletes the save. So do falling, winning and starting a new run.
+
+## Cursed God characters
+
+Five more God-tier classes, inspired by sorcery anime and given original names, sit in their own **✦ Cursed God characters** row of the class list. Each costs 25,000 gems and plays like the other Gods: base damage about ×4.5, an ultimate gauge that fires every 20 s for 6 s, and rising again twice per run. Each has 12 unique upgrade cards, a multishot card, evolutions and its own awakening.
+
+| Class | Attack | Signature | God Ultimate |
+|---|---|---|---|
+| Starmass Sorceress | Two heavy star orbs; Star Mass slam on every 3rd attack | **Black Hole**: drags foes in and crushes them | **Unlimited Mass**: double damage, and stars rain on foes |
+| Amber Thunder Sage | Melee lightning staff that charges foes | **Discharge**: strikes every charged foe for 500% | **Mythical Beast Amber**: can't be hurt, double attack speed and damage, nonstop bolts |
+| Glacial Retainer | Three piercing ice spears; freeze on every 3rd attack | **Frost Calm**: freezing wave for 1400% | **Ice Fall**: shatters enemy shots, and ice blocks crush foes |
+| Perfect Sphere Bride | Fan of construct shards plus a construct lance | **True Sphere**: 3000% plus 5% max HP on the toughest foe | **Chamber of Perfection**: can't be hurt, and every foe takes damage nonstop |
+| Thousand-Year Mind | Homing poison spirits plus an anti-gravity pulse | **Maximum Spiral**: spiralling beam for 2000% | **Thousand-Year Cradle**: every foe held in place and damaged nonstop |
